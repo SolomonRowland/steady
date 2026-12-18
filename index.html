@@ -34,7 +34,7 @@ button{cursor:pointer}
 #bg i{position:absolute;top:0;bottom:0;width:3px;border-radius:2px;opacity:.9}
 #bg i:nth-child(1){left:calc(30% - 10px);background:var(--r)}#bg i:nth-child(2){left:30%;background:var(--b)}#bg i:nth-child(3){left:calc(30% + 10px);background:var(--g)}
 #pane>h1,#pane>h2,#pane>p{width:fit-content;max-width:100%;background:var(--bg);padding-right:8px;position:relative}
-header{flex:none;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);position:relative;z-index:5}
+header{flex:none;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
 .logo{display:flex;align-items:center;gap:8px;flex:none}.mark{width:34px;height:34px;flex:none}
 .brand{display:flex;flex-direction:column;line-height:1.1;flex:none}
 .brand b{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#1e9e62}
