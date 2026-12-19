@@ -9,9 +9,9 @@ Live at **https://steady.roveloper.com**
 ## What's in it
 
 - **Getting started:** the app opens straight on Today with typical numbers. A "Set up your plan" card starts the guided setup: the ordinary profile sheets shown one after another (units, profile, work day, exercise, limits, eating style, goal), then a summary of the plan. It can be run again from Settings.
-- **Today:** Activity, Nutrition and Recovery rings, Steady status (day, week, month), morning check-in with readiness, "anything bothering you" tags, daily tiles, today's guided session, a lesson, a breathing break and habits. Timely pointers and the monthly check-in appear at the top. A date bar lets you fill in earlier days.
-- **Diet:** calories, protein, fiber, carbs, fat and whole-food share; meals with recents, your own foods, "same as the day before" and an optional online search (Open Food Facts); ideas that match your eating style.
-- **Fitness:** weekly active minutes and strength days, this week's plan, guided sessions with a rest timer, activity log, and an exercise library with easier and harder versions.
+- **Today:** Activity, Nutrition and Recovery rings, Steady status (day, week, month), morning check-in with readiness, "anything bothering you" tags, an agenda, a card per ring with quick logging, today's guided session, a lesson, a breathing break and habits. Timely pointers and the monthly check-in appear at the top. A date bar lets you fill in earlier days.
+- **Nutrition:** saved meals and a 30-day chart; calories, protein, fiber, carbs, fat and whole-food share; meals with recents, your own foods, "same as the day before" and an optional online search (Open Food Facts); ideas that match your eating style.
+- **Activity:** your own routines and a 30-day chart; weekly active minutes and strength days, this week's plan, guided sessions with a rest timer, activity log, and an exercise library with easier and harder versions.
 - **Plan:** three sections. *My plan* (phase, daily numbers, what the plan is built on, suggestions, recommendations), *Progress* (start to now, weight chart, measurements, health numbers such as blood pressure, cholesterol and blood sugar, consistency, milestones) and *Reports* (a weekly report with what went well, what may be behind how you felt, and changes you can accept or undo).
 - **Knowledge base:** about 40 short, plain-language articles on food, movement, sleep, mind, health numbers and long life, each with a "for you" line and its source, plus the head-to-toe body guide.
 - **Help center:** step-by-step instructions with screenshots for every part of the app, and common questions.
@@ -25,7 +25,8 @@ css/app.css           all styles
 js/data.js            foods, exercises, lessons, head-to-toe areas
 js/kb.js              knowledge base articles, help center topics, FAQ, source links
 js/core.js            dates, saved state, units, calorie and target math, plan generator
-js/views.js           the four tabs
+js/views.js           Today, Activity, Nutrition and Plan
+js/more.js            sleep, the Recovery tab, saved meals, routines, app versions
 js/sheets.js          bottom sheets: logging, workouts, settings, profile
 js/body.js            weigh-ins, measurements, health numbers, monthly check-in
 js/insights.js        weekly report, suggestions, live pointers

@@ -24,7 +24,7 @@ pane.addEventListener("click",e=>{
     tab:()=>go(v),ptab:()=>{S.planTab=v;render()},
     dprev:()=>{VD=addDays(CUR(),-1);render()},dnext:()=>{const n=addDays(CUR(),1);VD=n<TODAY()?n:null;render()},dtoday:()=>{VD=null;render()},dpick:dateSheet,
     inc:()=>{const f=b.dataset.f,t=CUR()===TODAY()||b.closest(".tile")?d:day(TODAY());t[f]=Math.max(0,(t[f]||0)+Number(v));render()},
-    num:()=>numSheet(b.dataset.f,b.dataset.l),body:bodySheet,go:goSheet,full:()=>{d.full=true;render()},
+    num:()=>numSheet(b.dataset.f,b.dataset.l),body:bodySheet,go:()=>goSheet(),full:()=>{d.full=true;render()},
     savecheck:()=>{const g=k=>pane.querySelector(`#ck_${k} [aria-pressed=true]`)?.dataset.seg;const c={energy:g("energy"),sore:g("sore"),stress:g("stress")};if(Object.values(c).some(x=>x==null))return toast("Pick one option in each row");d.check={energy:+c.energy,sore:+c.sore,stress:+c.stress};render()},
     checkin:()=>{d.check=null;d.full=false;render()},
     feel:()=>{d.feel=d.feel.includes(v)?d.feel.filter(x=>x!==v):[...d.feel,v];render()},
@@ -32,6 +32,10 @@ pane.addEventListener("click",e=>{
     copyy:()=>{const y=S.days[addDays(CUR(),-1)];y.foods.filter(x=>x.m===v).forEach(x=>d.foods.push(JSON.parse(JSON.stringify(x))));render();toast("Copied "+v.toLowerCase())},
     rmfood:()=>{const x=d.foods[Number(v)];confirmDel("“"+esc(food(x).n)+"” from "+x.m.toLowerCase(),()=>{d.foods=d.foods.filter(y=>y!==x);render()})},
     quick:()=>{d.foods.push({id:v,q:1,m:mealNow()});render();toast("Added to "+mealNow().toLowerCase())},
+    sleep:sleepSheet,jump:()=>{const el=document.getElementById(v),m=$("#main");if(el)m.scrollTop+=el.getBoundingClientRect().top-m.getBoundingClientRect().top-12},
+    meal:()=>mealSheet(Number(v)),logmeal:()=>{const m=S.meals[Number(v)];logMeal(m,mealNow());render();toast("Added "+m.n+" to "+mealNow().toLowerCase())},
+    savemeal:()=>mealSheet(-1,{n:"",items:d.foods.filter(x=>x.m===v).map(x=>{const c=JSON.parse(JSON.stringify(x));delete c.m;return c})}),
+    routine:()=>routineSheet(Number(v)),startrt:()=>goSheet(S.routines[Number(v)]),
     logact:()=>actSheet(),rmwork:()=>{const w=d.work[Number(v)];confirmDel("“"+esc(w.n)+"” from this day",()=>{d.work=d.work.filter(y=>y!==w);if(w.feel)d.done=false;render()})},
     lib:()=>{S.lib=v;render()},ex:()=>exSheet(v),
     lesson:()=>lessonSheet(Number(v)),breathe:breatheSheet,recap:()=>copyRecap(),area:()=>areaSheet(v),stper:()=>{S.stPer=v;render()},
@@ -46,7 +50,7 @@ pane.addEventListener("change",e=>{const t=e.target;if(t.dataset.a==="hab"){day(
 /* ---------- bounce at the top and bottom of the scroll ---------- */
 {
   const m=$("#main"),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let y0=null,pull=0,wt0=null;const ptr=$("#ptr"),NEED=52; // pull this far at the top of a page, then let go, to check for a new version
+  let y0=null,pull=0,wt0=null;const ptr=$("#ptr"),NEED=40; // pull this far at the top of a page, then let go, to check for a new version
   const set=px=>{pane.style.transform=px?`translateY(${px}px)`:""};
   const atTop=()=>m.scrollTop<=0,atBot=()=>m.scrollTop+m.clientHeight>=m.scrollHeight-1;
   m.addEventListener("touchstart",e=>{y0=e.touches[0].clientY;pull=0},{passive:true});
