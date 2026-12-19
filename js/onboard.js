@@ -20,13 +20,13 @@ function onboard(retake){
    {t:"Welcome to Steady",html:()=>`<div class="art ob0"><svg class="obicon" viewBox="18 18 114 114" aria-hidden="true">${RINGS_SVG}</svg><p class="tag">${TAGLINE}</p>
      <p>Steady helps you build a healthy life you can keep: how you eat, move, sleep and feel, in one place.</p>
      <ul class="ticks"><li>A plan built around your body, your work and your week</li><li>A status you earn by showing up, not by being perfect</li><li>Plain answers about food, fitness, sleep and your health numbers</li><li>Free, private, and it works with or without a watch</li></ul>
-     <p class="note">A few questions, about two minutes. Your answers stay on this device.</p></div>`,next:"Get started"},
+     <p class="note">A few questions, about two minutes. Your answers stay on this device.</p></div><p class="note" style="text-align:center;margin-top:18px">Version ${VERSION}</p>`,next:"Get started"},
    {t:"About you",html:()=>`<label class="f" for="o_name">First name</label><input class="in" id="o_name" autocomplete="given-name" value="${esc(A.name)}">
-     <label class="f" for="o_dob">Date of birth</label><input class="in" id="o_dob" type="date" max="${TODAY()}" value="${A.dob}">
+     <label class="f">Date of birth</label>${dobField("o_dob",A.dob)}
      <label class="f">Sex</label>${seg("o_sex",[["f","Female"],["m","Male"],["x","Prefer not to say"]],A.sex)}
      <label class="f">Units</label>${seg("o_units",[["us","Pounds and inches"],["metric","Kilograms and centimeters"]],A.units)}
      <p class="note">Age and sex set your calorie, protein and water needs. Your date of birth keeps your age right every year.</p>`,
-    read:b=>{A.name=b.querySelector("#o_name").value.trim();A.dob=b.querySelector("#o_dob").value;A.sex=segVal(b,"o_sex")||"";A.units=segVal(b,"o_units")||"us";
+    read:b=>{A.name=b.querySelector("#o_name").value.trim();A.dob=dobVal(b,"o_dob")||"";A.sex=segVal(b,"o_sex")||"";A.units=segVal(b,"o_units")||"us";
       if(!A.dob||A.dob>=TODAY())return"Add your date of birth.";if(ageOf()<13)return"Steady is for ages 13 and up.";if(ageOf()>110)return"Check your date of birth.";if(!A.sex)return"Pick an option for sex. Prefer not to say works too."}},
    {t:"Your body",html:()=>`<div class="two">${us()?`<div><label class="f" for="o_ft">Height (ft)</label><input class="in" id="o_ft" type="number" inputmode="numeric" value="${A.ft}"></div><div><label class="f" for="o_in">Height (in)</label><input class="in" id="o_in" type="number" inputmode="numeric" value="${A.inch}"></div>`:`<div><label class="f" for="o_cm">Height (cm)</label><input class="in" id="o_cm" type="number" inputmode="numeric" value="${A.cm}"></div>`}
      <div><label class="f" for="o_w">Weight (${wu()})</label><input class="in" id="o_w" type="number" step="0.1" inputmode="decimal" value="${A.w}" placeholder="${keep?wt(latestKg()):""}"></div></div>

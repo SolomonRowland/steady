@@ -1,4 +1,5 @@
 /* ---------- events ---------- */
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios"); // see ".ios" in app.css
 // If anything ever breaks, say so on screen instead of leaving a dead button.
 addEventListener("error",e=>{if(/ResizeObserver|Script error/.test(e.message||""))return;try{toast("Something went wrong: "+(e.message||"unknown error"))}catch(_){}});
 // iPhones can leave the page shifted after the keyboard closes, which moves buttons away from where they are drawn. Snap it back.

@@ -7,7 +7,7 @@
 --warn:light-dark(#c2410c,#fb923c);--sh:light-dark(0 1px 2px rgba(16,19,18,.05),0 0 0 transparent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;max-width:100%;overflow-x:hidden}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -253,7 +253,7 @@ a.rowb{text-decoration:none;color:inherit}
 .obprog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.obprog i{display:block;height:100%;background:var(--g);border-radius:3px;transition:width .3s}
 #ob{display:none}
 body.ob #app{display:none}
-body.ob #ob{display:block;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-width:600px;margin:0 auto;background:var(--card);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(32px + env(safe-area-inset-bottom,0px))}
+body.ob #ob{display:block;height:100%;overflow-y:auto;overflow-x:hidden;max-width:600px;margin:0 auto;background:var(--card);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(32px + env(safe-area-inset-bottom,0px))}
 .obtop{display:flex;align-items:center;gap:10px;margin-bottom:12px}.obtop h2{flex:1;font-size:22px;margin:0;outline:none}
 .obnav{display:flex;gap:8px;margin-top:14px}
 .obicon{width:84px;height:84px;display:block;margin:8px 0 14px}
@@ -266,3 +266,13 @@ body.ob #ob{display:block;height:100%;overflow-y:auto;-webkit-overflow-scrolling
 @media(prefers-reduced-motion:reduce){#pane,#sheet,.toast,.breath{transition:none}}
 .srch input::placeholder{font-size:15px}
 @media(max-width:380px){.srch{padding:0 9px;gap:5px}.logo{gap:6px}header{padding-inline:12px;gap:8px}}
+
+/* iPhone date fields can size themselves wider than the screen; keep them inside their box. */
+input[type=date].in{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:44px}
+input[type=date].in::-webkit-date-and-time-value{text-align:left}
+.dob{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.1fr);gap:8px}
+.dob select{padding:0 8px}
+
+/* iPhones blur a thin strip at the very top of the screen. Start the page a little lower there so no lettering sits in it. */
+.ios header{padding-top:calc(38px + env(safe-area-inset-top,0px))}
+.ios body.ob #ob{padding-top:calc(44px + env(safe-area-inset-top,0px))}

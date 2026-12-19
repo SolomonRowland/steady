@@ -6,6 +6,15 @@ function sheet(title,html,mount,opt={}){timers.forEach(clearInterval);timers=[];
 function closeSheet(){timers.forEach(clearInterval);timers=[];sheet.lock=false;$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2000)}
 const seg=(id,opts,val)=>`<div class="seg" id="${id}" role="group">${opts.map(([v,l])=>`<button type="button" data-seg="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join("")}</div>`;
+// Date of birth as three plain menus. The phone's own date picker is avoided here: on iPhones it can size itself wider than the screen.
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function dobField(id,val,years=111,label="Date of birth"){const [y,m,d]=(val||"").split("-").map(Number),Y=new Date().getFullYear(),o=(v,l,s)=>`<option value="${v}" ${s?"selected":""}>${l}</option>`;
+  return`<div class="dob" id="${id}" role="group" aria-label="${label}"><select class="in" data-d="m" aria-label="Month">${o("","Month")}${MONTHS.map((n,i)=>o(i+1,n,m===i+1)).join("")}</select><select class="in" data-d="d" aria-label="Day">${o("","Day")}${Array.from({length:31},(_,i)=>o(i+1,i+1,d===i+1)).join("")}</select><select class="in" data-d="y" aria-label="Year">${o("","Year")}${Array.from({length:years},(_,i)=>o(Y-i,Y-i,y===Y-i)).join("")}</select></div>`}
+// Returns "YYYY-MM-DD", "" when nothing is picked, or null when the date is incomplete or not a real day.
+function dobVal(root,id){const g=k=>Number(root.querySelector(`#${id} [data-d=${k}]`).value)||0,y=g("y"),m=g("m"),d=g("d");
+  if(!y&&!m&&!d)return"";if(!y||!m||!d)return null;const t=new Date(y,m-1,d);if(t.getMonth()!==m-1)return null;
+  return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+const pastDate=(root,id)=>{const v=dobVal(root,id);return v&&v<=TODAY()?v:TODAY()}; // a date menu that falls back to today
 const segVal=(root,id)=>root.querySelector(`#${id} [aria-pressed=true]`)?.dataset.seg;
 const segClick=e=>{const s=e.target.closest("[data-seg]");if(s)s.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===s));return s};
 
@@ -15,8 +24,8 @@ function numSheet(f,l){
     b.querySelector("#numf").onsubmit=e=>{e.preventDefault();d[f]=Math.max(0,Number(b.querySelector("#numv").value)||0);closeSheet();render()}});
 }
 function dateSheet(){
-  sheet("Go to a day",`<form id="df"><label class="f" for="dd">Pick a day to view or fill in</label><input class="in" id="dd" type="date" max="${TODAY()}" value="${CUR()}"><button class="btn pri full" style="margin-top:14px">Go</button></form><p class="note">You can log or fix food, activity, sleep and more for any earlier day.</p>`,b=>{
-    b.querySelector("#df").onsubmit=e=>{e.preventDefault();const v=b.querySelector("#dd").value;VD=v&&v<TODAY()?v:null;closeSheet();render();$("#main").scrollTop=0}});
+  sheet("Go to a day",`<form id="df"><label class="f">Pick a day to view or fill in</label>${dobField("dd",CUR(),3,"Day to view")}<button class="btn pri full" style="margin-top:14px">Go</button></form><p class="note">You can log or fix food, activity, sleep and more for any earlier day.</p>`,b=>{
+    b.querySelector("#df").onsubmit=e=>{e.preventDefault();const v=dobVal(b,"dd");VD=v&&v<TODAY()?v:null;closeSheet();render();$("#main").scrollTop=0}});
 }
 function recents(){const seen=new Set(),out=[];for(let i=0;i<10&&out.length<6;i++){const d=S.days[addDays(TODAY(),-i)];if(!d)continue;[...d.foods].reverse().forEach(x=>{if(x.id&&!seen.has(x.id)&&out.length<6){seen.add(x.id);out.push(FOODS.find(f=>f.id===x.id))}})}return out.filter(Boolean)}
 // Open Food Facts: a free, open food database. Only used when you tap "Search online".
@@ -162,7 +171,7 @@ function settingsSheet(){
   grp("Learn",[["kb",svgI.book,"Knowledge base","Food, movement, sleep, your body and your numbers, in plain words","b"],["help",svgI.help,"Help center","How to use every part of Steady","b"],["about",svgI.heart,"About Steady",TAGLINE,"b"],["why",svgI.star,"How Steady is different","Free, no ads, and the best of other apps","b"]])+
   grp("App",[["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming with accounts"]])+
   grp("Data",[["backup",svgI.copy,"Back up or restore","Saved on this device only","p"],["retake",svgI.reset,"Retake the questionnaire","Keeps your logs, rebuilds your plan","p"],["fresh",svgI.x,"Clear everything","Can't be undone","p"]])+
-  `<p class="note">Steady sets ${T.kcal.toLocaleString()} calories and ${T.protein} g protein a day for you. General guidance, not medical advice.</p>`,b=>{
+  `<p class="note">Steady sets ${T.kcal.toLocaleString()} calories and ${T.protein} g protein a day for you. General guidance, not medical advice. Version ${VERSION}.</p>`,b=>{
     b.onclick=e=>{const r=e.target.closest("[data-set]");if(r)openSetting(r.dataset.set)}});
 }
 // One entry point for every settings row, also used by search and the Plan tab
@@ -173,7 +182,7 @@ function openSetting(k){
 function profileSheet(sec){
   const P=S.profile,us=US(),inch=Math.round(P.cm/2.54);
   const F={
-   profile:["Profile",`<label class="f" for="pn">Name</label><input class="in" id="pn" value="${esc(P.name)}"><label class="f">Sex</label>${seg("psex",[["f","Female"],["m","Male"],["x","Prefer not to say"]],P.sex)}<label class="f" for="pdob">Date of birth</label><input class="in" id="pdob" type="date" max="${TODAY()}" value="${P.dobGuess?"":P.dob}" ${P.dobGuess?"":"required"}>${P.dobGuess?`<p class="note">Steady only has your age (${age()}). Add your date of birth so it stays right every year.</p>`:""}<div class="two">${us?`<div><label class="f" for="pft">Height (ft)</label><input class="in" id="pft" type="number" inputmode="numeric" value="${Math.floor(inch/12)}"></div><div><label class="f" for="pin">Height (in)</label><input class="in" id="pin" type="number" inputmode="numeric" value="${inch%12}"></div>`:`<div><label class="f" for="pcm">Height (cm)</label><input class="in" id="pcm" type="number" inputmode="numeric" value="${r0(P.cm)}"></div>`}<div><label class="f" for="psl">Sleep goal (h)</label><input class="in" id="psl" type="number" step="0.5" inputmode="decimal" value="${P.sleepGoal||7.5}"></div></div><p class="note">Your weight and measurements aren't typed here. They follow your latest weigh-in, under Weight and measurements.</p>`],
+   profile:["Profile",`<label class="f" for="pn">Name</label><input class="in" id="pn" value="${esc(P.name)}"><label class="f">Sex</label>${seg("psex",[["f","Female"],["m","Male"],["x","Prefer not to say"]],P.sex)}<label class="f">Date of birth</label>${dobField("pdob",P.dobGuess?"":P.dob)}${P.dobGuess?`<p class="note">Steady only has your age (${age()}). Add your date of birth so it stays right every year.</p>`:""}<div class="two">${us?`<div><label class="f" for="pft">Height (ft)</label><input class="in" id="pft" type="number" inputmode="numeric" value="${Math.floor(inch/12)}"></div><div><label class="f" for="pin">Height (in)</label><input class="in" id="pin" type="number" inputmode="numeric" value="${inch%12}"></div>`:`<div><label class="f" for="pcm">Height (cm)</label><input class="in" id="pcm" type="number" inputmode="numeric" value="${r0(P.cm)}"></div>`}<div><label class="f" for="psl">Sleep goal (h)</label><input class="in" id="psl" type="number" step="0.5" inputmode="decimal" value="${P.sleepGoal||7.5}"></div></div><p class="note">Your weight and measurements aren't typed here. They follow your latest weigh-in, under Weight and measurements.</p>`],
    work:["Work and your day",`<label class="f" for="pj">What you do for work</label><select class="in" id="pj">${Object.entries(JOBS).map(([k,v])=>`<option value="${k}" ${k===P.job?"selected":""}>${v[0]}</option>`).join("")}</select><div class="two"><div><label class="f" for="psit">Hours sitting a day</label><input class="in" id="psit" type="number" step="0.5" inputmode="decimal" value="${P.sitH}"></div><div><label class="f" for="pstand">Hours standing a day</label><input class="in" id="pstand" type="number" step="0.5" inputmode="decimal" value="${P.standH}"></div></div><p class="note">Count work, driving and screen time.</p>`],
    goal:["Goal",`<label class="f">What matters most right now</label><div class="seg" id="pg" role="group" style="flex-direction:column">${Object.entries(GOALS).map(([k,v])=>`<button type="button" data-seg="${k}" aria-pressed="${k===P.goal}" style="text-align:left;padding:0 14px">${v}</button>`).join("")}</div><label class="f" for="pgw">Goal weight (${wU()}), only used if your goal is to lose some fat</label><input class="in" id="pgw" type="number" step="0.1" inputmode="decimal" value="${wt(P.goalKg)}"><p class="note">Whatever you pick, the real goal stays the same: habits you can keep for life. Steady never cuts calories fast.</p>`],
    exercise:["Exercise",`<label class="f">Experience</label>${seg("plv",[[1,"Beginner"],[2,"Some"],[3,"Experienced"]],P.level)}<label class="f">Equipment</label>${seg("peq",[["none","None"],["db","Dumbbells or bands"],["gym","Gym"]],P.equip)}<label class="f">Workout days a week you can keep up</label>${seg("pdw",[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]],P.daysWk)}<p class="note">Every plan includes at least 2 strength days and 150 active minutes, as the WHO recommends.</p>`],
@@ -187,7 +196,7 @@ function profileSheet(sec){
   sheet(F[0],`<form id="pf">${F[1]}<button class="btn pri full" style="margin-top:16px">Save</button></form>`,b=>{
     b.onclick=segClick;
     b.querySelector("#pf").onsubmit=e=>{e.preventDefault();const v=id=>b.querySelector(id)?.value,n=id=>Number(v(id));
-      if(sec==="profile"){P.name=(v("#pn")||"").trim();P.sex=segVal(b,"psex")||P.sex;if(P.sex==="m")P.stage="none";const dob=v("#pdob");if(dob&&dob<TODAY()){P.dob=dob;delete P.dobGuess}
+      if(sec==="profile"){P.name=(v("#pn")||"").trim();P.sex=segVal(b,"psex")||P.sex;if(P.sex==="m")P.stage="none";const dob=dobVal(b,"pdob");if(dob&&dob<TODAY()){P.dob=dob;delete P.dobGuess}
         P.cm=us?((n("#pft")||0)*12+(n("#pin")||0))*2.54||P.cm:n("#pcm")||P.cm;P.sleepGoal=clamp(n("#psl")||7.5,5,10)}
       if(sec==="work"){P.job=v("#pj");P.sitH=clamp(n("#psit"),0,18);P.standH=clamp(n("#pstand"),0,18)}
       if(sec==="goal"){P.goal=segVal(b,"pg")||P.goal;const g=n("#pgw");if(g)P.goalKg=us?g*0.45359237:g}
