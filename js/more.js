@@ -31,8 +31,9 @@ function vRecovery(){
   <button class="btn ${d.sleep?"":"pri"} full" style="margin-top:12px" data-a="sleep">${d.sleep?"Edit sleep":"Log sleep"}</button></div>
   <h2>Sleep, last 30 days</h2>
   <div class="card">${lg.length?monthBars(sl,T.sleep,"var(--b)")+`<p class="note">${lg.length} night${lg.length===1?"":"s"} logged, averaging ${r1(avgOf(lg))} hours. ${lg.filter(v=>v>=7).length} at 7 hours or more.${qs.length?" You slept well on "+well+" of "+qs.length+".":""}</p>`:`<p class="empty">No sleep logged yet. Add last night's to start your history.</p>`}</div>
+  ${feelTrend()}
   <h2>Readiness</h2>
-  <div class="card">${r?`<div class="ready"><div class="ico ${r.k?"":"p"}">${svgI.heart}</div><div class="grow"><h3>${r.l}</h3><small class="mut" style="font-size:14px">${r.s}</small></div></div>`:`<div class="ready"><div class="ico b">${svgI.heart}</div><div class="grow"><h3>No check-in yet</h3><small class="mut" style="font-size:14px">Your check-in and sleep set your readiness for the day.</small></div><button class="btn sm pri" data-a="tab" data-v="today">Check in</button></div>`}</div>
+  <div class="card">${r?`<div class="ready"><div class="ico ${r.k?"":"p"}">${svgI.heart}</div><div class="grow"><h3>${r.l}</h3><small class="mut" style="font-size:14px">${r.s}</small></div></div>`:`<div class="ready"><div class="ico b">${svgI.heart}</div><div class="grow"><h3>No check-in yet</h3><small class="mut" style="font-size:14px">Your check-in and sleep set your readiness for the day.</small></div><button class="btn sm pri" data-a="checkin">Check in</button></div>`}</div>
   <h2>Sitting and breaks</h2>
   <div class="card"><div class="kv"><div><b>${d.breaks}</b><span>stand-up breaks ${isT?"today":"that day"}</span></div><div><b>${d.sit||0} h</b><span>sitting, aim under ${T.sitGoal} h</span></div></div>
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" style="flex:1" data-a="inc" data-f="breaks" data-v="1">Add a break</button><button class="btn" style="flex:1" data-a="inc" data-f="sit" data-v="1" aria-label="Add one hour of sitting">+1 h sitting</button><button class="btn" data-a="num" data-f="sit" data-l="Hours sitting">Edit</button></div>
@@ -45,6 +46,86 @@ function vRecovery(){
    ${rowBtn('data-a="kb" data-v="recovery"',svgI.heart,"Rest and recovery","Why easy days make you fitter","b")}
    ${rowBtn('data-a="kb" data-v="stress"',svgI.smile,"Stress","What helps, in plain words","b")}
   </div>`;
+}
+
+/* ----- the morning page: one short screen on the first open of the day. Sleep, how you feel, and anything different about today. ----- */
+const DAYTAGS=["Busy day","Travelling","Feeling sick","Eating out"]; // an even number, so the chips line up
+function morningSheet(){
+  const d=day(),isT=CUR()===TODAY(),c=d.check||{},h=new Date().getHours();
+  const rows=[["energy","Energy",["Low","OK","Great"]],["sore","Soreness",["None","Some","A lot"]],["stress","Stress",["Low","Medium","High"]]];
+  const chips=(attr,list,on)=>`<div class="chips" style="margin-top:4px">${list.map(f=>`<button type="button" ${attr}="${f}" aria-pressed="${on.includes(f)}">${f}</button>`).join("")}</div>`;
+  sheet(isT?(h<12?"Good morning":"Check-in"):"Check-in",`<p class="mut" style="font-size:15px">Under a minute. Steady uses this to set today's pace.</p>
+  <div id="sec-check">
+  <div class="two"><div><label class="f" for="mh">Hours slept</label><input class="in" id="mh" type="number" inputmode="decimal" min="0" max="16" step="0.5" value="${d.sleep||""}" placeholder="Like 7.5"></div><div></div></div>
+  <label class="f">How did you sleep?</label>${seg("mq",SLEEPQ.map((x,i)=>[i,x]),d.sleepQ==null?"":d.sleepQ)}
+  ${rows.map(([k,l,o])=>`<label class="f">${l}</label>${seg("ck_"+k,o.map((x,i)=>[i,x]),c[k]==null?"":c[k])}`).join("")}
+  <label class="f">Anything bothering you? Optional</label>${chips("data-feel",FEELS,d.feel)}
+  <label class="f">Anything different about today? Optional</label>${chips("data-tag",DAYTAGS,d.tags||[])}
+  </div>
+  <div class="sfoot"><button class="btn pri" type="button" data-a="savecheck">${isT?"Start my day":"Save check-in"}</button></div>`,b=>{
+    b.onclick=e=>{if(segClick(e))return;
+      const ch=e.target.closest("[data-feel],[data-tag]");if(ch)return ch.setAttribute("aria-pressed",ch.getAttribute("aria-pressed")!=="true");
+      if(!e.target.closest("[data-a=savecheck]"))return;
+      const g=k=>segVal(b,"ck_"+k),ck={energy:g("energy"),sore:g("sore"),stress:g("stress")};
+      if(Object.values(ck).some(x=>x==null))return toast("Pick one option for energy, soreness and stress");
+      const hrs=Number(b.querySelector("#mh").value)||0,q=segVal(b,"mq");
+      if(hrs<0||hrs>16)return toast("Check the hours you slept");
+      if(hrs>0)d.sleep=hrs;if(q!=null)d.sleepQ=Number(q);
+      d.check={energy:+ck.energy,sore:+ck.sore,stress:+ck.stress};d.full=false;
+      d.feel=[...b.querySelectorAll("[data-feel][aria-pressed=true]")].map(x=>x.dataset.feel);
+      const was=(d.tags||[]).includes("Feeling sick");
+      d.tags=[...b.querySelectorAll("[data-tag][aria-pressed=true]")].map(x=>x.dataset.tag);
+      const sick=d.tags.includes("Feeling sick");if(sick)d.skip=true;else if(was)d.skip=false; // a sick day never counts against you
+      closeSheet();render();const r=readiness(d);toast(sick?"Rest up. Today won't count against you.":r?r.l+". Your day is set.":"Check-in saved")}},{full:true});
+}
+// What today's check-in changed, in a line or two. Shown on Today in place of other advice.
+function dayNotes(d){
+  const L=[],tg=d.tags||[],ses=todaySession(),r=readiness(d);
+  if(tg.includes("Feeling sick"))L.push("Feeling sick: rest comes first."+(ses.swapped?" Your session is now a rest day.":"")+(d.skip?" This day is skipped, so it won't count against your status.":""));
+  else if(tg.includes("Travelling")||tg.includes("Busy day")){if(ses.swapped)L.push((tg.includes("Travelling")?"Travelling":"Busy day")+": your session is cut to a 10-minute walk, whenever it fits.")}
+  else if(r&&r.k===0&&ses.swapped)L.push("Low readiness: your session is swapped for an easy recovery day.");
+  // A real change to the day comes first. The eating-out tip rides along, or stands alone when Steady has nothing else to say.
+  const tip=tg.includes("Eating out")?"Eating out: build your plate around protein and vegetables. One meal doesn't change your week.":"";
+  return{adj:L,tip};
+}
+// Opens the morning page once a day, the first time the app is opened, until the check-in is done.
+function maybeMorning(){
+  if($("#sheet").classList.contains("on"))return;
+  if(!S.intro)return introSheet();
+  const t=TODAY();if(S.morn===t||day(t).check)return;
+  S.morn=t;save();VD=null;morningSheet();
+}
+/* ----- a three-step welcome, shown once ----- */
+function introSheet(i=0){
+  const P=[[svgI.target||svgI.flag,"Three rings, one steady day","Activity, Nutrition and Recovery each fill as you log. The number in the middle is your day out of 100. Tap a ring's name to open its tab."],
+    [svgI.check,"One agenda for everything","Today's Agenda is where you log sleep, meals, water, your session, steps and breaks. Each has a quick button, so most days take a few taps."],
+    [svgI.bulb,"Steady notices patterns","Each morning a short check-in sets the day's pace. When how you feel lines up with your logs, Steady tells you and suggests one thing to try."]];
+  const [ico,t,b]=P[i],last=i===P.length-1;
+  const done=()=>{S.intro=true;S.morn=TODAY();save();closeSheet()};
+  sheet("Welcome to Steady",`<div class="intro"><div class="ico">${ico}</div><h3>${t}</h3><p>${b}</p><div class="idots">${P.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div></div>
+  <div class="sfoot"><button class="btn pri" type="button" data-x="next">${last?"Get started":"Next"}</button></div>`,bd=>{bd.querySelector("[data-x=next]").onclick=()=>last?done():introSheet(i+1)},i?{back:()=>introSheet(i-1)}:{});
+  $("#sclose").onclick=()=>{done();$("#sclose").onclick=closeSheet};
+}
+/* ----- how you've felt: 30 days of check-ins as three strips ----- */
+function feelTrend(){
+  const ks=last30(),cs=ks.map(k=>S.days[k]&&S.days[k].check),n=cs.filter(Boolean).length;if(n<3)return"";
+  const col=(v,goodHigh)=>v==null?"":["var(--r)","var(--pl3)","var(--g)"][goodHigh?v:2-v];
+  const strip=(l,k,gh)=>`<div class="fstrip"><span>${l}</span><div>${cs.map((c,i)=>`<i style="${c?"background:"+col(c[k],gh):""}" title="${fmtShort(ks[i])}"></i>`).join("")}</div></div>`;
+  const cnt={};ks.forEach(k=>((S.days[k]&&S.days[k].feel)||[]).forEach(f=>cnt[f]=(cnt[f]||0)+1));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,e1=avg(cs.slice(-7).filter(Boolean).map(c=>c.energy)),e0=avg(cs.slice(-14,-7).filter(Boolean).map(c=>c.energy));
+  const tr=cs.slice(-7).filter(Boolean).length>=3&&cs.slice(-14,-7).filter(Boolean).length>=3?(e1-e0>.25?"Your energy is up on the week before.":e0-e1>.25?"Your energy is down on the week before.":"Your energy is about the same as the week before."):"";
+  return`<h2>How you've felt, last 30 days</h2><div class="card">${strip("Energy","energy",true)}${strip("Soreness","sore",false)}${strip("Stress","stress",false)}
+  <div class="monl"><span>${fmtShort(ks[0])}</span><span>Green is good, red is rough</span><span>Today</span></div>
+  <p class="note">${n} check-in${n===1?"":"s"}. ${tr}${top.length?" Most often bothering you: "+top.map(([f,c])=>f.toLowerCase()+" ("+c+" day"+(c===1?"":"s")+")").join(", ")+".":""}</p></div>`;
+}
+/* ----- notices a meal you keep logging and offers to save it ----- */
+const slotKey=(d,m)=>{const it=d.foods.filter(x=>x.m===m);return it.length>=2&&it.every(x=>x.id)?it.map(x=>x.id+"x"+x.q).sort().join("|"):""};
+function mealOffer(m){
+  const d=day(),key=slotKey(d,m);if(!key||S.mealNo.includes(key))return"";
+  if(S.meals.some(s=>s.items.every(x=>x.id)&&s.items.map(x=>x.id+"x"+x.q).sort().join("|")===key))return"";
+  let n=0;for(let i=1;i<=21;i++){const o=S.days[addDays(CUR(),-i)];if(o&&slotKey(o,m)===key)n++}
+  return n>=2?key:"";
 }
 
 /* ----- small celebrations: a ring closing, all three closing, a milestone earned. A banner, never a pop-up to dismiss. ----- */
@@ -129,6 +210,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.6",["A short morning page on your first open of the day: sleep, how you feel, and anything different about today. Steady adjusts the day a little from your answers","Skip Today for sick or travel days, so they don't count against your status","The food list stays open while you add several foods","Steady offers to save a meal you keep logging","Undo on the quick buttons","A 30-day view of how you've felt on Recovery","A three-step welcome for new users","Shorter Settings, three starter habits, and the balanced plate moved to the knowledge base"]],
  ["5.5",["Today is much shorter: your rings, one piece of advice, and one agenda where everything is logged with a tap","The exercise library has its own page, so Activity is quick to scroll","Less advice at once: one note on Today and one thing to try on Plan","A kinder first week: “Getting Started” instead of a low status, and no empty charts","Nutrition fits all four meals and water in one card, and food ideas are a mix instead of all lean protein","Quick buttons: +1,000 steps, +10 minute walk, +1 glass, +1 break","Bigger buttons and links, and your weekly report and progress are one tap from Today","A small celebration when you close a ring or earn a milestone"]],
  ["5.4",["“Steady noticed”: when you mark a headache, low energy, soreness and the like, Steady checks your sleep, water, food, stress, sitting and training for a likely cause and says what to try","Every knowledge base article has a fuller “For you” note built from your profile, your last 7 days and your check-ins","Ask search how you feel, such as “why am I tired”, and it answers from your own logs","Head-to-toe areas have “For you” notes too","Knowledge base facts rechecked against their sources"]],
  ["5.3",["The morning check-in now includes “Anything bothering you?”, above its Save button, in an even grid","Search results have a Close button","The balanced plate on Nutrition is redrawn with a clear colour key","Zooming is switched off, so the page can't be pinched or double-tapped out of place"]],

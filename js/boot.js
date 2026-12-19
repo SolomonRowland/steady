@@ -25,10 +25,11 @@ pane.addEventListener("click",e=>{
   const acts={
     tab:()=>go(v),ptab:()=>{S.planTab=v;render()},
     dprev:()=>{VD=addDays(CUR(),-1);render()},dnext:()=>{const n=addDays(CUR(),1);VD=n<TODAY()?n:null;render()},dtoday:()=>{VD=null;render()},dpick:dateSheet,
-    inc:()=>{const f=b.dataset.f,t=CUR()===TODAY()||b.closest(".tile,.ag,.mealr")?d:day(TODAY());t[f]=Math.max(0,(t[f]||0)+Number(v));render()},
+    inc:()=>{const f=b.dataset.f,t=CUR()===TODAY()||b.closest(".tile,.ag,.mealr")?d:day(TODAY());const was=t[f]||0;t[f]=Math.max(0,was+Number(v));render();if(Number(v)>0)toast({steps:"+1,000 steps",water:"+1 glass",breaks:"+1 break",sit:"+1 hour sitting"}[f]||"Added",()=>{t[f]=was;render()})},
     num:()=>numSheet(b.dataset.f,b.dataset.l),body:bodySheet,go:()=>goSheet(),full:()=>{d.full=true;render()},
-    savecheck:()=>{const g=k=>pane.querySelector(`#ck_${k} [aria-pressed=true]`)?.dataset.seg;const c={energy:g("energy"),sore:g("sore"),stress:g("stress")};if(Object.values(c).some(x=>x==null))return toast("Pick one option in each row");d.check={energy:+c.energy,sore:+c.sore,stress:+c.stress};d.feel=[...pane.querySelectorAll("[data-feel][aria-pressed=true]")].map(x=>x.dataset.feel);render();toast("Check-in saved")},
-    checkin:()=>{d.check=null;d.full=false;render();const el=$("#sec-check"),m=$("#main");if(el)m.scrollTop+=el.getBoundingClientRect().top-m.getBoundingClientRect().top-12},
+    checkin:morningSheet,
+    skip:()=>{d.skip=!d.skip;if(!d.skip)d.tags=(d.tags||[]).filter(x=>x!=="Feeling sick");render();toast(d.skip?"Skipped. This day won't count against your status.":"This day counts again")},
+    mealno:()=>{S.mealNo.push(v);render()},
     addfood:()=>foodSheet(v),
     copyy:()=>{const y=S.days[addDays(CUR(),-1)];y.foods.filter(x=>x.m===v).forEach(x=>d.foods.push(JSON.parse(JSON.stringify(x))));render();toast("Copied "+v.toLowerCase())},
     rmfood:()=>{const x=d.foods[Number(v)];confirmDel("“"+esc(food(x).n)+"” from "+x.m.toLowerCase(),()=>{d.foods=d.foods.filter(y=>y!==x);render()})},
@@ -39,7 +40,7 @@ pane.addEventListener("click",e=>{
     routine:()=>routineSheet(Number(v)),startrt:()=>goSheet(S.routines[Number(v)]),
     logact:()=>actSheet(),rmwork:()=>{const w=d.work[Number(v)];confirmDel("“"+esc(w.n)+"” from this day",()=>{d.work=d.work.filter(y=>y!==w);if(w.feel)d.done=false;render()})},
     library:libSheet,tips:tipsSheet,status:statusSheet,gop:()=>go("plan",v),
-    walk:()=>{d.work.push({n:"Brisk walk",min:Number(v),int:"mod",cat:"Cardio"});render();toast(v+"-minute walk added")},
+    walk:()=>{const w={n:"Brisk walk",min:Number(v),int:"mod",cat:"Cardio"};d.work.push(w);render();toast(v+"-minute walk added",()=>{d.work=d.work.filter(x=>x!==w);render()})},
     lesson:()=>lessonSheet(Number(v)),breathe:breatheSheet,recap:()=>copyRecap(),area:()=>areaSheet(v),stper:()=>{S.stPer=v;render()},
     edithab:habitsSheet,set:()=>openSetting(v),kb:()=>kbSheet(v),kbcat:()=>kbCat(v),kbsrc:kbLinks,help:()=>helpSheet(v),
     lab:()=>labSheet(v),review:reviewSheet,report:()=>reportSheet(v),undosug:()=>undoSug(v),
@@ -88,7 +89,11 @@ function start(data){
   S=data&&data.v===1&&data.profile&&!data.sample?norm(data):load()||defaultState();
   try{sessionStorage.removeItem("steady.ob")}catch(e){}
   render();
+  setTimeout(maybeMorning,350);
 }
+// The app can stay open in the background overnight. When it comes back on a new day, refresh and offer the morning page.
+let seenDay=TODAY();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||!S)return;if(TODAY()!==seenDay){seenDay=TODAY();VD=null;render();maybeMorning()}});
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 

@@ -3,8 +3,11 @@ let timers=[];
 function sheet(title,html,mount,opt={}){timers.forEach(clearInterval);timers=[];$("#stitle").textContent=tc(title);$("#sbody").innerHTML=html;$("#sbody").scrollTop=0;$("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").classList.toggle("full",!!opt.full);
   const bk=$("#sback");bk.hidden=!opt.back;bk.onclick=opt.back||null;$("#sclose").hidden=!!opt.lock||!!opt.back; // one way out per sheet: a back arrow on the left, or an X on the rightsheet.lock=!!opt.lock;
   $("#sbody").onclick=null;if(mount)mount($("#sbody"));titles($("#sbody"));setTimeout(()=>{const f=$("#sbody").querySelector("[autofocus]");if(f)f.focus()},50)}
-function closeSheet(){timers.forEach(clearInterval);timers=[];sheet.lock=false;$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2000)}
+function closeSheet(){if(typeof SETG!=="undefined")SETG=null;timers.forEach(clearInterval);timers=[];sheet.lock=false;$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
+// A short message at the bottom. Pass an undo function to add an Undo button for a few seconds.
+function toast(t,undo){const e=$("#toast");e.textContent=t;e.classList.toggle("act",!!undo);
+  if(undo){const b=document.createElement("button");b.textContent="Undo";b.onclick=()=>{e.classList.remove("on","act");undo()};e.appendChild(b)}
+  e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on","act"),undo?4500:2000)}
 // Every sheet that changes something ends with the same Save bar, pinned to the bottom.
 const foot=(label,form)=>`<div class="sfoot"><button class="btn pri" ${form?`form="${form}"`:'type="button" data-x="save"'}>${label}</button></div>`;
 // Every delete asks first, in a small box in the middle of the screen: Cancel on the left, Delete on the right.
@@ -69,14 +72,17 @@ function foodSheet(meal,q0="",pick,back){
       (online.length?hd("Online results")+online.map((f,i)=>`<button class="rowb" data-on="${i}"><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${sub(f)}</small></div><span class="pill">Add</span></button>`).join("")+`<p class="note">From Open Food Facts, a free community database. Check the numbers against the label.</p>`
       :q.length>=3?`<button class="btn full" style="margin-top:10px" data-x="online">Search online for “${esc(qs.trim())}”</button>`:"")};
   sheet("Add to "+meal.toLowerCase(),`<input class="in" id="fq" type="search" placeholder="Search foods${pick?"":" and saved meals"}" value="${esc(q0)}" aria-label="Search foods" style="margin-top:0"><div class="srv"><span class="mut">Servings</span>${seg("fqty",[[.5,"½"],[1,"1"],[1.5,"1½"],[2,"2"],[3,"3"]],1)}</div><div id="fl">${rows(q0)}</div>
-  <details class="how" style="margin-top:14px"><summary>Add your own food</summary><form id="cf"><label class="f" for="cn">Name</label><input class="in" id="cn" required><div class="two"><div><label class="f" for="ck">Calories</label><input class="in" id="ck" type="number" inputmode="numeric" required></div><div><label class="f" for="cp">Protein (g)</label><input class="in" id="cp" type="number" inputmode="decimal"></div><div><label class="f" for="cc">Carbs (g)</label><input class="in" id="cc" type="number" inputmode="decimal"></div><div><label class="f" for="cfat">Fat (g)</label><input class="in" id="cfat" type="number" inputmode="decimal"></div><div><label class="f" for="cfb">Fiber (g)</label><input class="in" id="cfb" type="number" inputmode="decimal"></div></div><label class="chk" style="border:0"><input type="checkbox" id="cw"><span style="text-decoration:none;color:var(--ink)">It's a whole or minimally processed food</span></label><button class="btn pri full" style="margin-top:8px">Save to my foods and add</button></form></details>`,b=>{
+  <details class="how" style="margin-top:14px"><summary>Add your own food</summary><form id="cf"><label class="f" for="cn">Name</label><input class="in" id="cn" required><div class="two"><div><label class="f" for="ck">Calories</label><input class="in" id="ck" type="number" inputmode="numeric" required></div><div><label class="f" for="cp">Protein (g)</label><input class="in" id="cp" type="number" inputmode="decimal"></div><div><label class="f" for="cc">Carbs (g)</label><input class="in" id="cc" type="number" inputmode="decimal"></div><div><label class="f" for="cfat">Fat (g)</label><input class="in" id="cfat" type="number" inputmode="decimal"></div><div><label class="f" for="cfb">Fiber (g)</label><input class="in" id="cfb" type="number" inputmode="decimal"></div></div><label class="chk" style="border:0"><input type="checkbox" id="cw"><span style="text-decoration:none;color:var(--ink)">It's a whole or minimally processed food</span></label><button class="btn pri full" style="margin-top:8px">Save to my foods and add</button></form></details>${pick?"":`<div class="sfoot"><button class="btn pri" type="button" data-x="done">Done</button></div>`}`,b=>{
     const fl=b.querySelector("#fl"),qty=()=>Number(segVal(b,"fqty")||1),fq=b.querySelector("#fq");
-    const put=x=>{if(pick)return pick(x);day().foods.push(Object.assign(x,{m:meal}));closeSheet();render();toast("Added to "+meal.toLowerCase())};
+    let added=0;const more=n=>{added+=n;render();const dn=b.querySelector("[data-x=done]");if(dn)dn.textContent="Done · "+added+" added";fq.value="";online=[];fl.innerHTML=rows("");const cf=b.querySelector("#cf");if(cf){cf.reset();cf.closest("details").open=false}b.scrollTop=0;b.querySelectorAll("#fqty button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.seg==="1"))};
+    // The list stays open so a whole meal can be added in one visit; Done closes it.
+    const put=x=>{if(pick)return pick(x);const it=Object.assign(x,{m:meal});day().foods.push(it);more(1);toast("Added to "+meal.toLowerCase(),()=>{const d=day();d.foods=d.foods.filter(y=>y!==it);more(-1)})};
     const addCustom=(f,keep)=>{if(keep&&!S.myFoods.some(x=>x.n===f.n))S.myFoods.unshift(f);put({q:qty(),custom:f})};
     fq.oninput=e=>{online=[];fl.innerHTML=rows(e.target.value);b.scrollTop=0};
     b.onclick=async e=>{if(segClick(e))return;
+      if(e.target.closest("[data-x=done]"))return closeSheet();
       const rm=e.target.closest("[data-rmmine]");if(rm){const f=S.myFoods[Number(rm.dataset.rmmine)];return confirmDel("“"+esc(f.n)+"” from your saved foods",()=>{S.myFoods=S.myFoods.filter(x=>x!==f);save();fl.innerHTML=rows(fq.value)})}
-      const ml=e.target.closest("[data-meal]");if(ml){const m=S.meals[Number(ml.dataset.meal)];logMeal(m,meal);closeSheet();render();return toast("Added "+m.n+" to "+meal.toLowerCase())}
+      const ml=e.target.closest("[data-meal]");if(ml){const m=S.meals[Number(ml.dataset.meal)];logMeal(m,meal);more(m.items.length);return toast("Added "+m.n+" to "+meal.toLowerCase())}
       const p=e.target.closest("[data-pick]");if(p)return put({id:p.dataset.pick,q:qty()});
       const m=e.target.closest("[data-mine]");if(m)return addCustom(S.myFoods[Number(m.dataset.mine)]);
       const o=e.target.closest("[data-on]");if(o)return addCustom(online[Number(o.dataset.on)],true);
@@ -169,7 +175,7 @@ function habitsSheet(bk,off){if(typeof bk!=="function")bk=null;
     b.querySelector("#hf").onsubmit=e=>{e.preventDefault();const v=b.querySelector("#hn").value.trim();if(!v||P.habits.includes(v))return;P.habits.push(v);render();habitsSheet(bk,off)}},{back:bk});
 }
 function focusSheet(){
-  sheet("Focus areas",`<p class="mut" style="font-size:15px">Pick the areas you want in your plan. Each adds about 2 minutes or one habit a day.</p><div class="card toe" style="margin-top:10px">${AREAS.map(a=>`<button class="rowb" data-ar="${a.id}"><span class="dot"><i class="${S.profile.focus.includes(a.id)?"on":""}"></i></span><div class="grow">${tc(esc(a.n))}<small class="mut" style="display:block;font-size:14px">${esc(a.sum)}</small></div>${svgI.chev}</button>`).join("")}</div>`,b=>{b.onclick=e=>{const x=e.target.closest("[data-ar]");if(x)areaSheet(x.dataset.ar)}},{back:settingsSheet});
+  sheet("Focus areas",`<p class="mut" style="font-size:15px">Pick the areas you want in your plan. Each adds about 2 minutes or one habit a day.</p><div class="card toe" style="margin-top:10px">${AREAS.map(a=>`<button class="rowb" data-ar="${a.id}"><span class="dot"><i class="${S.profile.focus.includes(a.id)?"on":""}"></i></span><div class="grow">${tc(esc(a.n))}<small class="mut" style="display:block;font-size:14px">${esc(a.sum)}</small></div>${svgI.chev}</button>`).join("")}</div>`,b=>{b.onclick=e=>{const x=e.target.closest("[data-ar]");if(x)areaSheet(x.dataset.ar)}},{back:backSet});
 }
 function tipSheet(t){sheet(t.t,`<p>${esc(t.b)}</p>`)}
 function whySheet(){
@@ -180,29 +186,40 @@ function whySheet(){
   <p class="note">Sources: UCL study of 58,881 posts about fitness apps (2025); MyNetDiary diet app review scorecards (2026); reviews from Zapier, App Store and Reddit.</p></div>`,null,{back:settingsSheet});
 }
 
-function settingsSheet(){
-  const P=S.profile,T=calc(),m=curMeas();
+// Remembers which Settings group a page was opened from, so its back arrow returns there.
+let SETG=null;const backSet=()=>SETG?settingsGroup(SETG):settingsSheet();
+function settingsSheet(){SETG=null;
+  const P=S.profile,T=calc(),[LEARN,APPR,DATAR,NOTE]=settingsRest(),MOUNT=b=>{b.onclick=e=>{const r=e.target.closest("[data-set]");if(r)openSetting(r.dataset.set)}};
   const grp=(t,rows)=>`<p class="mut grp" style="font-size:14px;margin:18px 0 6px">${t}</p><div class="card" style="padding:0 14px">${rows.map(([k,i,n,sub,c])=>rowBtn(`data-set="${k}"`,i,n,esc(sub),c||"")).join("")}</div>`;
   sheet("Settings",`<div class="art" style="margin-bottom:-8px"><p class="mut" style="font-size:14px">${TAGLINE}</p></div>`+
-  grp("You",[["profile",svgI.user,"Profile",`${P.name?P.name+" · ":""}${T.age} · ${{m:"Male",f:"Female",x:"Prefer not to say"}[P.sex]} · ${ht(P.cm)}`],
-    ["body",svgI.scale,"Weight and measurements",`${wt(latestKg())} ${wU()}${m.waist?" · waist "+len(m.waist)+" "+lU():""} · always your latest`],
+  grp("You",[["g_profile",svgI.user,"Profile",`${P.name?P.name+" · ":""}${T.age} · ${ht(P.cm)} · work, eating style and limits`],["g_plan",svgI.flag,"Plan",GOALS[P.goal]+" · exercise, focus areas and habits"],["g_health",svgI.scale,"Health",`${wt(latestKg())} ${wU()} · weight, measurements and health numbers`]])+
+  grp("Learn",LEARN)+grp("App",APPR)+grp("Data",DATAR)+NOTE,MOUNT);
+}
+// The rows behind Profile, Plan and Health. Each opens from Settings and has a back arrow to it.
+function settingsGroup(g){SETG=g;
+  const P=S.profile,T=calc(),m=curMeas();
+  const R={g_profile:["Profile",[["profile",svgI.user,"Profile",`${P.name?P.name+" · ":""}${T.age} · ${{m:"Male",f:"Female",x:"Prefer not to say"}[P.sex]} · ${ht(P.cm)}`],
     ["work",svgI.brief,"Work and your day",`${JOBS[P.job][0]} · sits ${P.sitH} h`],
-    ["goal",svgI.flag,"Goal",GOALS[P.goal]+(P.goal==="lose"?" · target "+wt(P.goalKg)+" "+wU():"")],
-    ["exercise",svgI.dumb,"Exercise",`${["","Beginner","Some experience","Experienced"][P.level]} · ${P.daysWk} days a week · ${{none:"No equipment",db:"Dumbbells or bands",gym:"Gym"}[P.equip]}`],
     ["diet",svgI.leaf,"Eating style",DIETS[P.diet]],
     ["limits",svgI.band,"Injuries or limits",P.limits.length?P.limits.map(l=>LIMITS[l]).join(", "):"None"]]
-    .concat(P.sex!=="m"?[["stage",svgI.baby,"Pregnancy or breastfeeding",STAGES[P.stage]]]:[])
-    .concat([["focus",svgI.target,"Focus areas",P.focus.length?AREAS.filter(a=>P.focus.includes(a.id)).map(a=>a.n).join(", "):"None yet"],["habits",svgI.check,"Daily habits",habits().length+" habits"]]))+
-  grp("Learn",[["kb",svgI.book,"Knowledge base","Food, movement, sleep, your body and your numbers, in plain words","b"],["help",svgI.help,"Help center","How to use every part of Steady","b"],["about",svgI.heart,"About Steady",TAGLINE,"b"],["why",svgI.star,"How Steady is different","Free, no ads, and the best of other apps","b"]])+
-  grp("App",[["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming with accounts"]])+
-  grp("Data",[["versions",svgI.down,"App versions","Version "+VERSION+". Update the app and see what changed","p"],["setup",svgI.reset,"Guided setup","Walk through your details and rebuild your plan","p"],["backup",svgI.copy,"Back up or restore","Saved on this device only","p"],["fresh",svgI.trash,"Delete everything","Erases your logs and profile from this device","p"]])+
-  `<p class="note">Steady sets ${T.kcal.toLocaleString()} calories and ${T.protein} g protein a day for you. General guidance, not medical advice. Version ${VERSION}.</p>`,b=>{
-    b.onclick=e=>{const r=e.target.closest("[data-set]");if(r)openSetting(r.dataset.set)}});
+    .concat(P.sex!=="m"?[["stage",svgI.baby,"Pregnancy or breastfeeding",STAGES[P.stage]]]:[])],
+   g_plan:["Plan",[["goal",svgI.flag,"Goal",GOALS[P.goal]+(P.goal==="lose"?" · target "+wt(P.goalKg)+" "+wU():"")],
+    ["exercise",svgI.dumb,"Exercise",`${["","Beginner","Some experience","Experienced"][P.level]} · ${P.daysWk} days a week · ${{none:"No equipment",db:"Dumbbells or bands",gym:"Gym"}[P.equip]}`],
+    ["focus",svgI.target,"Focus areas",P.focus.length?AREAS.filter(a=>P.focus.includes(a.id)).map(a=>a.n).join(", "):"None yet"],["habits",svgI.check,"Daily habits",habits().length+" habits"]]],
+   g_health:["Health",[["body",svgI.scale,"Weight and measurements",`${wt(latestKg())} ${wU()}${m.waist?" · waist "+len(m.waist)+" "+lU():""} · always your latest`],
+    ["numbers",svgI.heart,"Health numbers","Blood pressure, cholesterol, blood sugar and resting heart rate"]]]}[g];
+  sheet(R[0],`<div class="card" style="padding:0 14px">${R[1].map(([k,i,n,sub])=>rowBtn(`data-set="${k}"`,i,n,esc(sub))).join("")}</div>`,b=>{b.onclick=e=>{const r=e.target.closest("[data-set]");if(r)openSetting(r.dataset.set)}},{back:settingsSheet});
 }
+function settingsRest(){const P=S.profile,T=calc();return[
+  [["kb",svgI.book,"Knowledge base","Food, movement, sleep, your body and your numbers, in plain words","b"],["help",svgI.help,"Help center","How to use every part of Steady","b"],["about",svgI.heart,"About Steady",TAGLINE,"b"],["why",svgI.star,"How Steady is different","Free, no ads, and the best of other apps","b"]],
+  [["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming with accounts"]],
+  [["versions",svgI.down,"App versions","Version "+VERSION+". Update the app and see what changed","p"],["setup",svgI.reset,"Guided setup","Walk through your details and rebuild your plan","p"],["backup",svgI.copy,"Back up or restore","Saved on this device only","p"],["fresh",svgI.trash,"Delete everything","Erases your logs and profile from this device","p"]],
+  `<p class="note">Steady sets ${T.kcal.toLocaleString()} calories and ${T.protein} g protein a day for you. General guidance, not medical advice. Version ${VERSION}.</p>`]}
 // One entry point for every settings row, also used by search and the Plan tab
 function openSetting(k){
-  const M={versions:versionsSheet,setup:startSetup,backup:backupSheet,update:()=>{closeSheet();checkUpdate()},
-    fresh:()=>confirmDel("all your logs, weigh-ins and profile from this device",()=>{closeSheet();try{localStorage.removeItem(LS)}catch(e){}S=defaultState();VD=null;go("today");toast("Everything is deleted")},"Delete everything?"),why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(settingsSheet),body:bodySheet,kb:()=>kbHome(),help:()=>helpHome(),};
+  if(/^g_/.test(k))return settingsGroup(k);
+  const M={numbers:()=>{closeSheet();go("plan","progress")},versions:versionsSheet,setup:startSetup,backup:backupSheet,update:()=>{closeSheet();checkUpdate()},
+    fresh:()=>confirmDel("all your logs, weigh-ins and profile from this device",()=>{closeSheet();try{localStorage.removeItem(LS)}catch(e){}S=defaultState();VD=null;go("today");toast("Everything is deleted")},"Delete everything?"),why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(backSet),body:bodySheet,kb:()=>kbHome(),help:()=>helpHome(),};
   (M[k]||(()=>profileSheet(k)))();
 }
 // Guided setup: the same profile screens, shown one after another, then a summary of the plan.
@@ -252,8 +269,8 @@ function profileSheet(sec,wiz){
       if(sec==="units"){P.units=segVal(b,"pu");P.labU=P.units==="us"?"mg":"mmol"}
       render();
       if(wiz){const nx=wizSteps(),j=nx.indexOf(sec);return j>=0&&j<nx.length-1?profileSheet(nx[j+1],true):setupDone()}
-      settingsSheet();toast("Saved")};
-  },wiz?(wi>0?{back:()=>profileSheet(W[wi-1],true)}:{}):{back:settingsSheet});
+      backSet();toast("Saved")};
+  },wiz?(wi>0?{back:()=>profileSheet(W[wi-1],true)}:{}):{back:backSet});
 }
 function backupSheet(){sheet("Back up or restore",`<p class="mut">Your data is saved on this device. Copy it to keep a backup, or paste a backup to restore it.</p><button class="btn pri full" style="margin-top:12px" data-x="copy">Copy backup</button><label class="f" for="bk" style="margin-top:16px">Paste a backup</label><textarea class="in" id="bk"></textarea><button class="btn full" style="margin-top:8px" data-x="rest">Restore</button>`,b=>{
   b.querySelector("[data-x=copy]").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){b.querySelector("#bk").value=JSON.stringify(S);toast("Select the text below and copy it")}};

@@ -364,3 +364,16 @@ html,body{touch-action:pan-x pan-y}
 #sbody .card.status{border:0;padding:0;box-shadow:none;background:none}
 #sbody .status .st-top h3{display:none}#sbody .status .st-seg{width:100%;display:flex}#sbody .status .st-seg button{flex:1}
 .datebar .icob{width:44px;height:44px}.datebar .dlab{min-height:44px}.nudge .x{width:44px;height:44px;flex:none}
+
+/* ---------- 5.6: morning page, undo, welcome, feel trend ---------- */
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 6px 6px 16px}
+.toast button{border:0;border-radius:9px;min-height:40px;padding:0 14px;font:inherit;font-weight:700;background:var(--g);color:#fff}
+.adj{display:flex;gap:12px}.adj h3{font-size:16px}.adj p{font-size:15px;color:var(--mut);margin-top:4px}
+.offer{background:var(--gt);border-radius:12px;padding:12px;margin:0 0 10px}.offer p{font-size:15px}.offer div{display:flex;gap:8px;margin-top:10px}
+.intro{text-align:center;padding:18px 6px 6px}.intro .ico{width:64px;height:64px;border-radius:20px;margin:0 auto 16px}.intro .ico svg{width:30px;height:30px}
+.intro h3{font-size:22px;letter-spacing:-.01em}.intro p{font-size:17px;color:var(--mut);margin-top:8px;line-height:1.5}
+.idots{display:flex;gap:8px;justify-content:center;margin-top:22px}.idots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.idots i.on{background:var(--g);width:22px;border-radius:4px}
+.fstrip{display:flex;align-items:center;gap:10px;margin-top:10px}.fstrip:first-child{margin-top:0}.fstrip span{width:72px;font-size:14px;flex:none}
+.fstrip div{flex:1;display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px}.fstrip i{height:22px;border-radius:3px;background:var(--line)}
+.note .lnk{padding:12px 2px;margin:-12px 0}
+#sec-check .f{margin-top:12px}

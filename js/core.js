@@ -38,8 +38,8 @@ const STAGES={none:"None of these",preg2:"Pregnant, 2nd trimester",preg3:"Pregna
 const STAGE_KCAL={none:0,preg2:340,preg3:450,bf:400};
 
 const LS="steady.v1";
-const VERSION="5.5"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
-function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,sleepQ:null,lesson:false,easy:false,feel:[],pd:[]}}
+const VERSION="5.6"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
+function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,sleepQ:null,lesson:false,easy:false,feel:[],pd:[],tags:[],skip:false}}
 // Brings any saved state up to the current shape, so older saves keep working.
 function norm(s){
   const P=s.profile,t=TODAY();delete s.sample;if(P.setup==null)P.setup=true;
@@ -49,7 +49,7 @@ function norm(s){
   P.nudge=Object.assign({live:true,weigh:true,review:true,report:true},P.nudge);
   P.labU=P.labU||(P.units==="us"?"mg":"mmol");P.start=P.start||t;P.reviewed=P.reviewed||P.start;
   s.weights=s.weights||[];s.meas=s.meas||[];s.labs=s.labs||[];s.myFoods=s.myFoods||[];s.meals=s.meals||[];s.routines=s.routines||[];
-  s.sug=s.sug||{off:{},log:[]};s.rep=s.rep||{};s.planTab=s.planTab||"plan";s.stPer=s.stPer||"week";s.lib=s.lib||"All";
+  s.sug=s.sug||{off:{},log:[]};s.rep=s.rep||{};if(s.intro==null)s.intro=P.setup||Object.keys(s.days||{}).length>0;s.mealNo=s.mealNo||[];s.planTab=s.planTab||"plan";s.stPer=s.stPer||"week";s.lib=s.lib||"All";
   if(!s.meas.length){s.weights.forEach(w=>{if(w.waist)s.meas.push({d:w.d,waist:w.waist})});if(!s.meas.length&&P.waist&&!P.waistGuess)s.meas.push({d:P.start,waist:P.waist})}
   // The starting point is recorded once and never changes; the profile itself follows the latest logs.
   if(!P.base){const w0=s.weights[0],m0=s.meas[0];P.base={d:w0?w0.d:P.start,kg:w0?w0.kg:P.kg,meas:m0?Object.assign({},m0):{}}}
@@ -60,7 +60,7 @@ const CUR=()=>VD&&VD<TODAY()?VD:TODAY(); // the day being viewed; past days can 
 // A first visit starts on Today with typical adult numbers and no logs. The profile is marked "not set up",
 // which shows a card on Today asking for the person's own details (Settings > Profile and the rows below it).
 function defaultState(){const t=TODAY();
-  return norm({v:1,profile:{name:"",sex:"x",dob:(new Date().getFullYear()-35)+"-01-01",dobGuess:true,cm:170,kg:75,goalKg:75,job:"desk",sitH:8,standH:1,level:1,equip:"none",daysWk:3,goal:"feel",units:"us",sleepGoal:7.5,stage:"none",limits:[],diet:"any",focus:[],adj:0,start:t,reviewed:t,setup:false},days:{},weights:[],meas:[],tab:"today",lib:"All"})}
+  return norm({v:1,profile:{habOff:["3","4","5"],name:"",sex:"x",dob:(new Date().getFullYear()-35)+"-01-01",dobGuess:true,cm:170,kg:75,goalKg:75,job:"desk",sitH:8,standH:1,level:1,equip:"none",daysWk:3,goal:"feel",units:"us",sleepGoal:7.5,stage:"none",limits:[],diet:"any",focus:[],adj:0,start:t,reviewed:t,setup:false},days:{},weights:[],meas:[],tab:"today",lib:"All"})}
 // Returns the saved state, or null on a first visit.
 function load(){try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.v===1&&j.profile&&!j.sample)return norm(j)}catch(e){}return null}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
@@ -132,16 +132,17 @@ function ringsFor(d,dp,T){
   const R=[["Activity",move,"var(--r)"],["Nutrition",nour,"var(--g)"],["Recovery",rest,"var(--b)"]];
   return{R,score:Math.round((move+nour+rest)/3*100),whole};
 }
+const skipped=k=>!!(S.days[k]&&S.days[k].skip); // a day you marked as skipped: sick, travelling and the like
 function dayScore(k,T){const d=S.days[k];return d&&showedUp(k)?ringsFor(d,1,T).score:0}
 function status(per){
   const T=calc(),t=TODAY();
   if(per==="day"){const sc=rings().score;return{sc,i:tierOf(sc,true),gate:true,label:"today so far"}}
   const n=per==="week"?7:30,since=Math.round((fromKey(t)-fromKey(S.profile.start))/864e5);
   // In your first week or month there aren't enough days yet, so the average covers the days since you started, today included.
-  if(since<n){const ks=Array.from({length:since+1},(_,i)=>addDays(t,-i)),sc=Math.round(ks.reduce((a,k)=>a+(k===t?rings().score:dayScore(k,T)),0)/ks.length);
+  if(since<n){const all=Array.from({length:since+1},(_,i)=>addDays(t,-i)),ks=all.filter(k=>!skipped(k)),sc=ks.length?Math.round(ks.reduce((a,k)=>a+(k===t?rings().score:dayScore(k,T)),0)/ks.length):0;
     return{sc,i:tierOf(sc,false),gate:false,early:true,shown:ks.filter(showedUp).length,n,label:since?`over your first ${since+1} days`:"on your first day"}}
-  const ks=Array.from({length:n},(_,i)=>addDays(t,-(i+1)));
-  const sc=Math.round(ks.reduce((a,k)=>a+dayScore(k,T),0)/n),shown=ks.filter(showedUp).length,gate=shown>=(per==="week"?7:27);
+  const ks=Array.from({length:n},(_,i)=>addDays(t,-(i+1))),cnt=ks.filter(k=>!skipped(k));
+  const sc=cnt.length?Math.round(cnt.reduce((a,k)=>a+dayScore(k,T),0)/cnt.length):0,shown=ks.filter(k=>showedUp(k)||skipped(k)).length,gate=shown>=(per==="week"?7:27);
   return{sc,i:tierOf(sc,gate),gate,shown,n,label:per==="week"?"over the last 7 days":"over the last 30 days"};
 }
 function tierOf(sc,gate){let i=0;TIERS.forEach((t,j)=>{if(sc>=t[1])i=j});return i===4&&!gate?3:i}
@@ -196,6 +197,10 @@ function buildPlan(){
   return week;
 }
 function todaySession(){const d=day(),w=buildPlan()[(fromKey(CUR()).getDay()+6)%7],r=readiness(d);
+  // What you said about today in the morning can lighten the session a little.
+  const tg=d.tags||[];
+  if(w.kind!=="rest"&&!d.full&&tg.includes("Feeling sick"))return{t:"Rest day",min:10,items:[["Brisk walk","5 to 10 easy minutes, only if you feel up to it"],["Cat-cow","1 minute"]],kind:"rest",swapped:w.t,why:"you're feeling sick"};
+  if(w.kind!=="rest"&&!d.full&&(tg.includes("Busy day")||tg.includes("Travelling")))return{t:"Short day",min:10,items:[["Brisk walk","10 minutes, whenever it fits"],["Desk break","every 30 to 60 minutes of sitting"]],kind:"rest",swapped:w.t,why:tg.includes("Travelling")?"you're travelling":"it's a busy day"};
   if(r&&r.k===0&&w.kind!=="rest"&&!d.full){const e={t:"Recovery day",min:20,items:[["Brisk walk","15 to 20 easy minutes"],["Cat-cow","1 minute"],["Hip flexor stretch","30 seconds each side"],["Thoracic opener","5 each side"]],kind:"rest",swapped:w.t};return e}
   return w}
 function weekNo(){return Math.max(1,Math.floor((fromKey(TODAY())-fromKey(S.profile.start))/864e5/7)+1)}
