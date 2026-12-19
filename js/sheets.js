@@ -93,10 +93,10 @@ function actSheet(pre){
     b.querySelector("#af").onsubmit=e=>{e.preventDefault();const n=b.querySelector("#an").value,ex=EX.find(x=>x.n===n);day().work.push({n,min:Math.max(1,Number(b.querySelector("#am").value)||0),int:segVal(b,"ai")||"mod",cat:n==="Strength session"?"Strength":ex?ex.cat:"Cardio"});closeSheet();render();toast("Activity logged")};
   });
 }
-function exSheet(id){
+function exSheet(id,back){
   const e=EX.find(x=>x.id===id);if(!e)return;const av=S.profile.limits.filter(l=>(AVOID[l]||[]).includes(e.n));
   sheet(e.n,`<p><span class="pill">${e.cat}</span> <span class="pill g">${["","Beginner","Intermediate","Advanced"][e.lv]}</span> <span class="pill g">${e.imp==="low"?"Low impact":"Higher impact"}</span></p>${av.length?`<p class="banner" style="margin:12px 0 0">Can bother ${av.map(l=>LIMITS[l].toLowerCase()).join(" and ")}. Try ${esc(SWAP[e.n]||e.ez)} instead.</p>`:""}<h3 style="margin-top:14px">How to do it</h3><p style="margin-top:4px">${esc(e.how)}</p><div class="kv" style="margin-top:14px"><div><span>Easier</span><p style="font-weight:600">${esc(e.ez)}</p></div><div><span>Harder</span><p style="font-weight:600">${esc(e.hd)}</p></div></div><p class="note">Works: ${esc(e.mus)}. Equipment: ${e.eq==="none"?"none":e.eq==="db"?"dumbbells or bands":"gym or pool"}. Stop if you feel sharp pain.</p><button class="btn pri full" style="margin-top:14px" data-x="log">Log it</button>`,b=>{
-    b.querySelector("[data-x=log]").onclick=()=>actSheet(e.cat==="Strength"?"Strength session":e.n)});
+    b.querySelector("[data-x=log]").onclick=()=>actSheet(e.cat==="Strength"?"Strength session":e.n)},back?{back}:{});
 }
 // Hevy/Strong-style guided session with set ticks and a rest timer, then Fitbod-style feedback
 function goSheet(rt){

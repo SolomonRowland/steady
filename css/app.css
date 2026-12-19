@@ -329,3 +329,38 @@ html,body{touch-action:pan-x pan-y}
 .plate2 li i{width:14px;height:14px;border-radius:4px;margin-top:4px}
 .plate2 b{font-size:15px;line-height:1.25}.plate2 .amt{font-size:13px;color:var(--mut);margin-left:6px}
 .plate2 small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
+
+/* ---------- 5.5: shorter Today, one agenda, bigger tap targets, celebrations ---------- */
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.lnk{display:inline-block;padding:10px 2px;margin:-10px 0}
+.h2row .lnk{padding:12px 0 12px 12px;margin:0}
+.hero{grid-template-columns:auto minmax(0,1fr)}
+.legend{gap:2px;width:100%}
+.legend button{display:flex;align-items:center;gap:8px;font-size:16px;min-height:44px;border:0;background:none;color:inherit;padding:0;width:100%;text-align:left;font-family:inherit}
+.legend button span{margin-left:auto;font-weight:700}
+.legend button svg{width:16px;height:16px;color:var(--mut);flex:none}
+.stline{grid-column:1/-1;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:none;color:inherit;padding:10px 0 0;text-align:left;font-family:inherit}
+.stline .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.stline b{display:block;font-size:16px}.stline small{color:var(--mut);font-size:14px}
+.stline svg{width:18px;height:18px;color:var(--mut);flex:none}
+@media(max-width:420px){.hero{grid-template-columns:minmax(0,1fr)}}
+.agr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.agr:first-child{border-top:0}
+.agm{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:48px;border:0;background:none;color:inherit;padding:0;text-align:left;font:inherit;font-weight:600}
+.agm small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.agr .btn.sm{flex:none;min-width:64px}
+.agr.done .tick{background:var(--g);border-color:var(--g)}
+.agr.done .tick::after{content:"";width:11px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.agr.done .agm{color:var(--mut)}
+.mealr{border-top:1px solid var(--line)}.mealr:first-child{border-top:0}
+.mealh{display:flex;align-items:center;gap:8px;padding:10px 0}
+.mealh h3{font-size:17px}.mealh small{font-size:14px}
+.mealh .btn.sm{flex:none;min-width:56px}
+.mealr .food:first-of-type{border-top:1px dashed var(--line)}
+#cheer{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-140%);z-index:90;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(92vw,420px);padding:12px 18px 12px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);pointer-events:none;opacity:0;transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+#cheer.on{transform:translate(-50%,0);opacity:1}
+#cheer svg{width:40px;height:40px;flex:none}
+#cheer b{display:block;font-size:16px}#cheer span{font-size:14px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){#cheer{transition:opacity .2s}}
+#sbody .card.status{border:0;padding:0;box-shadow:none;background:none}
+#sbody .status .st-top h3{display:none}#sbody .status .st-seg{width:100%;display:flex}#sbody .status .st-seg button{flex:1}
+.datebar .icob{width:44px;height:44px}.datebar .dlab{min-height:44px}.nudge .x{width:44px;height:44px;flex:none}

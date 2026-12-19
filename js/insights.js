@@ -97,8 +97,8 @@ function sugClick(e){
 // Pending suggestions shown on the Plan tab
 function sugCards(){
   const end=lastWeekEnd(),W=weekStats(end);if(!W.shown)return"";
-  const L=suggestions(W);if(!L.length)return"";
-  return`<h2>Suggestions from last week</h2><div class="card">${L.map(s=>sugHtml(s,end)).join("")}</div><p class="note">Based only on what you logged. Nothing changes unless you say yes.</p>`;
+  const L=suggestions(W).slice(0,1);if(!L.length)return"";
+  return`<h2>One thing to try this week</h2><div class="card">${L.map(s=>sugHtml(s,end)).join("")}</div><p class="note">From last week's logs. Nothing changes unless you say yes.</p>`;
 }
 
 const weekLabel=end=>fmtShort(addDays(end,-6))+" to "+fmtShort(end);
@@ -143,7 +143,7 @@ function pointers(){
   if(h>=18&&d.foods.length&&tt.p<T.protein*.6){const s=suggest(T,tt)[0];add("pro",svgI.food,`Protein is at ${r0(tt.p)} of ${T.protein} g.${s?" "+s.n+" would help close the gap.":""}`,'data-a="tab" data-v="diet"',"See ideas")}
   if(h>=17&&d.steps>0&&d.steps<T.steps*.5)add("steps",svgI.shoe,"A 10-minute walk after dinner adds about 1,000 steps.");
   if(P.nudge.weigh&&lw){const n=Math.round((fromKey(TODAY())-fromKey(lw.d))/864e5);if(n>=10)add("weigh",svgI.scale,`It's been ${n} days since your last weigh-in. Your calorie target follows your latest weight.`,'data-a="body"',"Log it")}
-  return L.slice(0,2);
+  return L.slice(0,1);
 }
 function todayCards(){
   const P=S.profile,out=[],card=(ico,cls,t,sub,btn)=>`<div class="card nudge"><div class="ico ${cls}">${ico}</div><div class="grow"><b>${t}</b>${sub?`<p>${sub}</p>`:""}</div>${btn}</div>`;
@@ -151,6 +151,5 @@ function todayCards(){
   const end=lastWeekEnd();
   if(P.nudge.report&&S.rep.seen!==end&&end>=P.start&&weekStats(end).shown)out.push(card(svgI.chart,"b","Your weekly report is ready",weekLabel(end),`<button class="btn sm pri" data-a="report" data-v="${end}">Open</button>`));
   if(!P.setup)out.unshift(card(svgI.user,"","Set up your plan","A few short questions, about two minutes. Until then your targets use typical numbers.",`<button class="btn sm pri" data-a="set" data-v="setup">Start</button>`));
-  if(P.nudge.live)pointers().forEach(p=>out.push(`<div class="card nudge"><div class="ico p">${p.ico}</div><div class="grow"><p style="color:var(--ink)">${esc(p.t)}</p></div>${p.act?`<button class="btn sm" ${p.act}>${p.lab}</button>`:""}<button class="x" data-a="pdis" data-v="${p.id}" aria-label="Dismiss">${svgI.x}</button></div>`));
   return out.length?`<div class="nudges">${out.join("")}</div>`:"";
 }
