@@ -130,7 +130,7 @@ function lessonSheet(i){const L=LESSONS[i];sheet("Today's lesson",`<h2 style="ma
 function areaSheet(id){
   const a=AREAS.find(x=>x.id===id);if(!a)return;const on=S.profile.focus.includes(a.id);
   const ex=(a.try||[]).map(n=>EX.find(e=>e.n===n)).filter(Boolean);
-  sheet(a.n,`<div class="art"><p class="tag" style="font-size:22px">${esc(a.sum)}</p><h3>Why it matters</h3><p>${esc(a.why)}</p>
+  sheet(a.n,`<div class="art"><p class="tag" style="font-size:22px">${esc(a.sum)}</p>${areaYou(a.id)?`<div class="you" style="margin:0 0 4px"><b>For you</b><p>${esc(areaYou(a.id))}</p></div>`:""}<h3>Why it matters</h3><p>${esc(a.why)}</p>
   ${ex.length?`<h3>Try these</h3><div class="card" style="padding:0 14px;margin-top:8px">${ex.map(e=>`<button class="rowb" data-ex="${e.id}"><div class="grow">${tc(esc(e.n))}<small class="mut" style="display:block;font-size:14px">${esc(e.how)}</small></div>${svgI.chev}</button>`).join("")}</div>`:""}
   ${a.tips?`<h3>What helps</h3><ul>${a.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
   <div class="myth">${esc(a.myth)}</div>
