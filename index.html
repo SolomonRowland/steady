@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=4.5">
+<link rel="stylesheet" href="css/app.css?v=4.6">
 </head>
 <body>
 <div id="app">
@@ -39,17 +39,26 @@
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle"><div class="top"><button class="icob" id="sback" aria-label="Back" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h3 id="stitle">Sheet</h3><button class="icob" id="sclose" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sbody"></div></div>
 <div class="toast" id="toast"></div>
 
+<script>
+// Breadcrumbs for troubleshooting on a real phone. Each visit records a few short notes on this device only
+// (nothing is sent anywhere). The welcome page shows the previous visit's notes under the version number.
+(function(){var K="steady.trace",cur=[],t0=Date.now();try{window.TRACE_PREV=localStorage.getItem(K)||""}catch(e){window.TRACE_PREV=""}
+  window.trace=function(m){cur.push(((Date.now()-t0)/1000).toFixed(1)+" "+m);try{localStorage.setItem(K,cur.join(" | "))}catch(e){}};
+  var ua=navigator.userAgent,os=(/OS (\d+_\d+)/.exec(ua)||[])[1]||"";
+  trace("open"+(os?" iOS"+os:"")+(navigator.standalone?" homescreen":" browser")+(navigator.serviceWorker&&navigator.serviceWorker.controller?" worker-on":" worker-off")+" "+innerWidth+"x"+innerHeight);
+  addEventListener("pagehide",function(){trace("left")});})();
+</script>
 <!-- The ?v= on each file must match VERSION in js/core.js. Change both together so a phone never mixes old and new files. -->
-<script src="js/data.js?v=4.5"></script>
-<script src="js/kb.js?v=4.5"></script>
-<script src="js/core.js?v=4.5"></script>
-<script src="js/views.js?v=4.5"></script>
-<script src="js/sheets.js?v=4.5"></script>
-<script src="js/body.js?v=4.5"></script>
-<script src="js/insights.js?v=4.5"></script>
-<script src="js/onboard.js?v=4.5"></script>
-<script src="js/learn.js?v=4.5"></script>
-<script src="js/boot.js?v=4.5"></script>
+<script src="js/data.js?v=4.6"></script>
+<script src="js/kb.js?v=4.6"></script>
+<script src="js/core.js?v=4.6"></script>
+<script src="js/views.js?v=4.6"></script>
+<script src="js/sheets.js?v=4.6"></script>
+<script src="js/body.js?v=4.6"></script>
+<script src="js/insights.js?v=4.6"></script>
+<script src="js/onboard.js?v=4.6"></script>
+<script src="js/learn.js?v=4.6"></script>
+<script src="js/boot.js?v=4.6"></script>
 <script>
 // Offline caching is switched off for now. Remove any worker and cache an earlier version left on this device.
 try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});

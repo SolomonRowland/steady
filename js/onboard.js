@@ -5,13 +5,14 @@
 const LB=0.45359237;
 function onboard(retake){
   const keep=!!retake&&!!S,P0=keep?S.profile:null,inch0=keep?Math.round(P0.cm/2.54):0,ob=$("#ob");
-  const A=keep?{name:P0.name,age:age(),sex:P0.sex,units:P0.units,ft:Math.floor(inch0/12),inch:inch0%12,cm:r0(P0.cm),w:"",meas:{},job:P0.job,sit:P0.sitH,stand:P0.standH,sleep:P0.sleepGoal,level:P0.level,equip:P0.equip,days:P0.daysWk,limits:[...P0.limits],diet:P0.diet,stage:P0.stage,goal:P0.goal,gw:P0.goal==="lose"?(P0.units==="us"?r1(P0.goalKg/LB):r1(P0.goalKg)):"",focus:[...P0.focus]}
-    :{name:"",age:"",sex:"",units:"us",ft:"",inch:"",cm:"",w:"",meas:{},job:"desk",sit:8,stand:1,sleep:7.5,level:1,equip:"none",days:3,limits:[],diet:"any",stage:"none",goal:"feel",gw:"",focus:[]};
+  const A=keep?{name:P0.name,dob:P0.dobGuess?"":P0.dob,sex:P0.sex,units:P0.units,ft:Math.floor(inch0/12),inch:inch0%12,cm:r0(P0.cm),w:"",meas:{},job:P0.job,sit:P0.sitH,stand:P0.standH,sleep:P0.sleepGoal,level:P0.level,equip:P0.equip,days:P0.daysWk,limits:[...P0.limits],diet:P0.diet,stage:P0.stage,goal:P0.goal,gw:P0.goal==="lose"?(P0.units==="us"?r1(P0.goalKg/LB):r1(P0.goalKg)):"",focus:[...P0.focus]}
+    :{name:"",dob:"",sex:"",units:"us",ft:"",inch:"",cm:"",w:"",meas:{},job:"desk",sit:8,stand:1,sleep:7.5,level:1,equip:"none",days:3,limits:[],diet:"any",stage:"none",goal:"feel",gw:"",focus:[]};
   let step=keep?1:0;
   const us=()=>A.units==="us",wu=()=>us()?"lb":"kg",lu=()=>us()?"in":"cm";
   const num=(b,id)=>{const v=b.querySelector(id);return v&&v.value!==""?Number(v.value):""};
   const cmOf=()=>us()?((Number(A.ft)||0)*12+(Number(A.inch)||0))*2.54:Number(A.cm)||0;
   const kgOf=()=>A.w?r2(us()?A.w*LB:A.w):keep?latestKg():0;
+  const ageOf=()=>{if(!A.dob)return 0;const b=fromKey(A.dob),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
   const list=(id,obj,val)=>`<div class="seg" id="${id}" role="group" style="flex-direction:column">${Object.entries(obj).map(([k,v])=>`<button type="button" data-seg="${k}" aria-pressed="${k===val}" style="text-align:left;padding:0 14px">${Array.isArray(v)?v[0]:v}</button>`).join("")}</div>`;
   const mField=k=>`<div><label class="f" for="o_${k}">${MEAS[k]} (${lu()})</label><input class="in" id="o_${k}" type="number" step="0.1" inputmode="decimal" value="${A.meas[k]||""}" placeholder="${keep&&curMeas()[k]?len(curMeas()[k]):""}"></div>`;
 
@@ -21,12 +22,12 @@ function onboard(retake){
      <ul class="obcards">${[["cal","","A plan that fits you","Built around your body, your work and your week."],["star","p","A status you earn","By showing up, not by being perfect."],["book","b","Plain answers","Food, fitness, sleep and your health numbers."],["heart","","Free and private","No ads. Works with or without a watch."]].map(([i,c,h,d])=>`<li><span class="ico ${c}">${svgI[i]}</span><span><b>${h}</b><small>${d}</small></span></li>`).join("")}</ul>
      <p class="note">About two minutes. Your answers stay on this device.</p></div>`,next:"Get started"},
    {t:"About you",html:()=>`<label class="f" for="o_name">First name</label><input class="in" id="o_name" autocomplete="off" value="${esc(A.name)}">
-     <label class="f" for="o_age">Age</label><input class="in" id="o_age" type="number" inputmode="numeric" min="13" max="110" value="${A.age}">
+     <label class="f">Date of birth</label>${dobField("o_dob",A.dob)}
      <label class="f">Sex</label>${seg("o_sex",[["f","Female"],["m","Male"],["x","Prefer not to say"]],A.sex)}
      <label class="f">Units</label>${seg("o_units",[["us","Pounds and inches"],["metric","Kilograms and centimeters"]],A.units)}
-     <p class="note">Age and sex set your calorie, protein and water needs.</p>`,
-    read:b=>{A.name=b.querySelector("#o_name").value.trim();A.age=Math.floor(Number(b.querySelector("#o_age").value))||"";A.sex=segVal(b,"o_sex")||"";A.units=segVal(b,"o_units")||"us";
-      if(!A.age)return"Add your age.";if(A.age<13)return"Steady is for ages 13 and up.";if(A.age>110)return"Check your age.";if(!A.sex)return"Pick an option for sex. Prefer not to say works too."}},
+     <p class="note">Age and sex set your calorie, protein and water needs. Your date of birth keeps your age right every year.</p>`,
+    read:b=>{A.name=b.querySelector("#o_name").value.trim();A.dob=dobVal(b,"o_dob")||"";A.sex=segVal(b,"o_sex")||"";A.units=segVal(b,"o_units")||"us";
+      if(!A.dob||A.dob>=TODAY())return"Enter your date of birth as MM/DD/YYYY, like 04/12/1985.";if(ageOf()<13)return"Steady is for ages 13 and up.";if(ageOf()>110)return"Check your date of birth.";if(!A.sex)return"Pick an option for sex. Prefer not to say works too."}},
    {t:"Your body",html:()=>`<div class="two">${us()?`<div><label class="f" for="o_ft">Height (ft)</label><input class="in" id="o_ft" type="number" inputmode="numeric" value="${A.ft}"></div><div><label class="f" for="o_in">Height (in)</label><input class="in" id="o_in" type="number" inputmode="numeric" value="${A.inch}"></div>`:`<div><label class="f" for="o_cm">Height (cm)</label><input class="in" id="o_cm" type="number" inputmode="numeric" value="${A.cm}"></div>`}
      <div><label class="f" for="o_w">Weight (${wu()})</label><input class="in" id="o_w" type="number" step="0.1" inputmode="decimal" value="${A.w}" placeholder="${keep?wt(latestKg()):""}"></div></div>
      <p class="f" style="margin-top:18px;color:var(--ink);font-weight:700;font-size:16px">Measurements <span class="mut" style="font-weight:500;font-size:14px">(optional)</span></p>
@@ -77,8 +78,8 @@ function onboard(retake){
   function build(){
     const cm=cmOf(),kg=kgOf(),t=TODAY(),meas={};for(const k in MEAS)if(A.meas[k]>0)meas[k]=r1(us()?A.meas[k]*2.54:A.meas[k]);
     const gw=A.goal==="lose"?(A.gw?r1(us()?A.gw*LB:A.gw):r1(Math.max(kg*.9,18.5*(cm/100)**2))):kg;
-    const sameAge=keep&&A.age===age(),prof={name:A.name,sex:A.sex,dob:sameAge?P0.dob:(new Date().getFullYear()-A.age)+"-01-01",dobGuess:sameAge?!!P0.dobGuess:true,cm,kg,goalKg:gw,job:A.job,sitH:A.sit,standH:A.stand,level:A.level,equip:A.equip,daysWk:A.days,goal:A.goal,units:A.units,sleepGoal:A.sleep,stage:A.stage,limits:A.limits,diet:A.diet,focus:A.focus,adj:0};
-    if(keep){const s=JSON.parse(JSON.stringify(S));Object.assign(s.profile,prof,{reviewed:t,labU:A.units===S.profile.units?S.profile.labU:A.units==="us"?"mg":"mmol"});
+    const prof={name:A.name,sex:A.sex,dob:A.dob,cm,kg,goalKg:gw,job:A.job,sitH:A.sit,standH:A.stand,level:A.level,equip:A.equip,daysWk:A.days,goal:A.goal,units:A.units,sleepGoal:A.sleep,stage:A.stage,limits:A.limits,diet:A.diet,focus:A.focus,adj:0};
+    if(keep){const s=JSON.parse(JSON.stringify(S));Object.assign(s.profile,prof,{reviewed:t,labU:A.units===S.profile.units?S.profile.labU:A.units==="us"?"mg":"mmol"});delete s.profile.dobGuess;
       if(A.w){s.weights=s.weights.filter(w=>w.d!==t);s.weights.push({d:t,kg})}
       if(Object.keys(meas).length){const o=s.meas.find(x=>x.d===t);if(o)Object.assign(o,meas);else s.meas.push(Object.assign({d:t},meas))}
       return norm(s)}
@@ -90,19 +91,20 @@ function onboard(retake){
     ob.innerHTML=`<div class="obtop"><h2 id="obtitle" tabindex="-1">${st.t}</h2>${keep?`<button class="btn sm" data-o="cancel">Cancel</button>`:""}</div>
     ${step?`<div class="obprog" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${step}" aria-label="Step ${step} of ${n}"><i style="width:${step/n*100}%"></i></div><p class="mut" style="font-size:13px;margin:6px 0 12px">Step ${step} of ${n}</p>`:""}
     <div id="obody">${st.html()}</div><p class="note" id="oerr" role="alert" style="color:var(--warn)">${err||""}</p>
-    <div class="obnav">${step>(keep?1:0)?`<button class="btn" data-o="back">Back</button>`:""}<button class="btn pri" style="flex:1" data-o="next">${st.next||"Next"}</button></div>${step?"":`<p class="note" style="margin-top:14px">Version ${VERSION}</p>`}`;
+    <div class="obnav">${step>(keep?1:0)?`<button class="btn" data-o="back">Back</button>`:""}<button class="btn pri" style="flex:1" data-o="next">${st.next||"Next"}</button></div>${step?"":`<p class="note" style="margin-top:14px">Version ${VERSION}</p>${window.TRACE_PREV?`<p class="note" style="margin-top:10px;font-size:11px;user-select:text;-webkit-user-select:text;word-break:break-word">Last visit: ${esc(TRACE_PREV)}</p>`:""}`}`;
     ob.classList.toggle("center",step===0);ob.scrollTop=0;if(st.mount)st.mount(ob);
   }
   ob.onclick=e=>{
     segClick(e);const o=e.target.closest("[data-o]");if(!o)return;const k=o.dataset.o,st=STEPS[step],fail=m=>{const x=ob.querySelector("#oerr");x.textContent=m;x.scrollIntoView({block:"nearest"})};
     const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))ae.blur(); // put the phone keyboard away before the page changes
+    trace("tap "+k+" s"+step);
     try{
       if(k==="cancel"){done();render();return}
       if(k==="back"){if(st.read)st.read(ob);step--;return show()}
       const er=st.read?st.read(ob):null;if(er)return fail(er);
       if(step===STEPS.length-1){S=build();VD=null;done();go("today");toast(keep?"Your plan is updated":"Your plan is ready. Welcome to Steady.");return}
-      step++;show();
-    }catch(x){fail("Something went wrong on this step ("+(x&&x.message||x)+"). Check your answers and try again.")}
+      step++;show();trace("shown s"+step);requestAnimationFrame(()=>trace("painted"));setTimeout(()=>trace("alive 2s"),2000);
+    }catch(x){trace("ERR "+(x&&x.message||x));fail("Something went wrong on this step ("+(x&&x.message||x)+"). Check your answers and try again.")}
   };
   closeSheet();$("#res").classList.remove("on");document.body.classList.add("ob");
   show();
