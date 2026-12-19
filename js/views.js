@@ -73,7 +73,7 @@ const FEELS=["Low energy","Headache","Bloated","Cravings","Trouble sleeping","Lo
 function vToday(){
   const T=calc(),d=day(),tt=totals(d),G=rings(),ses=todaySession(),r=readiness(d),cs=consistency(),isT=CUR()===TODAY();
   const lw=S.weights[S.weights.length-1],li=(Math.floor(fromKey(TODAY())/864e5))%LESSONS.length,L=LESSONS[li];
-  const name=S.profile.name?", "+esc(S.profile.name):"";
+  const first=S.profile.name.trim().split(/\s+/)[0],name=first?", "+esc(first):""; // greet by first name only
   const h=new Date().getHours(),greet=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
   const checkRows=[["energy","Energy",["Low","OK","Great"]],["sore","Soreness",["None","Some","A lot"]],["stress","Stress",["Low","Medium","High"]]];
   return dateBar()+`
