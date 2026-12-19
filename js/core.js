@@ -30,33 +30,10 @@ const STAGES={none:"None of these",preg2:"Pregnant, 2nd trimester",preg3:"Pregna
 const STAGE_KCAL={none:0,preg2:340,preg3:450,bf:400};
 
 const LS="steady.v1";
-function sampleState(){
-  const t=TODAY(),days={};
-  const base=[["f0","Breakfast"],["f6","Breakfast"],["f15","Breakfast"],["f50","Breakfast"],["f36","Lunch"],["f14","Lunch"],["f19","Dinner"],["f8","Dinner"],["f29","Dinner"],["f34","Dinner"],["f42","Snacks"],["f2","Snacks"]];
-  for(let i=20;i>=0;i--){
-    if(i%7===4)continue; // a missed day, on purpose
-    const k=addDays(t,-i),d=newDay();
-    (i===0?base.slice(0,6):base).forEach(([id,m])=>d.foods.push({id,q:1,m}));
-    if(i&&i%2===0)d.foods.push({id:"f38",q:1,m:"Dinner"});
-    if(i%3===1)d.foods.push({id:"f47",q:1,m:"Snacks"});
-    d.water=i===0?4:6+(i%3);d.steps=i===0?4200:5200+((i*1371)%3600);
-    d.sleep=i===0?7:[6,6.5,7,6,7.5,6.5][i%6];d.sit=i===0?4:6+(i%3);d.breaks=i===0?3:4+(i%4);
-    const dw=fromKey(k).getDay();
-    if([1,3,5].includes(dw)&&i)d.work.push({n:"Strength session",min:30,int:"mod",cat:"Strength"});
-    if([2,4,6].includes(dw)&&i)d.work.push({n:"Brisk walk",min:30,int:"mod",cat:"Cardio"});
-    if(i===0){d.work.push({n:"Brisk walk",min:15,int:"mod",cat:"Cardio"});d.check={energy:1,sore:1,stress:1};d.lesson=true}
-    else if(i%2)d.check={energy:2,sore:0,stress:1};
-    d.hab={0:i!==0,1:i%2===0,2:true,3:i<4};
-    if(i>0&&i<8&&i%2)d.feel=["Low energy"];if(i===3)d.feel=["Low energy","Cravings"];
-    days[k]=d;
-  }
-  const weights=[];for(let w=8;w>=0;w--)weights.push({d:addDays(t,-w*7),kg:r2((212-(8-w)*0.85)*0.45359237),waist:r1((39.5-(8-w)*0.18)*2.54)});
-  return norm({v:1,sample:true,labs:[{d:addDays(t,-40),k:"bp",v:128,v2:82},{d:addDays(t,-40),k:"chol",v:204},{d:addDays(t,-40),k:"ldl",v:128},{d:addDays(t,-40),k:"hdl",v:46},{d:addDays(t,-40),k:"glu",v:98}],profile:{name:"Alex",sex:"m",dob:(new Date().getFullYear()-38)+"-03-14",hips:0,cm:177.8,kg:r2(205*0.45359237),goalKg:r2(185*0.45359237),waist:r1(38*2.54),job:"desk",sitH:8,standH:1,level:1,equip:"db",daysWk:3,goal:"lose",units:"us",start:addDays(t,-55),sleepGoal:7.5,stage:"none",limits:["knee"],adj:0,focus:["neck","gut"],reviewed:addDays(t,-33)},days,weights,tab:"today",lib:"All"});
-}
 function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,lesson:false,easy:false,feel:[],pd:[]}}
 // Brings any saved state up to the current shape, so older saves keep working.
 function norm(s){
-  const P=s.profile,t=TODAY();
+  const P=s.profile,t=TODAY();delete s.sample;
   if(!P.dob){P.dob=(new Date().getFullYear()-(P.age||35))+"-01-01";P.dobGuess=true}
   P.stage=P.stage||"none";P.limits=P.limits||[];P.adj=P.adj||0;P.focus=P.focus||[];
   P.diet=P.diet||"any";P.habits=P.habits||[];P.habOff=P.habOff||[];P.extras=P.extras||[];P.theme=P.theme||"auto";
@@ -71,7 +48,8 @@ function norm(s){
   return s}
 let S,VD=null;
 const CUR=()=>VD&&VD<TODAY()?VD:TODAY(); // the day being viewed; past days can be filled in
-function load(){try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.v===1&&j.profile&&!j.sample)return norm(j)}catch(e){}return sampleState()}
+// Returns the saved state, or null on a first visit (the questionnaire then creates it).
+function load(){try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.v===1&&j.profile&&!j.sample)return norm(j)}catch(e){}return null}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function day(k=CUR()){return S.days[k]||(S.days[k]=newDay())}
 

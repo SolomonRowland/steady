@@ -1,4 +1,8 @@
 /* ---------- events ---------- */
+// If anything ever breaks, say so on screen instead of leaving a dead button.
+addEventListener("error",e=>{if(/ResizeObserver|Script error/.test(e.message||""))return;try{toast("Something went wrong: "+(e.message||"unknown error"))}catch(_){}});
+// iPhones can leave the page shifted after the keyboard closes, which moves buttons away from where they are drawn. Snap it back.
+document.addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))scrollTo(0,0)},80));
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.t===S.tab&&S.tab==="plan")S.planTab="plan";go(b.dataset.t)};
 $("#gear").onclick=settingsSheet;$("#sclose").onclick=closeSheet;
 $("#scrim").onclick=()=>{if(!sheet.lock)closeSheet()};
@@ -28,7 +32,7 @@ pane.addEventListener("click",e=>{
     rmfood:()=>{d.foods.splice(Number(v),1);render()},
     quick:()=>{d.foods.push({id:v,q:1,m:mealNow()});render();toast("Added to "+mealNow().toLowerCase())},
     logact:()=>actSheet(),rmwork:()=>{const w=d.work.splice(Number(v),1)[0];if(w&&w.feel)d.done=false;render()},
-    lib:()=>{S.lib=v;render()},ex:()=>exSheet(v),setup:()=>onboard(false),retake:()=>onboard(true),
+    lib:()=>{S.lib=v;render()},ex:()=>exSheet(v),retake:()=>onboard(true),
     lesson:()=>lessonSheet(Number(v)),breathe:breatheSheet,recap:()=>copyRecap(),area:()=>areaSheet(v),stper:()=>{S.stPer=v;render()},
     edithab:habitsSheet,set:()=>openSetting(v),kb:()=>kbSheet(v),kbcat:()=>kbCat(v),kbsrc:kbLinks,help:()=>helpSheet(v),
     lab:()=>labSheet(v),review:reviewSheet,report:()=>reportSheet(v),undosug:()=>undoSug(v),
@@ -54,10 +58,10 @@ pane.addEventListener("change",e=>{const t=e.target;if(t.dataset.a==="hab"){day(
 }
 
 /* ---------- boot ---------- */
+// A first visit has no data at all: the questionnaire runs and creates it. Nothing is pre-filled.
 function start(data){
-  const fresh=!(data&&data.v===1&&data.profile);
-  S=fresh?load():norm(data);render();
-  if(S.sample&&!welcomed())onboard(false); // first visit: say hello before showing sample data
+  S=data&&data.v===1&&data.profile&&!data.sample?norm(data):load();
+  if(S)render();else onboard(false);
 }
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
