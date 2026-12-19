@@ -3,6 +3,11 @@
    onboard(true) is "retake": it keeps every log and only rebuilds the plan.
    It is a normal scrolling page (#ob), not a fixed overlay, so the phone keyboard can't shift or cover its buttons. */
 const LB=0.45359237;
+// On iPhones and iPads each step is a fresh page load. Swapping the page in place after a tap crashed the
+// browser there, while drawing the same content at load does not. Answers ride along in sessionStorage.
+const OBK="steady.ob";
+function obSaved(){try{return JSON.parse(sessionStorage.getItem(OBK)||"null")}catch(e){return null}}
+function obClear(){try{sessionStorage.removeItem(OBK)}catch(e){}}
 function onboard(retake){
   const keep=!!retake&&!!S,P0=keep?S.profile:null,inch0=keep?Math.round(P0.cm/2.54):0,ob=$("#ob");
   const A=keep?{name:P0.name,dob:P0.dobGuess?"":P0.dob,sex:P0.sex,units:P0.units,ft:Math.floor(inch0/12),inch:inch0%12,cm:r0(P0.cm),w:"",meas:{},job:P0.job,sit:P0.sitH,stand:P0.standH,sleep:P0.sleepGoal,level:P0.level,equip:P0.equip,days:P0.daysWk,limits:[...P0.limits],diet:P0.diet,stage:P0.stage,goal:P0.goal,gw:P0.goal==="lose"?(P0.units==="us"?r1(P0.goalKg/LB):r1(P0.goalKg)):"",focus:[...P0.focus]}
@@ -85,7 +90,12 @@ function onboard(retake){
       return norm(s)}
     return norm({v:1,profile:Object.assign(prof,{start:t,reviewed:t}),days:{},weights:[{d:t,kg}],meas:Object.keys(meas).length?[Object.assign({d:t},meas)]:[],tab:"today",lib:"All"});
   }
-  function done(){document.body.classList.remove("ob");ob.classList.remove("center");ob.onclick=null;ob.innerHTML=""}
+  let hard=document.documentElement.classList.contains("ios")&&!window.claude,leaving=false;
+  if(hard)try{sessionStorage.setItem(OBK+".t","1");sessionStorage.removeItem(OBK+".t")}catch(e){hard=false} // needs storage to carry the answers across loads
+  const sv=obSaved();if(sv&&!!sv.keep===keep&&sv.A){Object.assign(A,sv.A);step=clamp(sv.step|0,keep?1:0,STEPS.length-1)}
+  const persist=()=>{try{sessionStorage.setItem(OBK,JSON.stringify({keep,step,A}))}catch(e){}};
+  const move=()=>{persist();if(hard){leaving=true;trace("reload s"+step);location.reload();return}show();trace("shown s"+step);requestAnimationFrame(()=>trace("painted"));setTimeout(()=>trace("alive 2s"),2000)};
+  function done(){obClear();document.body.classList.remove("ob");ob.classList.remove("center");ob.onclick=null;ob.innerHTML=""}
   function show(err){
     const st=STEPS[step],n=STEPS.length-1;
     ob.innerHTML=`<div class="obtop"><h2 id="obtitle" tabindex="-1">${st.t}</h2>${keep?`<button class="btn sm" data-o="cancel">Cancel</button>`:""}</div>
@@ -95,17 +105,17 @@ function onboard(retake){
     ob.classList.toggle("center",step===0);ob.scrollTop=0;if(st.mount)st.mount(ob);
   }
   ob.onclick=e=>{
-    segClick(e);const o=e.target.closest("[data-o]");if(!o)return;const k=o.dataset.o,st=STEPS[step],fail=m=>{const x=ob.querySelector("#oerr");x.textContent=m;x.scrollIntoView({block:"nearest"})};
+    if(leaving)return;segClick(e);const o=e.target.closest("[data-o]");if(!o)return;const k=o.dataset.o,st=STEPS[step],fail=m=>{const x=ob.querySelector("#oerr");x.textContent=m;x.scrollIntoView({block:"nearest"})};
     const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))ae.blur(); // put the phone keyboard away before the page changes
     trace("tap "+k+" s"+step);
     try{
       if(k==="cancel"){done();render();return}
-      if(k==="back"){if(st.read)st.read(ob);step--;return show()}
+      if(k==="back"){if(st.read)st.read(ob);step--;return move()}
       const er=st.read?st.read(ob):null;if(er)return fail(er);
-      if(step===STEPS.length-1){S=build();VD=null;done();go("today");toast(keep?"Your plan is updated":"Your plan is ready. Welcome to Steady.");return}
-      step++;show();trace("shown s"+step);requestAnimationFrame(()=>trace("painted"));setTimeout(()=>trace("alive 2s"),2000);
+      if(step===STEPS.length-1){S=build();VD=null;if(hard){leaving=true;S.tab="today";save();obClear();trace("reload done");location.reload();return}done();go("today");toast(keep?"Your plan is updated":"Your plan is ready. Welcome to Steady.");return}
+      step++;move();
     }catch(x){trace("ERR "+(x&&x.message||x));fail("Something went wrong on this step ("+(x&&x.message||x)+"). Check your answers and try again.")}
   };
   closeSheet();$("#res").classList.remove("on");document.body.classList.add("ob");
-  show();
+  show();trace("drawn s"+step);
 }

@@ -62,7 +62,9 @@ pane.addEventListener("change",e=>{const t=e.target;if(t.dataset.a==="hab"){day(
 // A first visit has no data at all: the questionnaire runs and creates it. Nothing is pre-filled.
 function start(data){
   S=data&&data.v===1&&data.profile&&!data.sample?norm(data):load();
-  if(S)render();else onboard(false);
+  if(!S)return onboard(false);
+  render();const sv=obSaved();if(sv&&sv.keep)onboard(true); // a retake that was part-way through
+
 }
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
