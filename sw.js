@@ -1,7 +1,7 @@
 // Offline support. The app's own files come from the network first, so a new version shows up the next
 // time the app opens; the cached copy is used when the network is slow or missing.
 // Bump CACHE whenever files change so old caches are cleared.
-const CACHE="steady-v4";
+const CACHE="steady-v5";
 const FILES=["./","index.html","manifest.webmanifest","css/app.css",
   "js/data.js","js/kb.js","js/core.js","js/views.js","js/sheets.js","js/body.js","js/insights.js","js/onboard.js","js/learn.js","js/boot.js",
   "icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png"];
