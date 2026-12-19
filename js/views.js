@@ -112,19 +112,18 @@ function vToday(){
   const T=calc(),d=day(),tt=totals(d),G=rings(),ses=todaySession(),r=readiness(d),cs=consistency(),isT=CUR()===TODAY();
   const first=S.profile.name.trim().split(/\s+/)[0],name=first?", "+esc(first):""; // greet by first name only
   const h=new Date().getHours(),greet=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
-  const checkRows=[["energy","Energy",["Low","OK","Great"]],["sore","Soreness",["None","Some","A lot"]],["stress","Stress",["Low","Medium","High"]]];
   const mealsIn=["Breakfast","Lunch","Dinner"].filter(m=>d.foods.some(x=>x.m===m)).length,nm=isT?mealNow():"Breakfast";
   const tabs=["fitness","diet","recovery"];
   // done, title, detail, what a tap on the row opens, the quick button
   const agenda=[
     [d.sleep>0,isT?"Last night's sleep":"Sleep the night before",sleepTxt(d)?sleepTxt(d)+" · goal "+T.sleep+" h":"How long, and how well?",'data-a="sleep"',`<button class="btn sm ${d.sleep?"":"pri"}" data-a="sleep">${d.sleep?"Edit":"Log"}</button>`],
-    r?[true,isT?"Morning check-in":"Check-in",r.l+(d.feel.length?" · "+d.feel.map(f=>f.toLowerCase()).join(", "):""),'data-a="checkin"',`<button class="btn sm" data-a="checkin">Redo</button>`]:null,
+    [!!r,isT?"Morning check-in":"Check-in",r?r.l+(d.feel.length?" · "+d.feel.map(f=>f.toLowerCase()).join(", "):""):"How you feel sets today's pace",'data-a="checkin"',`<button class="btn sm ${r?"":"pri"}" data-a="checkin">${r?"Redo":"Start"}</button>`],
     [mealsIn>=3,"Meals",r0(tt.k).toLocaleString()+" of "+T.kcal.toLocaleString()+" cal · "+mealsIn+" of 3 meals",'data-a="tab" data-v="diet"',`<button class="btn sm ${mealsIn>=3?"":"pri"}" data-a="addfood" data-v="${nm}" aria-label="Add food to ${nm.toLowerCase()}">Add</button>`],
     [d.water>=T.glasses,"Water",d.water+" of "+T.glasses+" glasses",'data-a="tab" data-v="diet"',`<button class="btn sm" data-a="inc" data-f="water" data-v="1" aria-label="Add one glass of water">+1</button>`],
-    [d.done,ses.t,d.done?"Done":"About "+ses.min+" minutes"+(ses.swapped?" · swapped after your check-in":""),'data-a="tab" data-v="fitness"',d.done?"":`<button class="btn sm pri" data-a="go">Start</button>`],
+    [d.done,ses.t,d.done?"Done":"About "+ses.min+" minutes"+(ses.swapped?" · adjusted for today":""),'data-a="tab" data-v="fitness"',d.done?"":`<button class="btn sm pri" data-a="go">Start</button>`],
     [d.steps>=T.steps,"Steps",d.steps.toLocaleString()+" of "+T.steps.toLocaleString(),'data-a="num" data-f="steps" data-l="Steps"',`<button class="btn sm" data-a="inc" data-f="steps" data-v="1000" aria-label="Add 1,000 steps">+1,000</button>`],
     [d.breaks>=6,"Stand-up breaks",d.breaks+" so far · two minutes each",'data-a="tab" data-v="recovery"',`<button class="btn sm" data-a="inc" data-f="breaks" data-v="1" aria-label="Add a stand-up break">+1</button>`]].filter(Boolean);
-  const left=agenda.filter(a=>!a[0]).length;
+  const left=agenda.filter(a=>!a[0]).length,notes=dayNotes(d),adv=isT&&!notes.adj.length?(noticedCards()||(notes.tip?"":oneAdvice())):"";
   return dateBar()+`
   <h1>${isT?greet+name:fmtDay(CUR())}</h1>
   ${isT?todayCards():`<p class="note" style="margin:-6px 0 12px">You're filling in an earlier day. Everything you log here counts toward your week.</p>`}
@@ -134,12 +133,11 @@ function vToday(){
   </div>
   ${isT?`<p class="note" style="text-align:center">${isNew()&&cs.n<2?"Welcome. Log one thing below to start filling your rings.":"You showed up "+cs.n+" of the last 14 days."}</p>`:""}
 
-  ${r?"":`<div class="card" id="sec-check" style="margin-top:12px"><h3>${isT?"Morning check-in":"Check-in"}</h3><p class="mut" style="font-size:14px;margin:2px 0 8px">15 seconds. Sets your readiness for the day.</p>${checkRows.map(([k,l,o])=>`<label class="f">${l}</label>${seg("ck_"+k,o.map((x,i)=>[i,x]),"")}`).join("")}<label class="f">Anything bothering you? Optional, pick any</label><div class="chips" style="margin-top:4px">${FEELS.map(f=>`<button type="button" data-feel="${f}" aria-pressed="${d.feel.includes(f)}">${f}</button>`).join("")}</div><button class="btn pri full" style="margin-top:14px" data-a="savecheck">Save check-in</button></div>`}
-  ${isT?oneAdvice():""}
+  ${notes.adj.length||(notes.tip&&!adv)?`<div class="card adj" style="margin-top:12px"><div class="ico b">${svgI.heart}</div><div class="grow"><h3>${notes.adj.length?"Adjusted for today":"For today"}</h3>${notes.adj.concat(notes.tip||[]).map(n=>`<p>${esc(n)}</p>`).join("")}</div></div>`:adv}
 
   <div class="h2row"><h2>${isT?"Today's agenda":"Agenda"}</h2><span class="mut" style="font-size:14px">${left?left+" to go":"All done"}</span></div>
   <div class="card ag" style="padding:0 14px">${agenda.map(([done,t,sub,attr,btn])=>`<div class="agr ${done?"done":""}"><button class="agm" ${attr}><span class="tick" aria-hidden="true"></span><span class="grow">${tc(esc(t))}<small>${esc(sub)}</small></span></button>${btn}</div>`).join("")}</div>
-  ${ses.swapped&&!d.done?`<p class="note">Today's session was swapped from ${esc(ses.swapped)} because of your check-in. <button class="lnk" data-a="full">Do the full session</button></p>`:""}
+  <p class="note">${ses.swapped&&!d.done?`Today's session was ${esc(ses.swapped)}. <button class="lnk" data-a="full">Do the full session</button> `:""}${d.skip?`This day is skipped and won't count against your status. <button class="lnk" data-a="skip">Count it again</button>`:`Sick, travelling or just off? <button class="lnk" data-a="skip">Skip ${isT?"today":"this day"}</button>`}</p>
 
   <div class="h2row"><h2>Daily habits</h2><button class="lnk" data-a="edithab">Edit</button></div>
   <div class="card">${habits().map(([i,h])=>`<label class="chk"><input type="checkbox" id="hab${i}" data-a="hab" data-v="${i}" ${d.hab[i]?"checked":""}><span>${esc(h)}</span></label>`).join("")||`<p class="empty">No habits yet. Tap Edit to add one.</p>`}</div>
@@ -151,6 +149,9 @@ function vToday(){
   </div>`:""}`;
 }
 
+const plateHtml=()=>`<div class="plate2">
+    <svg viewBox="0 0 100 100" role="img" aria-label="A plate: half vegetables and fruit, a quarter protein, a quarter whole grains"><g stroke="var(--card)" stroke-width="2.5" stroke-linejoin="round"><path d="M50 50V4a46 46 0 0 0 0 92Z" fill="var(--pl1)"/><path d="M50 50V4a46 46 0 0 1 46 46Z" fill="var(--pl2)"/><path d="M50 50h46a46 46 0 0 1-46 46Z" fill="var(--pl3)"/></g><g fill="#fff" font-size="15" font-weight="800" text-anchor="middle"><text x="27" y="55">½</text><text x="68" y="36">¼</text><text x="68" y="76">¼</text></g></svg>
+    <ul>${[["--pl1","Half","Vegetables and Fruit","Greens, broccoli, peppers, berries, apples"],["--pl2","A quarter","Protein","Fish, chicken, beans, eggs, tofu"],["--pl3","A quarter","Whole Grains","Brown rice, oats, whole wheat, potatoes"]].map(([c,a,t,d])=>`<li><i style="background:var(${c})"></i><div><b>${t}</b><small><span style="color:var(--ink);font-weight:600">${a} of your plate.</span> ${d}</small></div></li>`).join("")}</ul></div>`;
 function vDiet(){
   const T=calc(),d=day(),tt=totals(d),left=T.kcal-tt.k,G=rings(),isT=CUR()===TODAY();
   const wk=weekKeys(),kc=wk.map(k=>S.days[k]?totals(S.days[k]).k:0),mx=Math.max(T.kcal*1.2,...kc);
@@ -163,20 +164,16 @@ function vDiet(){
   <div style="display:grid;gap:10px;margin-top:14px">${[["Protein",tt.p,T.protein,"g","protein"],["Fiber",tt.fb,T.fiber,"g","fiber"],["Carbs",tt.c,T.carbs,"g","carbs"],["Fat",tt.f,T.fat,"g","fats"]].map(([n,v,m,u,kb])=>`<button class="plain" data-a="kb" data-v="${kb}" aria-label="${n}: ${r0(v)} of ${m} ${u}. Learn about ${n.toLowerCase()}"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${n}</span><span class="mut">${r0(v)} of ${m} ${u}</span></div>${bar(v,m)}</button>`).join("")}
   <button class="plain" data-a="kb" data-v="processed"><div style="display:flex;justify-content:space-between;font-size:14px"><span>From whole foods</span><span class="mut">${r0(G.whole*100)}% of calories</span></div>${bar(G.whole,1)}</button></div>
   <p class="note">Tap any line to learn what it is and why your number is what it is.</p></div>
-  <div class="card" style="margin-top:12px;padding:4px 14px">${["Breakfast","Lunch","Dinner","Snacks"].map(m=>{const it=d.foods.map((x,i)=>[x,i]).filter(([x])=>x.m===m);const k=it.reduce((s,[x])=>s+food(x).k*x.q,0);const yc=y&&y.foods.some(x=>x.m===m);
+  <div class="card" style="margin-top:12px;padding:4px 14px">${["Breakfast","Lunch","Dinner","Snacks"].map(m=>{const it=d.foods.map((x,i)=>[x,i]).filter(([x])=>x.m===m);const k=it.reduce((s,[x])=>s+food(x).k*x.q,0);const yc=y&&y.foods.some(x=>x.m===m),off=mealOffer(m);
    return`<div class="mealr"><div class="mealh"><div class="grow"><h3>${m}</h3><small class="mut">${it.length?r0(k)+" cal · "+it.length+" item"+(it.length===1?"":"s"):"Nothing logged yet"}</small></div><button class="btn sm ${it.length?"":"pri"}" data-a="addfood" data-v="${m}" aria-label="Add food to ${m.toLowerCase()}">Add</button></div>
    ${it.map(([x,i])=>{const f=food(x);return`<div class="food"><div class="grow">${esc(f.n)}<small>${x.q!==1?x.q+" × ":""}${esc(f.s)} · ${r0(f.k*x.q)} cal · ${r0(f.p*x.q)} g protein${f.w?" · whole food":""}</small></div><button class="x del" data-a="rmfood" data-v="${i}" aria-label="Delete ${esc(f.n)}">${svgI.trash}</button></div>`}).join("")}
-   ${yc&&!it.length?`<button class="btn sm" style="margin-bottom:10px" data-a="copyy" data-v="${m}">Same as the day before</button>`:""}${it.length?`<button class="btn sm" style="margin-bottom:10px" data-a="savemeal" data-v="${m}">Save as a meal</button>`:""}</div>`}).join("")}
+   ${yc&&!it.length?`<button class="btn sm" style="margin-bottom:10px" data-a="copyy" data-v="${m}">Same as the day before</button>`:""}${off?`<div class="offer"><p><b>You've logged this ${m.toLowerCase()} a few times.</b> Save it as a meal to add it in one tap?</p><div><button class="btn sm pri" data-a="savemeal" data-v="${m}">Save as a meal</button><button class="btn sm" data-a="mealno" data-v="${esc(off)}">No thanks</button></div></div>`:it.length?`<button class="btn sm" style="margin-bottom:10px" data-a="savemeal" data-v="${m}">Save as a meal</button>`:""}</div>`}).join("")}
   <div class="mealr"><div class="mealh"><div class="grow"><h3>Water</h3><small class="mut">${d.water} of ${T.glasses} glasses</small></div><button class="btn sm" data-a="inc" data-f="water" data-v="-1" aria-label="One less glass">−</button><button class="btn sm pri" data-a="inc" data-f="water" data-v="1" aria-label="One more glass">+1</button></div></div></div>
   ${mealsCard()}
   <h2>Ideas for what's left</h2>
   <div class="card">${sug.map(f=>`<button class="rowb" data-a="quick" data-v="${f.id}"><div class="ico">${svgI.food}</div><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${esc(f.s)} · ${f.k} cal · ${f.p} g protein · ${f.fb} g fiber</small></div><span class="pill">Add</span></button>`).join("")}</div>
   ${S.profile.diet!=="any"?`<p class="note">Ideas match your eating style: ${DIETS[S.profile.diet].toLowerCase()}.</p>`:""}
-  <h2>Build a balanced plate</h2>
-  <div class="card"><div class="plate2">
-    <svg viewBox="0 0 100 100" role="img" aria-label="A plate: half vegetables and fruit, a quarter protein, a quarter whole grains"><g stroke="var(--card)" stroke-width="2.5" stroke-linejoin="round"><path d="M50 50V4a46 46 0 0 0 0 92Z" fill="var(--pl1)"/><path d="M50 50V4a46 46 0 0 1 46 46Z" fill="var(--pl2)"/><path d="M50 50h46a46 46 0 0 1-46 46Z" fill="var(--pl3)"/></g><g fill="#fff" font-size="15" font-weight="800" text-anchor="middle"><text x="27" y="55">½</text><text x="68" y="36">¼</text><text x="68" y="76">¼</text></g></svg>
-    <ul>${[["--pl1","Half","Vegetables and Fruit","Greens, broccoli, peppers, berries, apples"],["--pl2","A quarter","Protein","Fish, chicken, beans, eggs, tofu"],["--pl3","A quarter","Whole Grains","Brown rice, oats, whole wheat, potatoes"]].map(([c,a,t,d])=>`<li><i style="background:var(${c})"></i><div><b>${t}</b><small><span style="color:var(--ink);font-weight:600">${a} of your plate.</span> ${d}</small></div></li>`).join("")}</ul></div>
-  <p class="note">Make water your main drink, and add a little healthy fat such as olive oil or nuts.</p></div>
+  <div class="card" style="padding:0 14px;margin-top:12px">${rowBtn('data-a="kb" data-v="plate"',svgI.plate,"Build a balanced plate","Half vegetables and fruit, a quarter protein, a quarter whole grains")}</div>
   ${m30.some(v=>v>0)?`<h2>Last 30 days</h2>
   <div class="card"><p class="mut" style="font-size:14px">Calories per day, target ${T.kcal.toLocaleString()}${avg?" · this week's average "+avg.toLocaleString():""}</p>${monthBars(m30,T.kcal,"var(--g)")}</div>`:""}
   <p class="note">Food values are approximate, from typical USDA servings. <button class="lnk" data-a="kbcat" data-v="food">Learn about food</button></p>`;

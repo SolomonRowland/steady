@@ -54,6 +54,7 @@ function kbSheet(id){
   const you=kbYou(id),act=KB_ACT[id],rel=KB.filter(x=>x.cat===k.cat&&x.id!==id).slice(0,4);
   sheet(k.t,`<div class="art"><p class="lead">${esc(k.a)}</p>
   ${you?`<div class="you"><b>For you</b><p>${esc(you)}</p>${act?`<button class="btn sm" style="margin-top:8px" data-x="act">${act[0]}</button>`:""}</div>`:act?`<button class="btn full" style="margin-top:12px" data-x="act">${act[0]}</button>`:""}
+  ${id==="plate"?`<div class="card" style="margin-top:14px">${plateHtml()}</div>`:""}
   ${kbBody(k.b)}
   <p class="note">Source: ${esc(k.src)}. General information, not medical advice.</p>
   ${rel.length?`<h3>Related</h3><div class="card" style="padding:0 14px;margin-top:8px">${rel.map(r=>rowBtn(`data-k="${r.id}"`,ico(KB_ICO,r.id,"book"),esc(r.t),"",CAT_CLS[r.cat]||"")).join("")}</div>`:""}</div>`,b=>{
@@ -86,7 +87,8 @@ function searchActions(){
    ["Log a weigh-in or measurements","weight weigh scale waist hips chest thigh arm measure body",bodySheet],
    ["Log activity","exercise workout walk run sport log minutes",()=>actSheet()],
    ["Start today's session","workout start session training guided",goSheet],
-   ["Morning check-in","energy soreness stress readiness check in feel feeling",()=>{closeSheet();go("today")}],
+   ["Morning check-in","energy soreness stress readiness check in feel feeling morning busy sick travelling",()=>{go("today");morningSheet()}],
+   ["Skip today","skip sick travel travelling rest day off missed",()=>{closeSheet();go("today")}],
    ["One-minute breathing","breathe breath calm relax meditation",breatheSheet],
    ["Open my weekly report","report week summary insights suggestions recap",()=>reportSheet()],
    ["Monthly check-in","update profile review month refresh",reviewSheet],
