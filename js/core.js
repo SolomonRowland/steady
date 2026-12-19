@@ -30,11 +30,11 @@ const STAGES={none:"None of these",preg2:"Pregnant, 2nd trimester",preg3:"Pregna
 const STAGE_KCAL={none:0,preg2:340,preg3:450,bf:400};
 
 const LS="steady.v1";
-const VERSION="4.8"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
+const VERSION="4.9"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
 function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,lesson:false,easy:false,feel:[],pd:[]}}
 // Brings any saved state up to the current shape, so older saves keep working.
 function norm(s){
-  const P=s.profile,t=TODAY();delete s.sample;
+  const P=s.profile,t=TODAY();delete s.sample;if(P.setup==null)P.setup=true;
   if(!P.dob){P.dob=(new Date().getFullYear()-(P.age||35))+"-01-01";P.dobGuess=true}
   P.stage=P.stage||"none";P.limits=P.limits||[];P.adj=P.adj||0;P.focus=P.focus||[];
   P.diet=P.diet||"any";P.habits=P.habits||[];P.habOff=P.habOff||[];P.extras=P.extras||[];P.theme=P.theme||"auto";
@@ -49,7 +49,11 @@ function norm(s){
   return s}
 let S,VD=null;
 const CUR=()=>VD&&VD<TODAY()?VD:TODAY(); // the day being viewed; past days can be filled in
-// Returns the saved state, or null on a first visit (the questionnaire then creates it).
+// A first visit starts on Today with typical adult numbers and no logs. The profile is marked "not set up",
+// which shows a card on Today asking for the person's own details (Settings > Profile and the rows below it).
+function defaultState(){const t=TODAY();
+  return norm({v:1,profile:{name:"",sex:"x",dob:(new Date().getFullYear()-35)+"-01-01",dobGuess:true,cm:170,kg:75,goalKg:75,job:"desk",sitH:8,standH:1,level:1,equip:"none",daysWk:3,goal:"feel",units:"us",sleepGoal:7.5,stage:"none",limits:[],diet:"any",focus:[],adj:0,start:t,reviewed:t,setup:false},days:{},weights:[],meas:[],tab:"today",lib:"All"})}
+// Returns the saved state, or null on a first visit.
 function load(){try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.v===1&&j.profile&&!j.sample)return norm(j)}catch(e){}return null}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function day(k=CUR()){return S.days[k]||(S.days[k]=newDay())}

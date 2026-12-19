@@ -101,7 +101,6 @@ function searchActions(){
    ["Units","pounds kilograms metric inches centimeters lb kg",set("units")],
    ["Watches and devices","fitbit apple watch garmin oura whoop sync connect",set("devices")],
    ["Back up or restore","backup export import data save copy transfer",set("backup")],
-   ["Retake the questionnaire","questionnaire setup start over rebuild plan",set("retake")],
    ["Clear everything","delete reset remove erase start over wipe",set("fresh")],
    ["About Steady","about mission tagline",set("about")],
    ["How Steady is different","compare other apps free ads",set("why")],
