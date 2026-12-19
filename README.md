@@ -8,7 +8,7 @@ Live at **https://steady.roveloper.com**
 
 ## What's in it
 
-- **Getting started:** a two-minute questionnaire (date of birth, height, weight, optional measurements, your work day, exercise, eating style, goal) that builds your daily numbers and weekly plan. The starting point is saved once; the profile then follows every weigh-in.
+- **Getting started:** the app opens straight on Today with typical numbers. A "Tell Steady about you" card leads to Settings, where age, height, weight, work day, exercise, eating style and goal set your daily numbers and weekly plan. The profile then follows every weigh-in.
 - **Today:** Move, Nourish and Rest rings, Steady status (day, week, month), morning check-in with readiness, "anything bothering you" tags, daily tiles, today's guided session, a lesson, a breathing break and habits. Timely pointers and the monthly check-in appear at the top. A date bar lets you fill in earlier days.
 - **Diet:** calories, protein, fiber, carbs, fat and whole-food share; meals with recents, your own foods, "same as the day before" and an optional online search (Open Food Facts); ideas that match your eating style.
 - **Fitness:** weekly active minutes and strength days, this week's plan, guided sessions with a rest timer, activity log, and an exercise library with easier and harder versions.
@@ -29,7 +29,6 @@ js/views.js           the four tabs
 js/sheets.js          bottom sheets: logging, workouts, settings, profile
 js/body.js            weigh-ins, measurements, health numbers, monthly check-in
 js/insights.js        weekly report, suggestions, live pointers
-js/onboard.js         the getting-started questionnaire
 js/learn.js           knowledge base and help screens, search
 js/boot.js            event wiring and start-up
 help/                 screenshots used by the help center

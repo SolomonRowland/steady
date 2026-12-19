@@ -189,7 +189,6 @@ function planMain(){
    ${rowBtn('data-a="tab" data-v="fitness"',svgI.cal,"This week's sessions","See each day on the Fitness tab","b")}
    ${rowBtn('data-a="set" data-v="focus"',svgI.user,"Head-to-toe focus areas",P.focus.length?esc(AREAS.filter(a=>P.focus.includes(a.id)).map(a=>a.n).join(", ")):"Optional. Neck, posture, core, gut, feet and more")}
    ${rowBtn('data-a="edithab"',svgI.check,"Daily habits",habits().length+" habits")}
-   ${rowBtn('data-a="retake"',svgI.reset,"Retake the questionnaire","When your life changes, your plan should too","p")}
   </div>
   ${log.length?`<h2>Changes you accepted</h2><div class="card">${log.map(l=>`<div class="row"><div class="ico">${svgI.check}</div><div class="grow">${esc(l.t)}<small>${fmtShort(l.d)}</small></div><button class="btn sm" data-a="undosug" data-v="${esc(l.id)}">Undo</button></div>`).join("")}</div>`:""}
   <h2>Recommendations for you</h2>
