@@ -27,16 +27,24 @@ const KB_ACT={bp:["Add a reading",()=>labSheet("bp")],cholesterol:["Add my resul
 const kbYou=id=>{try{return KB_YOU[id]?KB_YOU[id](calc()):""}catch(e){return""}};
 const kbBody=b=>b.map(x=>x.startsWith("## ")?`<h3>${esc(x.slice(3))}</h3>`:x.startsWith("- ")?`<ul>${x.split("\n").map(l=>`<li>${esc(l.replace(/^- /,""))}</li>`).join("")}</ul>`:`<p>${esc(x)}</p>`).join("");
 
+// A small picture for every article, area and help topic, so lists are easier to scan.
+const KB_ICO={calories:"bolt",protein:"dumb",carbs:"leaf",sugar:"cube",fats:"flame",fiber:"leaf",water:"drop",salt:"shaker",processed:"food",limit:"ban",alcohol:"glass",caffeine:"cup",vitamins:"pill",plate:"plate",
+  activity:"pulse",steps:"shoe",strength:"dumb",cardio:"heart",sitting:"chair",mobility:"user",recovery:"moon",sleep:"moon",sleephabits:"clock",sleepweight:"scale",stress:"wind",habits:"check",mood:"smile",
+  bp:"heart",cholesterol:"drop",bloodsugar:"cube",rhr:"pulse",waist:"ruler",bmi:"scale",checkups:"cal",essentials:"star",muscle:"dumb",smoking:"ban",connection:"users"};
+const AREA_ICO={mind:"moon",jaw:"smile",neck:"user",posture:"user",core:"target",gut:"leaf",fat:"scale",heart:"heart",hips:"user",knees:"band",feet:"shoe"};
+const HELP_ICO={start:"flag",rings:"target",status:"star",food:"food",quick:"drop",checkin:"heart",workouts:"dumb",plan:"cal",report:"chart",learn:"book",data:"lock"};
+const CAT_CLS={sleep:"b",numbers:"b",mind:"b",move:"p",life:"p"};
+const ico=(map,id,fb)=>svgI[map[id]]||svgI[fb];
 function kbHome(){
   sheet("Knowledge base",`<p class="mut" style="font-size:15px">The big things worth knowing about your health, in plain words. Short reads, checked against public health sources.</p>
-  <div class="card" style="padding:0 14px;margin-top:12px">${KB_CATS.map(c=>rowBtn(`data-c="${c.id}"`,c.id==="food"?svgI.leaf:c.id==="move"?svgI.pulse:c.id==="sleep"?svgI.moon:c.id==="mind"?svgI.wind:c.id==="numbers"?svgI.heart:c.id==="life"?svgI.star:c.id==="body"?svgI.user:svgI.book,c.n,c.sum,c.id==="sleep"||c.id==="numbers"||c.id==="mind"?"b":c.id==="move"||c.id==="life"?"p":"")).join("")}</div>
+  <div class="card" style="padding:0 14px;margin-top:12px">${KB_CATS.map(c=>rowBtn(`data-c="${c.id}"`,c.id==="food"?svgI.leaf:c.id==="move"?svgI.pulse:c.id==="sleep"?svgI.moon:c.id==="mind"?svgI.wind:c.id==="numbers"?svgI.heart:c.id==="life"?svgI.star:c.id==="body"?svgI.user:svgI.book,c.n,c.sum,CAT_CLS[c.id]||"")).join("")}</div>
   <div class="card" style="padding:0 14px;margin-top:12px">${rowBtn('data-x="links"',svgI.search,"Trusted places to learn more","Official sources we rely on")}</div>
   <p class="note">Tip: type a question in the search box at the top, such as “how much water should I drink”.</p>`,b=>{
     b.onclick=e=>{const c=e.target.closest("[data-c]");if(c)return kbCat(c.dataset.c);if(e.target.closest("[data-x=links]"))kbLinks()}},{back:settingsSheet});
 }
 function kbCat(id){
   const c=KB_CATS.find(x=>x.id===id);if(!c)return kbHome();
-  const rows=id==="body"?AREAS.map(a=>rowBtn(`data-ar="${a.id}"`,svgI.user,esc(a.n),esc(a.sum))):id==="lessons"?LESSONS.map((l,i)=>rowBtn(`data-ls="${i}"`,svgI.book,esc(l[0]),"")):KB.filter(k=>k.cat===id).map(k=>rowBtn(`data-k="${k.id}"`,svgI.book,esc(k.t),esc(k.a.split(". ")[0]+".")));
+  const rows=id==="body"?AREAS.map(a=>rowBtn(`data-ar="${a.id}"`,ico(AREA_ICO,a.id,"user"),esc(a.n),esc(a.sum))):id==="lessons"?LESSONS.map((l,i)=>rowBtn(`data-ls="${i}"`,svgI.bulb,esc(l[0]),"","b")):KB.filter(k=>k.cat===id).map(k=>rowBtn(`data-k="${k.id}"`,ico(KB_ICO,k.id,"book"),esc(k.t),esc(k.a.split(". ")[0]+"."),CAT_CLS[id]||""));
   sheet(c.n,`<p class="mut" style="font-size:15px">${c.sum}.</p><div class="card" style="padding:0 14px;margin-top:12px">${rows.join("")}</div>${id==="body"?`<p class="note">Open an area to learn about it. Add only the ones you care about to your plan.</p>`:""}`,b=>{
     b.onclick=e=>{const k=e.target.closest("[data-k]"),a=e.target.closest("[data-ar]"),l=e.target.closest("[data-ls]");if(k)kbSheet(k.dataset.k);else if(a)areaSheet(a.dataset.ar);else if(l)lessonSheet(Number(l.dataset.ls))}},{back:kbHome});
 }
@@ -47,19 +55,19 @@ function kbSheet(id){
   ${you?`<div class="you"><b>For you</b><p>${esc(you)}</p>${act?`<button class="btn sm" style="margin-top:8px" data-x="act">${act[0]}</button>`:""}</div>`:act?`<button class="btn full" style="margin-top:12px" data-x="act">${act[0]}</button>`:""}
   ${kbBody(k.b)}
   <p class="note">Source: ${esc(k.src)}. General information, not medical advice.</p>
-  ${rel.length?`<h3>Related</h3><div class="card" style="padding:0 14px;margin-top:8px">${rel.map(r=>rowBtn(`data-k="${r.id}"`,svgI.book,esc(r.t),"")).join("")}</div>`:""}</div>`,b=>{
+  ${rel.length?`<h3>Related</h3><div class="card" style="padding:0 14px;margin-top:8px">${rel.map(r=>rowBtn(`data-k="${r.id}"`,ico(KB_ICO,r.id,"book"),esc(r.t),"",CAT_CLS[r.cat]||"")).join("")}</div>`:""}</div>`,b=>{
     b.onclick=e=>{const r=e.target.closest("[data-k]");if(r)return kbSheet(r.dataset.k);if(e.target.closest("[data-x=act]"))act[1]()}},{back:()=>kbCat(k.cat)});
 }
 function kbLinks(){
-  sheet("Trusted places to learn more",`<p class="mut" style="font-size:15px">Steady's knowledge base draws on these. They're free, official and written for the public.</p><div class="card" style="padding:0 14px;margin-top:12px">${KB_LINKS.map(([n,u])=>`<a class="rowb" href="${u}" target="_blank" rel="noopener"><div class="grow">${esc(n)}<small class="mut" style="display:block;font-size:14px">${u.replace("https://","")}</small></div>${svgI.chev}</a>`).join("")}</div>
+  sheet("Trusted places to learn more",`<p class="mut" style="font-size:15px">Steady's knowledge base draws on these. They're free, official and written for the public.</p><div class="card" style="padding:0 14px;margin-top:12px">${KB_LINKS.map(([n,u])=>`<a class="rowb" href="${u}" target="_blank" rel="noopener"><div class="ico b">${svgI.search}</div><div class="grow">${esc(n)}<small class="mut" style="display:block;font-size:14px">${u.replace("https://","")}</small></div>${svgI.chev}</a>`).join("")}</div>
   <h3 style="margin-top:18px">What Steady's numbers are based on</h3><ul style="padding-left:20px;font-size:15px"><li>World Health Organization guidelines on physical activity and sedentary behaviour (2020)</li><li>Dietary Guidelines for Americans 2025–2030</li><li>National Academies Dietary Reference Intakes (water, fiber, pregnancy energy needs)</li><li>Mifflin-St Jeor equation for resting energy</li><li>American Heart Association and American College of Cardiology 2025 blood pressure guideline</li><li>American Diabetes Association and CDC ranges for blood sugar</li><li>The Lancet Public Health (2025) review of daily steps</li></ul>
   <p class="note">Links open the organization's own website. Steady isn't affiliated with any of them.</p>`,null,{back:kbHome});
 }
 
 function helpHome(){
   sheet("Help center",`<p class="mut" style="font-size:15px">How to use every part of Steady.</p>
-  <div class="card" style="padding:0 14px;margin-top:12px">${HELP.map(h=>rowBtn(`data-h="${h.id}"`,svgI.help,esc(h.t),esc(h.sum),"b")).join("")}</div>
-  <h3 style="margin-top:18px">Common questions</h3>${FAQ.map(([q,a])=>`<details class="how"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
+  <div class="card" style="padding:0 14px;margin-top:12px">${HELP.map(h=>rowBtn(`data-h="${h.id}"`,ico(HELP_ICO,h.id,"help"),esc(h.t),esc(h.sum),"b")).join("")}</div>
+  <h3 style="margin-top:18px">Common questions</h3>${FAQ.map(([q,a])=>`<details class="how faq"><summary><span class="ico b">${svgI.help}</span>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
   <p class="note">Looking for something else? Type it in the search box at the top.</p>`,b=>{b.onclick=e=>{const h=e.target.closest("[data-h]");if(h)helpSheet(h.dataset.h)}},{back:settingsSheet});
 }
 function helpSheet(id){
@@ -102,7 +110,8 @@ function searchActions(){
    ["Watches and devices","fitbit apple watch garmin oura whoop sync connect",set("devices")],
    ["Guided setup","questionnaire setup get started rebuild plan walk through",set("setup")],
    ["Back up or restore","backup export import data save copy transfer",set("backup")],
-   ["Clear everything","delete reset remove erase start over wipe",set("fresh")],
+   ["Delete everything","delete clear reset remove erase start over wipe",set("fresh")],
+   ["Check for updates","update version new latest refresh reload",set("update")],
    ["About Steady","about mission tagline",set("about")],
    ["How Steady is different","compare other apps free ads",set("why")],
    ["Knowledge base","learn articles topics",kbHome],["Help center","help instructions how to use guide support",helpHome],

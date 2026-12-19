@@ -33,13 +33,28 @@ const svgI={
  leaf:P_('<path d="M5 19c0-8.5 5.5-14 14.5-14C19.5 14 14 19 5 19z"/><path d="M5 19 13.5 10.5"/>'),
  check:P_('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
  search:P_('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+ trash:P_('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+ flame:P_('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2.3 2 2.5-.5-3 0-6 1-8z"/>'),
+ cup:P_('<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 5h-2M8 3v2M12 3v2"/>'),
+ glass:P_('<path d="M7 3h10l-1 7a4 4 0 0 1-8 0zM12 14v6M8.5 21h7"/>'),
+ pill:P_('<rect x="3" y="8.75" width="18" height="6.5" rx="3.25" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/>'),
+ plate:P_('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>'),
+ clock:P_('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+ smile:P_('<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>'),
+ users:P_('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
+ lock:P_('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'),
+ ban:P_('<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'),
+ cube:P_('<path d="M12 3 4 7.5v9l8 4.5 8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>'),
+ shaker:P_('<path d="M8 3h8l1 4H7zM7 7l1 14h8l1-14M11 11h.01M13 14h.01M11 17h.01"/>'),
+ target:P_('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+ down:P_('<path d="M12 4v12M6.5 11 12 16.5 17.500 11M5 20h14"/>'),
  left:P_('<path d="m15 6-6 6 6 6"/>'),right:P_('<path d="m9 6 6 6-6 6"/>'),
  chev:'<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
  x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
 };
 const bar=(v,max,c)=>`<div class="bar"><i style="width:${clamp(max?v/max*100:0,0,100)}%;${c?"background:"+c:""}"></i></div>`;
 const fmtShort=k=>fromKey(k).toLocaleDateString(undefined,{month:"short",day:"numeric"});
-const rowBtn=(attr,ico,t,sub,cls="")=>`<button class="rowb" ${attr}><div class="ico ${cls}">${ico}</div><div class="grow">${t}${sub?`<small class="mut" style="display:block;font-size:14px">${sub}</small>`:""}</div>${svgI.chev}</button>`;
+const rowBtn=(attr,ico,t,sub,cls="")=>`<button class="rowb" ${attr}><div class="ico ${cls}">${ico}</div><div class="grow">${tc(t)}${sub?`<small class="mut" style="display:block;font-size:14px">${sub}</small>`:""}</div>${svgI.chev}</button>`;
 // Lets you step back to fill in or fix an earlier day. You can't log the future.
 function dateBar(){
   const c=CUR(),t=TODAY(),lab=c===t?"Today":c===addDays(t,-1)?"Yesterday":fromKey(c).toLocaleDateString(undefined,{weekday:"long"});
@@ -51,6 +66,7 @@ function render(){
   document.documentElement.dataset.theme=S.profile.theme==="auto"?"":S.profile.theme;
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===S.tab));
   pane.innerHTML=({today:vToday,diet:vDiet,fitness:vFitness,plan:vPlan})[S.tab]();
+  titles(pane);
   if(S.tab==="plan")drawChart();
   save();
 }
@@ -122,7 +138,7 @@ function vDiet(){
   <button class="plain" data-a="kb" data-v="processed"><div style="display:flex;justify-content:space-between;font-size:14px"><span>From whole foods</span><span class="mut">${r0(G.whole*100)}% of calories</span></div>${bar(G.whole,1)}</button></div>
   <p class="note">Tap any line to learn what it is and why your number is what it is.</p></div>
   ${["Breakfast","Lunch","Dinner","Snacks"].map(m=>{const it=d.foods.map((x,i)=>[x,i]).filter(([x])=>x.m===m);const k=it.reduce((s,[x])=>s+food(x).k*x.q,0);const yc=y&&y.foods.some(x=>x.m===m);
-   return`<div class="card meal"><h3>${m}<span class="mut" style="font-weight:500;font-size:14px">${r0(k)} cal</span></h3>${it.length?it.map(([x,i])=>{const f=food(x);return`<div class="food"><div class="grow">${esc(f.n)}<small>${x.q!==1?x.q+" × ":""}${esc(f.s)} · ${r0(f.k*x.q)} cal · ${r0(f.p*x.q)} g protein${f.w?" · whole food":""}</small></div><button class="x" data-a="rmfood" data-v="${i}" aria-label="Remove ${esc(f.n)}">${svgI.x}</button></div>`}).join(""):`<p class="empty">Nothing logged yet.</p>`}
+   return`<div class="card meal"><h3>${m}<span class="mut" style="font-weight:500;font-size:14px">${r0(k)} cal</span></h3>${it.length?it.map(([x,i])=>{const f=food(x);return`<div class="food"><div class="grow">${esc(f.n)}<small>${x.q!==1?x.q+" × ":""}${esc(f.s)} · ${r0(f.k*x.q)} cal · ${r0(f.p*x.q)} g protein${f.w?" · whole food":""}</small></div><button class="x del" data-a="rmfood" data-v="${i}" aria-label="Delete ${esc(f.n)}">${svgI.trash}</button></div>`}).join(""):`<p class="empty">Nothing logged yet.</p>`}
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1" data-a="addfood" data-v="${m}">Add food</button>${yc&&!it.length?`<button class="btn" style="flex:1" data-a="copyy" data-v="${m}">Same as the day before</button>`:""}</div></div>`}).join("")}
   <h2>Ideas for what's left</h2>
   <div class="card">${sug.map(f=>`<button class="rowb" data-a="quick" data-v="${f.id}"><div class="ico">${svgI.food}</div><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${esc(f.s)} · ${f.k} cal · ${f.p} g protein · ${f.fb} g fiber</small></div><span class="pill">Add</span></button>`).join("")}</div>
@@ -154,13 +170,13 @@ function vFitness(){
   <p class="note">Vigorous minutes count double, as in the WHO guidelines. <button class="lnk" data-a="kb" data-v="activity">Why 150?</button></p></div>
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" style="flex:1" data-a="go">Start session</button><button class="btn" style="flex:1" data-a="logact">Log activity</button></div>
   <h2>${isT?"Today":fmtShort(CUR())}</h2>
-  <div class="card">${d.work.length?d.work.map((w,i)=>`<div class="food"><div class="ico">${svgI.dumb}</div><div class="grow">${esc(w.n)}<small>${w.min} min · ${{light:"Light",mod:"Moderate",vig:"Vigorous"}[w.int]}${w.feel?" · felt "+esc(w.feel):""}</small></div><button class="x" data-a="rmwork" data-v="${i}" aria-label="Remove ${esc(w.n)}">${svgI.x}</button></div>`).join(""):`<p class="empty">No activity logged yet.</p>`}</div>
+  <div class="card">${d.work.length?d.work.map((w,i)=>`<div class="food"><div class="ico">${svgI.dumb}</div><div class="grow">${esc(w.n)}<small>${w.min} min · ${{light:"Light",mod:"Moderate",vig:"Vigorous"}[w.int]}${w.feel?" · felt "+esc(w.feel):""}</small></div><button class="x del" data-a="rmwork" data-v="${i}" aria-label="Delete ${esc(w.n)}">${svgI.trash}</button></div>`).join(""):`<p class="empty">No activity logged yet.</p>`}</div>
   <div class="h2row"><h2>This week's plan</h2><button class="lnk" data-a="set" data-v="exercise">Change</button></div>
   ${plan.map((w,i)=>`<details class="day ${i===di?"now":""}"><summary><span class="d">${DOW[(i+1)%7]}<small>${fromKey(wk[i]).getDate()}</small></span><span style="flex:1"><b>${esc(w.t)}</b><br><span class="mut" style="font-size:14px">About ${w.min} minutes</span></span><span class="pill ${w.kind==="str"?"":w.kind==="car"?"p":"g"}">${w.kind==="str"?"Strength":w.kind==="car"?"Cardio":"Easy"}</span></summary><ol>${w.items.map(([n,dose])=>`<li><b>${esc(n)}</b> <span class="mut">${esc(dose)}</span></li>`).join("")}</ol></details>`).join("")}
   ${S.profile.adj?`<p class="note">Adjusted ${S.profile.adj>0?"up":"down"} from how your sessions felt.</p>`:""}
   <h2>Exercise library</h2>
   <div class="chips c3">${cats.map(c=>`<button data-a="lib" data-v="${c}" aria-pressed="${S.lib===c}">${c==="Desk"?"Desk breaks":c}</button>`).join("")}</div>
-  <div class="card" style="margin-top:10px">${lib.map(e=>`<button class="rowb" data-a="ex" data-v="${e.id}"><div class="ico ${e.cat==="Strength"?"":"p"}">${e.cat==="Strength"?svgI.dumb:e.cat==="Cardio"?svgI.shoe:e.cat==="Desk"?svgI.chair:svgI.user}</div><div class="grow">${esc(e.n)}<small class="mut" style="display:block;font-size:14px">${esc(e.mus)} · ${["","Beginner","Intermediate","Advanced"][e.lv]}${e.eq!=="none"?" · "+(e.eq==="db"?"Dumbbells or bands":"Gym or pool"):""}</small></div>${av.has(e.n)?'<span class="pill g">Swap suggested</span>':""}${svgI.chev}</button>`).join("")}</div>`;
+  <div class="card" style="margin-top:10px">${lib.map(e=>`<button class="rowb" data-a="ex" data-v="${e.id}"><div class="ico ${e.cat==="Strength"?"":"p"}">${e.cat==="Strength"?svgI.dumb:e.cat==="Cardio"?svgI.shoe:e.cat==="Desk"?svgI.chair:svgI.user}</div><div class="grow">${tc(esc(e.n))}<small class="mut" style="display:block;font-size:14px">${esc(e.mus)} · ${["","Beginner","Intermediate","Advanced"][e.lv]}${e.eq!=="none"?" · "+(e.eq==="db"?"Dumbbells or bands":"Gym or pool"):""}</small></div>${av.has(e.n)?'<span class="pill g">Swap suggested</span>':""}${svgI.chev}</button>`).join("")}</div>`;
 }
 
 function vPlan(){
@@ -187,7 +203,7 @@ function planMain(){
    ${rowBtn('data-a="set" data-v="goal"',svgI.flag,"Goal",esc(GOALS[P.goal]))}
    ${rowBtn('data-a="set" data-v="exercise"',svgI.dumb,"Exercise",`${["","Beginner","Some experience","Experienced"][P.level]} · ${P.daysWk} days a week`)}
    ${rowBtn('data-a="tab" data-v="fitness"',svgI.cal,"This week's sessions","See each day on the Fitness tab","b")}
-   ${rowBtn('data-a="set" data-v="focus"',svgI.user,"Head-to-toe focus areas",P.focus.length?esc(AREAS.filter(a=>P.focus.includes(a.id)).map(a=>a.n).join(", ")):"Optional. Neck, posture, core, gut, feet and more")}
+   ${rowBtn('data-a="set" data-v="focus"',svgI.target,"Head-to-toe focus areas",P.focus.length?esc(AREAS.filter(a=>P.focus.includes(a.id)).map(a=>a.n).join(", ")):"Optional. Neck, posture, core, gut, feet and more")}
    ${rowBtn('data-a="edithab"',svgI.check,"Daily habits",habits().length+" habits")}
   </div>
   ${log.length?`<h2>Changes you accepted</h2><div class="card">${log.map(l=>`<div class="row"><div class="ico">${svgI.check}</div><div class="grow">${esc(l.t)}<small>${fmtShort(l.d)}</small></div><button class="btn sm" data-a="undosug" data-v="${esc(l.id)}">Undo</button></div>`).join("")}</div>`:""}
