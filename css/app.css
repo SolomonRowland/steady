@@ -276,3 +276,16 @@ input[type=date].in::-webkit-date-and-time-value{text-align:left}
 /* iPhones blur a thin strip at the very top of the screen. Start the page a little lower there so no lettering sits in it. */
 .ios header{padding-top:calc(38px + env(safe-area-inset-top,0px))}
 .ios body.ob #ob{padding-top:calc(44px + env(safe-area-inset-top,0px))}
+
+/* the welcome page: centered, with one card per promise; the question pages stay left-aligned for easy reading */
+#ob.center{text-align:center;background:var(--soft)}
+#ob.center .obtop{margin:0 0 4px}#ob.center .obtop h2{font-size:26px}
+#ob.center .obicon{width:76px;height:76px;margin:2px auto 8px}
+.ob0 .tag{font-weight:800;font-size:17px;margin:0}
+.oblead{color:var(--mut);margin:4px auto 0;max-width:330px;font-size:15px;line-height:1.4}
+.obcards{list-style:none;margin:14px 0 2px;padding:0;display:grid;gap:8px;text-align:left}
+.obcards li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:9px 12px;box-shadow:var(--sh)}
+.obcards .ico{width:44px;height:44px;border-radius:14px}
+.obcards b{display:block;font-size:16px;line-height:1.25}.obcards small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
+#ob.center .obnav .btn{min-height:52px;border-radius:16px;font-size:17px}
+.obcards .ico svg{width:22px;height:22px}
