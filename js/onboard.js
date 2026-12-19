@@ -17,10 +17,10 @@ function onboard(retake){
   const mField=k=>`<div><label class="f" for="o_${k}">${MEAS[k]} (${lu()})</label><input class="in" id="o_${k}" type="number" step="0.1" inputmode="decimal" value="${A.meas[k]||""}" placeholder="${keep&&curMeas()[k]?len(curMeas()[k]):""}"></div>`;
 
   const STEPS=[
-   {t:"Welcome to Steady",html:()=>`<div class="art ob0"><svg class="obicon" viewBox="18 18 114 114" aria-hidden="true">${RINGS_SVG}</svg><p class="tag">${TAGLINE}</p>
-     <p>Steady helps you build a healthy life you can keep: how you eat, move, sleep and feel, in one place.</p>
-     <ul class="ticks"><li>A plan built around your body, your work and your week</li><li>A status you earn by showing up, not by being perfect</li><li>Plain answers about food, fitness, sleep and your health numbers</li><li>Free, private, and it works with or without a watch</li></ul>
-     <p class="note">A few questions, about two minutes. Your answers stay on this device.</p></div><p class="note" style="text-align:center;margin-top:18px">Version ${VERSION}</p>`,next:"Get started"},
+   {t:"Welcome to Steady",html:()=>`<div class="ob0"><svg class="obicon" viewBox="18 18 114 114" aria-hidden="true">${RINGS_SVG}</svg><p class="tag">${TAGLINE}</p>
+     <p class="oblead">Build a healthy life you can keep: how you eat, move, sleep and feel, in one place.</p>
+     <ul class="obcards">${[["cal","","A plan that fits you","Built around your body, your work and your week."],["star","p","A status you earn","By showing up, not by being perfect."],["book","b","Plain answers","Food, fitness, sleep and your health numbers."],["heart","","Free and private","No ads. Works with or without a watch."]].map(([i,c,h,d])=>`<li><span class="ico ${c}">${svgI[i]}</span><span><b>${h}</b><small>${d}</small></span></li>`).join("")}</ul>
+     <p class="note">About two minutes. Your answers stay on this device.</p></div>`,next:"Get started"},
    {t:"About you",html:()=>`<label class="f" for="o_name">First name</label><input class="in" id="o_name" autocomplete="given-name" value="${esc(A.name)}">
      <label class="f">Date of birth</label>${dobField("o_dob",A.dob)}
      <label class="f">Sex</label>${seg("o_sex",[["f","Female"],["m","Male"],["x","Prefer not to say"]],A.sex)}
@@ -85,14 +85,14 @@ function onboard(retake){
       return norm(s)}
     return norm({v:1,profile:Object.assign(prof,{start:t,reviewed:t}),days:{},weights:[{d:t,kg}],meas:Object.keys(meas).length?[Object.assign({d:t},meas)]:[],tab:"today",lib:"All"});
   }
-  function done(){document.body.classList.remove("ob");ob.onclick=null;ob.innerHTML=""}
+  function done(){document.body.classList.remove("ob");ob.classList.remove("center");ob.onclick=null;ob.innerHTML=""}
   function show(err){
     const st=STEPS[step],n=STEPS.length-1;
     ob.innerHTML=`<div class="obtop"><h2 id="obtitle" tabindex="-1">${st.t}</h2>${keep?`<button class="btn sm" data-o="cancel">Cancel</button>`:""}</div>
     ${step?`<div class="obprog" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${step}" aria-label="Step ${step} of ${n}"><i style="width:${step/n*100}%"></i></div><p class="mut" style="font-size:13px;margin:6px 0 12px">Step ${step} of ${n}</p>`:""}
     <div id="obody">${st.html()}</div><p class="note" id="oerr" role="alert" style="color:var(--warn)">${err||""}</p>
-    <div class="obnav">${step>(keep?1:0)?`<button class="btn" data-o="back">Back</button>`:""}<button class="btn pri" style="flex:1" data-o="next">${st.next||"Next"}</button></div>`;
-    ob.scrollTop=0;if(st.mount)st.mount(ob);
+    <div class="obnav">${step>(keep?1:0)?`<button class="btn" data-o="back">Back</button>`:""}<button class="btn pri" style="flex:1" data-o="next">${st.next||"Next"}</button></div>${step?"":`<p class="note" style="margin-top:14px">Version ${VERSION}</p>`}`;
+    ob.classList.toggle("center",step===0);ob.scrollTop=0;if(st.mount)st.mount(ob);
   }
   ob.onclick=e=>{
     segClick(e);const o=e.target.closest("[data-o]");if(!o)return;const k=o.dataset.o,st=STEPS[step],fail=m=>{const x=ob.querySelector("#oerr");x.textContent=m;x.scrollIntoView({block:"nearest"})};
