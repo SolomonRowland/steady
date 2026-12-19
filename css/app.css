@@ -377,3 +377,7 @@ html,body{touch-action:pan-x pan-y}
 .fstrip div{flex:1;display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px}.fstrip i{height:22px;border-radius:3px;background:var(--line)}
 .note .lnk{padding:12px 2px;margin:-12px 0}
 #sec-check .f{margin-top:12px}
+
+/* ---------- 5.7: every card is solid. The days of the week on Activity used to let the background show through. ---------- */
+.day{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-top:12px}
+.day.now{box-shadow:0 0 0 1px var(--acc),var(--sh)}
