@@ -253,7 +253,7 @@ a.rowb{text-decoration:none;color:inherit}
 .obprog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.obprog i{display:block;height:100%;background:var(--g);border-radius:3px;transition:width .3s}
 #ob{display:none}
 body.ob #app{display:none}
-body.ob #ob{display:block;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-width:600px;margin:0 auto;background:var(--card);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(32px + env(safe-area-inset-bottom,0px))}
+body.ob #ob{display:block;height:100%;overflow-y:auto;overflow-x:hidden;max-width:600px;margin:0 auto;background:var(--card);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(32px + env(safe-area-inset-bottom,0px))}
 .obtop{display:flex;align-items:center;gap:10px;margin-bottom:12px}.obtop h2{flex:1;font-size:22px;margin:0;outline:none}
 .obnav{display:flex;gap:8px;margin-top:14px}
 .obicon{width:84px;height:84px;display:block;margin:8px 0 14px}

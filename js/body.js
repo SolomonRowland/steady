@@ -53,13 +53,13 @@ function labsCard(){
 
 function bodySheet(){
   const lw=S.weights[S.weights.length-1],m=curMeas();
-  sheet("Weigh-in and measurements",`<form id="wf"><div class="two"><div><label class="f" for="wkg">Weight (${wU()})</label><input class="in" id="wkg" type="number" step="0.1" inputmode="decimal" placeholder="${lw?wt(lw.kg):""}" autofocus></div><div><label class="f" for="wdt">Date</label><input class="in" id="wdt" type="date" max="${TODAY()}" value="${CUR()}"></div></div>
+  sheet("Weigh-in and measurements",`<form id="wf"><div class="two"><div><label class="f" for="wkg">Weight (${wU()})</label><input class="in" id="wkg" type="number" step="0.1" inputmode="decimal" placeholder="${lw?wt(lw.kg):""}" autofocus></div><div style="grid-column:1/-1"><label class="f">Date</label>${dobField("wdt",CUR(),3,"Date")}</div></div>
   <p class="f" style="margin-top:16px;color:var(--ink);font-weight:700;font-size:16px">Measurements <span class="mut" style="font-weight:500;font-size:14px">(${lU()}, all optional)</span></p>
   <div class="two">${Object.keys(MEAS).map(k=>`<div><label class="f" for="m_${k}">${MEAS[k]}</label><input class="in" id="m_${k}" type="number" step="0.1" inputmode="decimal" placeholder="${m[k]?len(m[k]):""}"></div>`).join("")}</div>
   <button class="btn pri full" style="margin-top:14px">Save</button>
   <details class="how"><summary>How to measure</summary>${Object.keys(MEAS).map(k=>`<p><b>${MEAS[k]}.</b> ${MEAS_HOW[k]}</p>`).join("")}<p>Use a soft tape, snug but not tight, at the same time of day.</p></details>
   <p class="note">Fill in only what you measured today. Grey numbers are your last entries. Weigh at the same time of day, ideally in the morning; daily ups and downs of 1 to 2 ${wU()} are normal.</p></form>`,b=>{
-    b.querySelector("#wf").onsubmit=e=>{e.preventDefault();const n=id=>Number(b.querySelector(id).value)||0,dt=b.querySelector("#wdt").value||TODAY();
+    b.querySelector("#wf").onsubmit=e=>{e.preventDefault();const n=id=>Number(b.querySelector(id).value)||0,dt=pastDate(b,"wdt");
       const saved=logBody(dt,n("#wkg"),Object.fromEntries(Object.keys(MEAS).map(k=>[k,n("#m_"+k)])));
       if(!saved)return toast("Enter a weight or a measurement");closeSheet();render();toast("Saved. Your profile is up to date.")}});
 }
@@ -75,7 +75,7 @@ function labSheet(k){
   const L=LABS[k],hist=S.labs.filter(x=>x.k===k).sort((a,b)=>a.d<b.d?1:-1),P=S.profile;
   sheet(L.n,`<p>${L.what}</p>
   ${L.f?`<label class="f">Units</label>${seg("lu",[["mg","mg/dL (US)"],["mmol","mmol/L"]],P.labU)}`:""}
-  <form id="lf"><div class="two">${k==="bp"?`<div><label class="f" for="lv">Top (systolic)</label><input class="in" id="lv" type="number" inputmode="numeric" required></div><div><label class="f" for="lv2">Bottom (diastolic)</label><input class="in" id="lv2" type="number" inputmode="numeric" required></div>`:`<div><label class="f" for="lv">Result (${labUnit(k)})</label><input class="in" id="lv" type="number" step="0.1" inputmode="decimal" required></div>`}<div><label class="f" for="ld">Date</label><input class="in" id="ld" type="date" max="${TODAY()}" value="${TODAY()}"></div></div><button class="btn pri full" style="margin-top:14px">Add</button></form>
+  <form id="lf"><div class="two">${k==="bp"?`<div><label class="f" for="lv">Top (systolic)</label><input class="in" id="lv" type="number" inputmode="numeric" required></div><div><label class="f" for="lv2">Bottom (diastolic)</label><input class="in" id="lv2" type="number" inputmode="numeric" required></div>`:`<div><label class="f" for="lv">Result (${labUnit(k)})</label><input class="in" id="lv" type="number" step="0.1" inputmode="decimal" required></div>`}<div style="grid-column:1/-1"><label class="f">Date</label>${dobField("ld",TODAY(),3,"Date")}</div></div><button class="btn pri full" style="margin-top:14px">Add</button></form>
   <h3 style="margin-top:18px">What the numbers mean</h3><table class="tbl">${labRows(k).map(r=>`<tr><td>${r[0]}</td><td class="mut">${r[1]} ${k==="bp"?"":labUnit(k)}</td></tr>`).join("")}</table>
   ${k==="bp"?`<p class="note">Over 180 or over 120 with chest pain, shortness of breath, weakness, or trouble seeing or speaking is an emergency. Call 911.</p>`:""}
   ${k==="hdl"?`<p class="note">Low means under 40 for men and under 50 for women.</p>`:""}
@@ -86,7 +86,7 @@ function labSheet(k){
       const d=e.target.closest("[data-del]");if(d){S.labs.splice(Number(d.dataset.del),1);render();return labSheet(k)}
       if(e.target.closest("[data-x=kb]"))kbSheet(L.kb)};
     b.querySelector("#lf").onsubmit=e=>{e.preventDefault();let v=Number(b.querySelector("#lv").value);const v2=k==="bp"?Number(b.querySelector("#lv2").value):undefined;if(!(v>0)||(k==="bp"&&!(v2>0)))return;
-      if(labMmol(k))v=v/L.f;S.labs.push({d:b.querySelector("#ld").value||TODAY(),k,v:k==="a1c"?r1(v):L.f?r1(v):r0(v),v2});render();labSheet(k);toast("Added")}});
+      if(labMmol(k))v=v/L.f;S.labs.push({d:pastDate(b,"ld"),k,v:k==="a1c"?r1(v):L.f?r1(v):r0(v),v2});render();labSheet(k);toast("Added")}});
 }
 
 /* Monthly check-in: about every 30 days Steady asks you to refresh the numbers your plan is built on. */
