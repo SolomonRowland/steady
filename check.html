@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steady check</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=4.7">
+<style>
+/* This page is a troubleshooting tool. It draws the first question page one piece at a time and
+   remembers how far it got, so a browser crash on a real phone points at the piece that caused it. */
+html,body{height:auto;overflow:visible}
+#log{font:15px/1.5 -apple-system,system-ui,sans-serif;background:#fff;color:#111;padding:16px;border-bottom:2px solid #ccc}
+#log b{font-size:18px}#log .bad{color:#c00;font-weight:700}#log .ok{color:#0a7a3c}
+#stage{padding:16px 18px;max-width:600px}
+</style>
+</head>
+<body>
+<div id="log"><b>Steady check</b><div id="lines">Starting…</div></div>
+<div id="stage"></div>
+<script>
+(function(){
+var K="steady.check",N=7;
+var seg=function(id,o,sel){return '<div class="seg" id="'+id+'" role="group">'+o.map(function(x,i){return '<button type="button" data-seg="'+i+'" aria-pressed="'+(i===sel)+'">'+x+'</button>'}).join("")+'</div>'};
+var S=[
+ ["title","<div class=\"obtop\"><h2 tabindex=\"-1\">About you</h2></div>"],
+ ["progress bar","<div class=\"obprog\" role=\"progressbar\" aria-valuemin=\"1\" aria-valuemax=\"7\" aria-valuenow=\"1\" aria-label=\"Step 1 of 7\"><i style=\"width:14%\"></i></div><p class=\"mut\" style=\"font-size:13px;margin:6px 0 12px\">Step 1 of 7</p>"],
+ ["name box","<label class=\"f\" for=\"c_name\">First name</label><input class=\"in\" id=\"c_name\" autocomplete=\"off\">"],
+ ["date box","<label class=\"f\">Date of birth</label><input class=\"in\" id=\"c_dob\" inputmode=\"numeric\" autocomplete=\"off\" maxlength=\"10\" placeholder=\"MM/DD/YYYY\"><p class=\"note\" style=\"margin-top:4px\">MM/DD/YYYY</p>"],
+ ["sex buttons","<label class=\"f\">Sex</label>"+seg("c_sex",["Female","Male","Prefer not to say"],-1)],
+ ["units buttons","<label class=\"f\">Units</label>"+seg("c_units",["Pounds and inches","Kilograms and centimeters"],0)],
+ ["note and Next button","<p class=\"note\">Age and sex set your calorie, protein and water needs.</p><p class=\"note\" role=\"alert\" style=\"color:var(--warn)\"></p><div class=\"obnav\"><button class=\"btn\">Back</button><button class=\"btn pri\" style=\"flex:1\">Next</button></div>"],
+ ["inner scroll box","SCROLLBOX"]
+];
+var st;try{st=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
+if(!st||location.search.indexOf("reset")>=0)st={bad:[],at:-1,done:false,runs:0};
+var lines=document.getElementById("lines"),stage=document.getElementById("stage");
+function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+function show(){var ua=navigator.userAgent,os=(/OS (\d+_\d+)/.exec(ua)||[])[1]||"?";
+  var h="iOS "+os+" · "+innerWidth+"x"+innerHeight+" · run "+st.runs+"<br>";
+  for(var i=0;i<S.length;i++){var t=st.bad.indexOf(i)>=0?'<span class="bad">CRASHED</span>':i<=st.okTo?'<span class="ok">ok</span>':"…";h+=(i+1)+". "+S[i][0]+": "+t+"<br>"}
+  if(st.done)h+='<b class="'+(st.bad.length?"bad":"ok")+'">'+(st.bad.length?"Finished. Crashing piece: "+st.bad.map(function(i){return S[i][0]}).join(", "):"Finished. Nothing crashed here.")+'</b><br>Please send a screenshot of this.';
+  else if(st.bad.length)h+='<b class="bad">Still checking…</b>';
+  lines.innerHTML=h}
+// If the last visit started a piece and never finished it, that piece crashed the browser.
+if(st.at>=0&&!st.done){st.bad.push(st.at);st.okTo=st.at}
+if(st.okTo==null)st.okTo=-1;st.runs++;st.at=-1;st.done=false;save();show();
+var i=st.okTo+1;
+// redraw the pieces already known to be safe
+for(var j=0;j<i;j++)if(st.bad.indexOf(j)<0&&S[j][1]!=="SCROLLBOX")stage.insertAdjacentHTML("beforeend",S[j][1]);
+function step(){
+  if(i>=S.length){st.done=true;st.at=-1;save();show();return}
+  st.at=i;save();
+  if(S[i][1]==="SCROLLBOX"){ // what the app does: swap the contents of a box that scrolls
+    var html=stage.innerHTML;stage.style.cssText="height:60vh;overflow-y:auto;overflow-x:hidden;background:var(--card)";stage.innerHTML="<p>Welcome</p>";
+    setTimeout(function(){stage.innerHTML=html;stage.scrollTop=0},150);
+  }else stage.insertAdjacentHTML("beforeend",S[i][1]);
+  requestAnimationFrame(function(){setTimeout(function(){st.okTo=i;st.at=-1;save();show();i++;step()},700)});
+}
+setTimeout(step,400);
+})();
+</script>
+</body>
+</html>
