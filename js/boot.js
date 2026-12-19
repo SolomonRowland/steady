@@ -1,0 +1,63 @@
+/* ---------- events ---------- */
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.t===S.tab&&S.tab==="plan")S.planTab="plan";go(b.dataset.t)};
+$("#gear").onclick=settingsSheet;$("#sclose").onclick=closeSheet;
+$("#scrim").onclick=()=>{if(!sheet.lock)closeSheet()};
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();$("#res").classList.remove("on")}});
+$("#q").oninput=e=>doSearch(e.target.value);
+$("#q").onfocus=e=>doSearch(e.target.value);
+document.addEventListener("click",e=>{if(!e.target.closest("#res")&&!e.target.closest(".srch"))$("#res").classList.remove("on")});
+$("#res").onclick=e=>{
+  e.stopPropagation(); // results re-render on tap, so the outside-click handler must not see a detached target
+  const t=e.target.closest("[data-try]");if(t){$("#q").value=t.dataset.try;return doSearch(t.dataset.try)}
+  const b=e.target.closest("[data-hit]");if(!b)return;const it=searchHits[Number(b.dataset.hit)];
+  $("#res").classList.remove("on");$("#q").value="";$("#q").blur();if(it)it.run()};
+pane.addEventListener("click",e=>{
+  if(sugClick(e))return;
+  if(segClick(e))return;
+  const b=e.target.closest("[data-a]");if(!b||b.tagName==="INPUT")return;const a=b.dataset.a,v=b.dataset.v,d=day();
+  const acts={
+    tab:()=>go(v),ptab:()=>{S.planTab=v;render()},
+    dprev:()=>{VD=addDays(CUR(),-1);render()},dnext:()=>{const n=addDays(CUR(),1);VD=n<TODAY()?n:null;render()},dtoday:()=>{VD=null;render()},dpick:dateSheet,
+    inc:()=>{const f=b.dataset.f,t=CUR()===TODAY()||b.closest(".tile")?d:day(TODAY());t[f]=Math.max(0,(t[f]||0)+Number(v));render()},
+    num:()=>numSheet(b.dataset.f,b.dataset.l),body:bodySheet,go:goSheet,full:()=>{d.full=true;render()},
+    savecheck:()=>{const g=k=>pane.querySelector(`#ck_${k} [aria-pressed=true]`)?.dataset.seg;const c={energy:g("energy"),sore:g("sore"),stress:g("stress")};if(Object.values(c).some(x=>x==null))return toast("Pick one option in each row");d.check={energy:+c.energy,sore:+c.sore,stress:+c.stress};render()},
+    checkin:()=>{d.check=null;d.full=false;render()},
+    feel:()=>{d.feel=d.feel.includes(v)?d.feel.filter(x=>x!==v):[...d.feel,v];render()},
+    addfood:()=>foodSheet(v),
+    copyy:()=>{const y=S.days[addDays(CUR(),-1)];y.foods.filter(x=>x.m===v).forEach(x=>d.foods.push(JSON.parse(JSON.stringify(x))));render();toast("Copied "+v.toLowerCase())},
+    rmfood:()=>{d.foods.splice(Number(v),1);render()},
+    quick:()=>{d.foods.push({id:v,q:1,m:mealNow()});render();toast("Added to "+mealNow().toLowerCase())},
+    logact:()=>actSheet(),rmwork:()=>{const w=d.work.splice(Number(v),1)[0];if(w&&w.feel)d.done=false;render()},
+    lib:()=>{S.lib=v;render()},ex:()=>exSheet(v),setup:()=>onboard(false),retake:()=>onboard(true),
+    lesson:()=>lessonSheet(Number(v)),breathe:breatheSheet,recap:()=>copyRecap(),area:()=>areaSheet(v),stper:()=>{S.stPer=v;render()},
+    edithab:habitsSheet,set:()=>openSetting(v),kb:()=>kbSheet(v),kbcat:()=>kbCat(v),kbsrc:kbLinks,help:()=>helpSheet(v),
+    lab:()=>labSheet(v),review:reviewSheet,report:()=>reportSheet(v),undosug:()=>undoSug(v),
+    pdis:()=>{day(TODAY()).pd.push(v);render()}
+  };
+  if(acts[a])acts[a]();
+});
+pane.addEventListener("change",e=>{const t=e.target;if(t.dataset.a==="hab"){day().hab[t.dataset.v]=t.checked;render()}});
+
+/* ---------- bounce at the top and bottom of the scroll ---------- */
+{
+  const m=$("#main"),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let y0=null,pull=0,wt0=null;
+  const set=px=>{pane.style.transform=px?`translateY(${px}px)`:""};
+  const atTop=()=>m.scrollTop<=0,atBot=()=>m.scrollTop+m.clientHeight>=m.scrollHeight-1;
+  m.addEventListener("touchstart",e=>{y0=e.touches[0].clientY;pull=0},{passive:true});
+  m.addEventListener("touchmove",e=>{if(y0==null||reduce)return;const dy=e.touches[0].clientY-y0;
+    if((dy>0&&atTop())||(dy<0&&atBot())){pull=Math.sign(dy)*Math.min(90,Math.abs(dy)*.35);pane.classList.add("pull");set(pull)}},{passive:true});
+  m.addEventListener("touchend",()=>{y0=null;if(pull){pane.classList.remove("pull");set(0);pull=0}});
+  m.addEventListener("wheel",e=>{if(reduce)return;if((e.deltaY<0&&atTop())||(e.deltaY>0&&atBot())){
+    if(wt0)return;pane.classList.add("pull");set(e.deltaY<0?28:-28);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{pane.classList.remove("pull");set(0)}));wt0=setTimeout(()=>wt0=null,500)}},{passive:true});
+}
+
+/* ---------- boot ---------- */
+function start(data){
+  const fresh=!(data&&data.v===1&&data.profile);
+  S=fresh?load():norm(data);render();
+  if(S.sample&&!welcomed())onboard(false); // first visit: say hello before showing sample data
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
