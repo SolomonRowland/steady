@@ -35,7 +35,7 @@ function vRecovery(){
   <div class="card">${r?`<div class="ready"><div class="ico ${r.k?"":"p"}">${svgI.heart}</div><div class="grow"><h3>${r.l}</h3><small class="mut" style="font-size:14px">${r.s}</small></div></div>`:`<div class="ready"><div class="ico b">${svgI.heart}</div><div class="grow"><h3>No check-in yet</h3><small class="mut" style="font-size:14px">Your check-in and sleep set your readiness for the day.</small></div><button class="btn sm pri" data-a="tab" data-v="today">Check in</button></div>`}</div>
   <h2>Sitting and breaks</h2>
   <div class="card"><div class="kv"><div><b>${d.breaks}</b><span>stand-up breaks ${isT?"today":"that day"}</span></div><div><b>${d.sit||0} h</b><span>sitting, aim under ${T.sitGoal} h</span></div></div>
-  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" style="flex:1" data-a="inc" data-f="breaks" data-v="1">Add a break</button><button class="btn" style="flex:1" data-a="num" data-f="sit" data-l="Hours sitting">Edit sitting</button></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" style="flex:1" data-a="inc" data-f="breaks" data-v="1">Add a break</button><button class="btn" style="flex:1" data-a="inc" data-f="sit" data-v="1" aria-label="Add one hour of sitting">+1 h sitting</button><button class="btn" data-a="num" data-f="sit" data-l="Hours sitting">Edit</button></div>
   <p class="note">Stand-up breaks fill the other half of your Recovery ring. Two minutes every 30 to 60 minutes is enough.</p></div>
   <h2>Wind down</h2>
   <div class="card" style="padding:0 14px">
@@ -45,6 +45,26 @@ function vRecovery(){
    ${rowBtn('data-a="kb" data-v="recovery"',svgI.heart,"Rest and recovery","Why easy days make you fitter","b")}
    ${rowBtn('data-a="kb" data-v="stress"',svgI.smile,"Stress","What helps, in plain words","b")}
   </div>`;
+}
+
+/* ----- small celebrations: a ring closing, all three closing, a milestone earned. A banner, never a pop-up to dismiss. ----- */
+function cheer(t,sub){
+  let e=$("#cheer");if(!e){e=document.createElement("div");e.id="cheer";e.setAttribute("role","status");document.body.appendChild(e)}
+  e.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--r)" stroke-width="4"/><circle cx="20" cy="20" r="10" fill="none" stroke="var(--g)" stroke-width="4"/><circle cx="20" cy="20" r="4" fill="var(--b)"/></svg><div><b>${esc(t)}</b><span>${esc(sub)}</span></div>`;
+  e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(cheer.t);cheer.t=setTimeout(()=>e.classList.remove("on"),3800);
+}
+// Runs after every render. Remembers what was already celebrated so nothing fires twice, or for things earned before this update.
+function celebrate(){
+  const t=TODAY(),R=ringsFor(day(t),clamp((new Date().getHours()-6)/15,.25,1),calc()).R.map(x=>x[1]>=1),M=milestones().filter(m=>m[2]).map(m=>m[1]);
+  if(!S.cele){S.cele={d:t,r:R,m:M};return}
+  const C=S.cele;if(C.d!==t){C.d=t;C.r=[false,false,false]}
+  const newR=R.map((v,i)=>v&&!C.r[i]),newM=M.filter(m=>!C.m.includes(m));
+  C.r=R.map((v,i)=>v||C.r[i]);C.m=C.m.concat(newM);
+  if(CUR()!==t)return;
+  const names=["Activity","Nutrition","Recovery"];
+  if(newR.some(Boolean)&&C.r.every(Boolean))cheer("All three rings closed","A full, steady day. Well done.");
+  else if(newR.some(Boolean))cheer(names[newR.indexOf(true)]+" ring closed","Nice work. That one is done for today.");
+  else if(newM.length)cheer("Milestone: "+newM[0],"See all of them under Plan, Progress.");
 }
 
 /* ----- saved meals: name a set of foods once, then log all of it in one tap ----- */
@@ -109,6 +129,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.5",["Today is much shorter: your rings, one piece of advice, and one agenda where everything is logged with a tap","The exercise library has its own page, so Activity is quick to scroll","Less advice at once: one note on Today and one thing to try on Plan","A kinder first week: “Getting Started” instead of a low status, and no empty charts","Nutrition fits all four meals and water in one card, and food ideas are a mix instead of all lean protein","Quick buttons: +1,000 steps, +10 minute walk, +1 glass, +1 break","Bigger buttons and links, and your weekly report and progress are one tap from Today","A small celebration when you close a ring or earn a milestone"]],
  ["5.4",["“Steady noticed”: when you mark a headache, low energy, soreness and the like, Steady checks your sleep, water, food, stress, sitting and training for a likely cause and says what to try","Every knowledge base article has a fuller “For you” note built from your profile, your last 7 days and your check-ins","Ask search how you feel, such as “why am I tired”, and it answers from your own logs","Head-to-toe areas have “For you” notes too","Knowledge base facts rechecked against their sources"]],
  ["5.3",["The morning check-in now includes “Anything bothering you?”, above its Save button, in an even grid","Search results have a Close button","The balanced plate on Nutrition is redrawn with a clear colour key","Zooming is switched off, so the page can't be pinched or double-tapped out of place"]],
  ["5.2",["Five tabs: Today, Activity, Nutrition, Recovery and Plan, one for each ring","Today rebuilt as ordered cards: status, sleep, check-in, agenda, then a card for each ring","Add any meal straight from Today","Saved meals you can name, search and log in one tap","Food search opens full screen, with the best matches at the top","Your own workout routines on the Activity tab","New Recovery tab with 30 days of sleep","30-day history on Activity and Nutrition","Sleep now records how well you slept","This App Versions page, with Update App at the top"]],

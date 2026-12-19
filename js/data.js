@@ -144,7 +144,7 @@ const WHY_TOP=[
 ["Workouts that adapt","Fitbod","Rate each session too easy, just right or too hard, and your next one changes."],
 ["Daily readiness","Whoop, Oura and Fitbit","A 15-second morning check-in sets your readiness and can swap in a recovery day."],
 ["Milestones and sharing","Strava","Milestones for showing up, and a weekly recap you can copy and send to a friend."],
-["Mindfulness","Headspace and Calm","A one-minute guided breathing break on Today."],
+["Mindfulness","Headspace and Calm","A one-minute guided breathing break on the Recovery tab."],
 ["Guided workouts with rest timers","Hevy and Strong","Step through each session, tick off sets, and use the built-in rest timer."]
 ];
 

@@ -79,7 +79,7 @@ const tcap=s=>s.replace(/^a (lot of |poor )?/,"").replace(/^feeling /,"").replac
 // Everything Steady has noticed for you right now, most specific first.
 function connections(){
   try{const C=youCtx(),seen=new Set();
-    return activeSyms(C).map(([s,w])=>connect(s,w,C)).filter(x=>x.hits.length).filter(x=>{const k=x.hits[0];if(seen.has(k))return false;seen.add(k);return true}).slice(0,2);
+    return activeSyms(C).map(([s,w])=>connect(s,w,C)).filter(x=>x.hits.length).filter(x=>{const k=x.hits[0];if(seen.has(k))return false;seen.add(k);return true}).slice(0,1);
   }catch(e){return[]}
 }
 // The "Steady noticed" cards on Today.
