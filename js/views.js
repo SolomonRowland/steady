@@ -119,6 +119,7 @@ function vToday(){
   ${r?`<div class="card" id="sec-check"><div class="ready"><div class="ico ${r.k?"":"p"}">${svgI.heart}</div><div class="grow"><h3>${r.l}</h3><small class="mut" style="font-size:14px">${r.s}</small></div><button class="btn sm" data-a="checkin">Redo</button></div>${d.feel.length?`<p class="note">Bothering you: ${d.feel.map(f=>esc(f.toLowerCase())).join(", ")}.</p>`:""}</div>`
    :`<div class="card" id="sec-check"><h3>${isT?"Morning check-in":"Check-in"}</h3><p class="mut" style="font-size:14px;margin:2px 0 8px">15 seconds. Sets your readiness for the day.</p>${checkRows.map(([k,l,o])=>`<label class="f">${l}</label>${seg("ck_"+k,o.map((x,i)=>[i,x]),"")}`).join("")}<label class="f">Anything bothering you? Optional, pick any</label><div class="chips" style="margin-top:4px">${FEELS.map(f=>`<button type="button" data-feel="${f}" aria-pressed="${d.feel.includes(f)}">${f}</button>`).join("")}</div><button class="btn pri full" style="margin-top:14px" data-a="savecheck">Save check-in</button></div>`}
 
+  ${isT?noticedCards():""}
   <h2>${isT?"Today's agenda":"Agenda"}</h2>
   <div class="card" style="padding:0 14px">${agenda.map(([done,t,sub,attr])=>`<button class="rowb ag ${done?"done":""}" ${attr}><span class="tick" aria-hidden="true"></span><div class="grow">${tc(esc(t))}<small class="mut" style="display:block;font-size:14px">${done?"Done · ":""}${esc(sub)}</small></div>${svgI.chev}</button>`).join("")}</div>
 

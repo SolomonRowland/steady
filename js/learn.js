@@ -24,7 +24,8 @@ const KB_YOU={
   muscle:T=>T.age>=50?"You're past 50, so Steady keeps at least two strength days and puts your protein near the top of your range.":""
 };
 const KB_ACT={bp:["Add a reading",()=>labSheet("bp")],cholesterol:["Add my results",()=>labSheet("ldl")],bloodsugar:["Add a result",()=>labSheet("a1c")],rhr:["Add a reading",()=>labSheet("rhr")],waist:["Log my waist",()=>bodySheet()],bmi:["Log a weigh-in",()=>bodySheet()],checkups:["Open my health numbers",()=>{closeSheet();go("plan","progress")}],habits:["Edit my daily habits",()=>habitsSheet()],stress:["Try one minute of calm",()=>breatheSheet()]};
-const kbYou=id=>{try{return KB_YOU[id]?KB_YOU[id](calc()):""}catch(e){return""}};
+// The base line (your number) plus whatever your recent logs and check-ins add to it. See you.js.
+const kbYou=id=>{let a="";try{a=KB_YOU[id]?KB_YOU[id](calc())||"":""}catch(e){}const b=youMore(id);return(a+(a&&b?" ":"")+b).trim()};
 const kbBody=b=>b.map(x=>x.startsWith("## ")?`<h3>${esc(x.slice(3))}</h3>`:x.startsWith("- ")?`<ul>${x.split("\n").map(l=>`<li>${esc(l.replace(/^- /,""))}</li>`).join("")}</ul>`:`<p>${esc(x)}</p>`).join("");
 
 // A small picture for every article, area and help topic, so lists are easier to scan.
@@ -147,7 +148,7 @@ function doSearch(q){
 }
 function searchBody(q){
   const r=$("#res"),raw=q.trim(),qt=toks(raw);
-  if(raw.length<2){r.innerHTML=`<p class="mut" style="font-size:14px;padding:8px 0 2px">Ask a question or search for anything.</p><div class="picks" style="margin:6px 0 8px">${["How much protein do I need?","Log a weigh-in","What is a healthy blood pressure?","Dark mode","How many steps a day?","Weekly report"].map(x=>`<button data-try="${x}"><span><b>${x}</b></span>${svgI.chev}</button>`).join("")}</div>`;r.classList.add("on");return}
+  if(raw.length<2){r.innerHTML=`<p class="mut" style="font-size:14px;padding:8px 0 2px">Ask a question or search for anything.</p><div class="picks" style="margin:6px 0 8px">${["How much protein do I need?","Why am I tired?","What is a healthy blood pressure?","Log a weigh-in","How many steps a day?","Weekly report"].map(x=>`<button data-try="${x}"><span><b>${x}</b></span>${svgI.chev}</button>`).join("")}</div>`;r.classList.add("on");return}
   if(!qt.length){r.innerHTML=`<p class="empty" style="padding:10px 0">Type a little more.</p>`;r.classList.add("on");return}
   let all=searchIndex().map(it=>({it,sc:scoreItem(it,qt)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
   if(all.length)all=all.filter(x=>x.sc>=Math.max(2,all[0].sc*.4)); // drop weak, passing mentions
@@ -156,7 +157,8 @@ function searchBody(q){
   const ans=know&&(isQ||know.sc>=top.sc)&&know.sc>=4?know.it:null,direct=top&&top.it.g==="Do"&&top.sc>=5;
   const groups=["Do","Knowledge","Help","Foods","Exercises"],cap={Do:4,Knowledge:5,Help:3,Foods:5,Exercises:5};
   searchHits=[];const reg=it=>searchHits.push(it)-1;
-  let html=ans?`<div class="answer"><b>${esc(ans.t)}</b><p>${esc(ans.kb?ans.kb.a:ans.faq||ans.help.sum+". "+ans.help.steps[0])}</p>${ans.kb&&kbYou(ans.kb.id)?`<p class="foryou"><b>For you:</b> ${esc(kbYou(ans.kb.id))}</p>`:""}<button class="btn sm" data-hit="${reg(ans)}">${ans.faq?"Open":"Read more"}</button></div>`:isQ&&!direct?`<div class="answer"><p>Steady doesn't have a verified answer for that yet, so it won't guess. Here's what it found, or ask your doctor.</p></div>`:"";
+  const sy=symAnswer(raw),syKb=sy&&KB.find(k=>k.id===sy.kb);
+  let html=(sy?`<div class="answer"><b>${esc(sy.t)}</b><p class="foryou"><b>For you:</b> ${esc(sy.b)}</p>${syKb?`<button class="btn sm" data-hit="${reg({run:()=>kbSheet(syKb.id)})}">Read: ${esc(syKb.t)}</button>`:""}</div>`:"")+(ans?`<div class="answer"><b>${esc(ans.t)}</b><p>${esc(ans.kb?ans.kb.a:ans.faq||ans.help.sum+". "+ans.help.steps[0])}</p>${ans.kb&&kbYou(ans.kb.id)?`<p class="foryou"><b>For you:</b> ${esc(kbYou(ans.kb.id))}</p>`:""}<button class="btn sm" data-hit="${reg(ans)}">${ans.faq?"Open":"Read more"}</button></div>`:isQ&&!direct&&!sy?`<div class="answer"><p>Steady doesn't have a verified answer for that yet, so it won't guess. Here's what it found, or ask your doctor.</p></div>`:"");
   groups.forEach(g=>{const l=all.filter(x=>x.it.g===g&&x.it!==ans).slice(0,cap[g]);if(l.length)html+=`<h4>${g==="Do"?"Go to":g}</h4>`+l.map(({it})=>`<button class="rowb" data-hit="${reg(it)}"><div class="grow">${esc(it.t)}${it.sub&&g!=="Knowledge"?`<small class="mut" style="display:block;font-size:14px">${esc(it.sub.length>90?it.sub.slice(0,88)+"…":it.sub)}</small>`:""}</div>${it.pill?`<span class="pill">${it.pill}</span>`:svgI.chev}</button>`).join("")});
   r.innerHTML=html||`<p class="empty" style="padding:10px 0">Nothing found for “${esc(raw)}”. Try fewer or different words.</p>`;
   r.classList.add("on");r.scrollTop=0;
