@@ -46,33 +46,45 @@ async function searchOnline(q){
   return(j.products||[]).map(p=>{const n=p.nutriments||{},sv=n["energy-kcal_serving"]>0,g=k=>Number(n[k+(sv?"_serving":"_100g")])||0;
     return{n:[p.product_name,p.brands&&p.brands.split(",")[0]].filter(Boolean).join(", ").slice(0,70),s:sv&&p.serving_size?String(p.serving_size).slice(0,30):"100 g",k:r0(g("energy-kcal")),p:r1(g("proteins")),c:r1(g("carbohydrates")),f:r1(g("fat")),fb:r1(g("fiber")),w:false}}).filter(f=>f.n&&f.k>0);
 }
-function foodSheet(meal,q0=""){
+const FOOD_ALIAS={toast:"bread",oj:"orange juice",yoghurt:"yogurt",fries:"french fries",pop:"soda",coke:"soda",cola:"soda",burger:"cheeseburger",steak:"sirloin"};
+// The food picker opens full screen so the search box and the best matches stay at the top, above the keyboard.
+// Normally it logs to a meal slot. With `pick` it hands the chosen food back instead (used when building a saved meal).
+function foodSheet(meal,q0="",pick,back){
   let online=[];
   const sub=f=>`${esc(f.s)} · ${f.k} cal · ${f.p} g protein${f.w?" · whole food":""}`;
   const row=f=>`<button class="rowb" data-pick="${f.id}"><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${sub(f)}</small></div><span class="pill">Add</span></button>`;
   const mine=(f,i)=>`<div class="rowb" style="cursor:pointer" data-mine="${i}"><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${sub(f)}</small></div><button class="x del" data-rmmine="${i}" aria-label="Delete ${esc(f.n)} from my foods">${svgI.trash}</button><span class="pill">Add</span></div>`;
+  const mrow=(m,i)=>`<button class="rowb" data-meal="${i}"><div class="ico">${svgI.plate}</div><div class="grow">${esc(m.n)}<small class="mut" style="display:block;font-size:14px">${mealSub(m)}</small></div><span class="pill">Add all</span></button>`;
   const hd=t=>`<h4 class="mut" style="margin:14px 0 0;font-size:13px">${tc(t)}</h4>`;
-  const rows=qs=>{const q=qs.trim().toLowerCase(),my=S.myFoods.map((f,i)=>[f,i]).filter(([f])=>!q||f.n.toLowerCase().includes(q));
-    if(!q){const r=recents();return(my.length?hd("My foods")+my.map(([f,i])=>mine(f,i)).join(""):"")+(r.length?hd("Recent")+r.map(row).join(""):"")+hd("All foods")+FOODS.map(row).join("")}
-    const l=FOODS.filter(f=>f.n.toLowerCase().includes(q)||f.g.toLowerCase().includes(q));
-    return(my.length?hd("My foods")+my.map(([f,i])=>mine(f,i)).join(""):"")+l.map(row).join("")+(l.length||my.length?"":'<p class="empty">Not in the built-in list.</p>')+
+  // Best matches first: names that start with what you typed, then words that start with it, then anything containing it.
+  const rank=(n,q)=>{n=n.toLowerCase();return n.startsWith(q)?0:n.split(/[\s,()-]+/).some(w=>w.startsWith(q))?1:n.includes(q)?2:3};
+  const rows=qs=>{const q=qs.trim().toLowerCase();
+    const ms=pick?[]:S.meals.map((m,i)=>[m,i]).filter(([m])=>!q||m.n.toLowerCase().includes(q)||m.items.some(x=>food(x).n.toLowerCase().includes(q)));
+    const my=S.myFoods.map((f,i)=>[f,i]).filter(([f])=>!q||f.n.toLowerCase().includes(q));
+    const top=(ms.length?hd("My meals")+ms.map(([m,i])=>mrow(m,i)).join(""):"")+(my.length?hd("My foods")+my.map(([f,i])=>mine(f,i)).join(""):"");
+    if(!q){const r=recents();return top+(r.length?hd("Recent")+r.map(row).join(""):"")+hd("All foods")+FOODS.map(row).join("")}
+    const q2=FOOD_ALIAS[q]||q; // everyday words for foods the list names differently
+    const l=FOODS.filter(f=>f.n.toLowerCase().includes(q)||f.n.toLowerCase().includes(q2)||f.g.toLowerCase().startsWith(q)).sort((a,b)=>Math.min(rank(a.n,q),rank(a.n,q2))-Math.min(rank(b.n,q),rank(b.n,q2)));
+    return(l.length?hd("Best matches")+l.map(row).join(""):"")+top+(l.length||my.length||ms.length?"":'<p class="empty">Not in the built-in list.</p>')+
       (online.length?hd("Online results")+online.map((f,i)=>`<button class="rowb" data-on="${i}"><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${sub(f)}</small></div><span class="pill">Add</span></button>`).join("")+`<p class="note">From Open Food Facts, a free community database. Check the numbers against the label.</p>`
       :q.length>=3?`<button class="btn full" style="margin-top:10px" data-x="online">Search online for “${esc(qs.trim())}”</button>`:"")};
-  sheet("Add to "+meal.toLowerCase(),`<input class="in" id="fq" type="search" placeholder="Search foods" value="${esc(q0)}" aria-label="Search foods"><label class="f">Servings</label>${seg("fqty",[[.5,"½"],[1,"1"],[1.5,"1½"],[2,"2"],[3,"3"]],1)}<div id="fl" style="margin-top:4px">${rows(q0)}</div>
-  <details class="how" style="margin-top:14px"><summary>Add your own food</summary><form id="cf"><label class="f" for="cn">Name</label><input class="in" id="cn" required><div class="two"><div><label class="f" for="ck">Calories</label><input class="in" id="ck" type="number" inputmode="numeric" required></div><div><label class="f" for="cp">Protein (g)</label><input class="in" id="cp" type="number" inputmode="decimal"></div><div><label class="f" for="cc">Carbs (g)</label><input class="in" id="cc" type="number" inputmode="decimal"></div><div><label class="f" for="cfat">Fat (g)</label><input class="in" id="cfat" type="number" inputmode="decimal"></div><div><label class="f" for="cfb">Fiber (g)</label><input class="in" id="cfb" type="number" inputmode="decimal"></div></div><label class="chk" style="border:0"><input type="checkbox" id="cw"><span style="text-decoration:none;color:var(--ink)">It's a whole or minimally processed food</span></label><button class="btn pri full" style="margin-top:8px">Add and save to my foods</button></form></details>`,b=>{
+  sheet("Add to "+meal.toLowerCase(),`<input class="in" id="fq" type="search" placeholder="Search foods${pick?"":" and saved meals"}" value="${esc(q0)}" aria-label="Search foods" style="margin-top:0"><div class="srv"><span class="mut">Servings</span>${seg("fqty",[[.5,"½"],[1,"1"],[1.5,"1½"],[2,"2"],[3,"3"]],1)}</div><div id="fl">${rows(q0)}</div>
+  <details class="how" style="margin-top:14px"><summary>Add your own food</summary><form id="cf"><label class="f" for="cn">Name</label><input class="in" id="cn" required><div class="two"><div><label class="f" for="ck">Calories</label><input class="in" id="ck" type="number" inputmode="numeric" required></div><div><label class="f" for="cp">Protein (g)</label><input class="in" id="cp" type="number" inputmode="decimal"></div><div><label class="f" for="cc">Carbs (g)</label><input class="in" id="cc" type="number" inputmode="decimal"></div><div><label class="f" for="cfat">Fat (g)</label><input class="in" id="cfat" type="number" inputmode="decimal"></div><div><label class="f" for="cfb">Fiber (g)</label><input class="in" id="cfb" type="number" inputmode="decimal"></div></div><label class="chk" style="border:0"><input type="checkbox" id="cw"><span style="text-decoration:none;color:var(--ink)">It's a whole or minimally processed food</span></label><button class="btn pri full" style="margin-top:8px">Save to my foods and add</button></form></details>`,b=>{
     const fl=b.querySelector("#fl"),qty=()=>Number(segVal(b,"fqty")||1),fq=b.querySelector("#fq");
-    const addCustom=(f,keep)=>{if(keep&&!S.myFoods.some(x=>x.n===f.n))S.myFoods.unshift(f);day().foods.push({q:qty(),m:meal,custom:f});closeSheet();render();toast("Added to "+meal.toLowerCase())};
-    fq.oninput=e=>{online=[];fl.innerHTML=rows(e.target.value)};
+    const put=x=>{if(pick)return pick(x);day().foods.push(Object.assign(x,{m:meal}));closeSheet();render();toast("Added to "+meal.toLowerCase())};
+    const addCustom=(f,keep)=>{if(keep&&!S.myFoods.some(x=>x.n===f.n))S.myFoods.unshift(f);put({q:qty(),custom:f})};
+    fq.oninput=e=>{online=[];fl.innerHTML=rows(e.target.value);b.scrollTop=0};
     b.onclick=async e=>{if(segClick(e))return;
       const rm=e.target.closest("[data-rmmine]");if(rm){const f=S.myFoods[Number(rm.dataset.rmmine)];return confirmDel("“"+esc(f.n)+"” from your saved foods",()=>{S.myFoods=S.myFoods.filter(x=>x!==f);save();fl.innerHTML=rows(fq.value)})}
-      const p=e.target.closest("[data-pick]");if(p){day().foods.push({id:p.dataset.pick,q:qty(),m:meal});closeSheet();render();return toast("Added to "+meal.toLowerCase())}
+      const ml=e.target.closest("[data-meal]");if(ml){const m=S.meals[Number(ml.dataset.meal)];logMeal(m,meal);closeSheet();render();return toast("Added "+m.n+" to "+meal.toLowerCase())}
+      const p=e.target.closest("[data-pick]");if(p)return put({id:p.dataset.pick,q:qty()});
       const m=e.target.closest("[data-mine]");if(m)return addCustom(S.myFoods[Number(m.dataset.mine)]);
       const o=e.target.closest("[data-on]");if(o)return addCustom(online[Number(o.dataset.on)],true);
       const x=e.target.closest("[data-x=online]");if(x){x.disabled=true;x.textContent="Searching…";
         try{online=await searchOnline(fq.value.trim());if(online.length)return fl.innerHTML=rows(fq.value);x.textContent="Nothing found online. Add it as your own food below."}
         catch(err){x.disabled=false;x.textContent="Couldn't reach the online database. Tap to try again, or add your own food below."}}};
     b.querySelector("#cf").onsubmit=e=>{e.preventDefault();const g=id=>Number(b.querySelector(id).value)||0;addCustom({n:b.querySelector("#cn").value.trim()||"My food",s:"1 serving",k:g("#ck"),p:g("#cp"),c:g("#cc"),f:g("#cfat"),fb:g("#cfb"),w:b.querySelector("#cw").checked},true)};
-  });
+  },{full:true,back});
 }
 function actSheet(pre){
   const names=["Strength session",...EX.filter(e=>e.cat!=="Strength").map(e=>e.n),"Sports","Yard or house work","Other"];
@@ -87,8 +99,8 @@ function exSheet(id){
     b.querySelector("[data-x=log]").onclick=()=>actSheet(e.cat==="Strength"?"Strength session":e.n)});
 }
 // Hevy/Strong-style guided session with set ticks and a rest timer, then Fitbod-style feedback
-function goSheet(){
-  const ses=todaySession(),t0=Date.now(),past=CUR()!==TODAY();
+function goSheet(rt){
+  const ses=rt&&rt.items?routineSession(rt):todaySession(),t0=Date.now(),past=CUR()!==TODAY();
   const nSets=dose=>{const m=/^(\d)/.exec(dose);return /sets|holds|walks|passes/.test(dose)&&m?Number(m[1]):1};
   sheet(ses.t,`<div class="timer"><b id="tm">1:00</b><button class="btn sm" data-r="60">Rest 60s</button><button class="btn sm" data-r="90">90s</button><span class="mut" style="font-size:13px;margin-left:auto" id="el">0 min</span></div>
   ${ses.items.map(([n,dose],i)=>{const e=EX.find(x=>x.n===n);return`<div class="wx"><div style="display:flex;gap:8px;align-items:baseline"><b class="grow">${esc(n)}</b>${e?`<button class="btn sm" data-ex="${e.id}" aria-expanded="false">How</button>`:""}</div><p class="mut" style="font-size:14px">${esc(dose)}</p>${e?`<p class="howx" hidden>${esc(e.how)} <span class="mut">Easier: ${esc(e.ez)}.</span></p>`:""}<div class="sets">${Array.from({length:nSets(dose)},(_,j)=>`<button data-set aria-pressed="false" aria-label="${esc(n)} set ${j+1}">${j+1}</button>`).join("")}</div></div>`}).join("")}
@@ -100,9 +112,9 @@ function goSheet(){
       const st=e.target.closest("[data-set]");if(st){const on=st.getAttribute("aria-pressed")!=="true";st.setAttribute("aria-pressed",on);if(on)left=60;return}
       const x=e.target.closest("[data-ex]");if(x){const h=x.closest(".wx").querySelector(".howx");h.hidden=!h.hidden;x.setAttribute("aria-expanded",!h.hidden);return}
       if(e.target.closest("[data-x=finish]")){const f=segVal(b,"feel"),mins=past?ses.min:Math.max(ses.min,Math.round((Date.now()-t0)/60000)),d=day(),P=S.profile;
-        d.done=true;d.work.push({n:ses.t,min:Math.min(mins,ses.min*2),int:"mod",cat:ses.kind==="str"?"Strength":"Cardio",feel:{easy:"too easy",right:"just right",hard:"too hard"}[f]});
-        if(ses.kind==="str"){if(f==="easy")P.adj=Math.min(P.adj+1,4-P.level);if(f==="hard")P.adj=Math.max(P.adj-1,1-P.level)}
-        closeSheet();render();toast(f==="easy"&&ses.kind==="str"?"Logged. Next strength session steps up a little.":f==="hard"&&ses.kind==="str"?"Logged. Next session eases off a little.":"Nice work. Logged.")}};
+        if(!ses.custom)d.done=true;d.work.push({n:ses.t,min:Math.min(mins,ses.min*2),int:"mod",cat:ses.kind==="str"?"Strength":"Cardio",feel:{easy:"too easy",right:"just right",hard:"too hard"}[f]});
+        if(ses.kind==="str"&&!ses.custom){if(f==="easy")P.adj=Math.min(P.adj+1,4-P.level);if(f==="hard")P.adj=Math.max(P.adj-1,1-P.level)}
+        closeSheet();render();toast(ses.custom?"Nice work. Logged.":f==="easy"&&ses.kind==="str"?"Logged. Next strength session steps up a little.":f==="hard"&&ses.kind==="str"?"Logged. Next session eases off a little.":"Nice work. Logged.")}};
   });
 }
 function breatheSheet(){
@@ -182,14 +194,14 @@ function settingsSheet(){
     .concat(P.sex!=="m"?[["stage",svgI.baby,"Pregnancy or breastfeeding",STAGES[P.stage]]]:[])
     .concat([["focus",svgI.target,"Focus areas",P.focus.length?AREAS.filter(a=>P.focus.includes(a.id)).map(a=>a.n).join(", "):"None yet"],["habits",svgI.check,"Daily habits",habits().length+" habits"]]))+
   grp("Learn",[["kb",svgI.book,"Knowledge base","Food, movement, sleep, your body and your numbers, in plain words","b"],["help",svgI.help,"Help center","How to use every part of Steady","b"],["about",svgI.heart,"About Steady",TAGLINE,"b"],["why",svgI.star,"How Steady is different","Free, no ads, and the best of other apps","b"]])+
-  grp("App",[["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming with accounts"],["update",svgI.down,"Check for updates","Version "+VERSION+". You can also pull down on any page"]])+
-  grp("Data",[["setup",svgI.reset,"Guided setup","Walk through your details and rebuild your plan","p"],["backup",svgI.copy,"Back up or restore","Saved on this device only","p"],["fresh",svgI.trash,"Delete everything","Erases your logs and profile from this device","p"]])+
+  grp("App",[["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming with accounts"]])+
+  grp("Data",[["versions",svgI.down,"App versions","Version "+VERSION+". Update the app and see what changed","p"],["setup",svgI.reset,"Guided setup","Walk through your details and rebuild your plan","p"],["backup",svgI.copy,"Back up or restore","Saved on this device only","p"],["fresh",svgI.trash,"Delete everything","Erases your logs and profile from this device","p"]])+
   `<p class="note">Steady sets ${T.kcal.toLocaleString()} calories and ${T.protein} g protein a day for you. General guidance, not medical advice. Version ${VERSION}.</p>`,b=>{
     b.onclick=e=>{const r=e.target.closest("[data-set]");if(r)openSetting(r.dataset.set)}});
 }
 // One entry point for every settings row, also used by search and the Plan tab
 function openSetting(k){
-  const M={setup:startSetup,backup:backupSheet,update:()=>{closeSheet();checkUpdate()},
+  const M={versions:versionsSheet,setup:startSetup,backup:backupSheet,update:()=>{closeSheet();checkUpdate()},
     fresh:()=>confirmDel("all your logs, weigh-ins and profile from this device",()=>{closeSheet();try{localStorage.removeItem(LS)}catch(e){}S=defaultState();VD=null;go("today");toast("Everything is deleted")},"Delete everything?"),why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(settingsSheet),body:bodySheet,kb:()=>kbHome(),help:()=>helpHome(),};
   (M[k]||(()=>profileSheet(k)))();
 }

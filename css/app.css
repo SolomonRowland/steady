@@ -294,3 +294,24 @@ details.faq summary::after{content:"";margin-left:auto;flex:none;width:8px;heigh
 details.faq[open] summary::after{transform:rotate(-135deg)}
 details.faq p{padding-left:40px}
 #sbody p+form,#sbody p+.two,.in+.two,.note+.two,#sbody p+label.f{margin-top:12px}
+
+/* ---- 5.2 ---- */
+nav{grid-template-columns:repeat(5,1fr)}nav button{font-size:12px}
+nav button[data-t=fitness][aria-selected=true] svg{color:var(--r)}nav button[data-t=recovery][aria-selected=true] svg{color:var(--b)}
+#sback{background:var(--gt);color:var(--g)}#sback:hover{background:var(--gt)}
+/* Agenda rows on Today: an empty circle until the item is done, then a green check. */
+.ag .tick{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.ag.done .tick{background:var(--g);border-color:var(--g)}
+.ag.done .tick::after{content:"";width:10px;height:6px;border:solid light-dark(#fff,#0b1a12);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.row .btn.sm{flex:none;min-width:44px}
+/* 30-day bars with a dashed goal line */
+.mon{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;align-items:end;height:96px;margin-top:10px;position:relative;border-bottom:1px solid var(--line)}
+.mon::after{content:"";position:absolute;left:0;right:0;bottom:var(--goal);border-top:1.5px dashed var(--mut);opacity:.6}
+.mon i{display:block;border-radius:3px 3px 0 0;min-height:0}.mon i.lo{height:3px!important;background:var(--line)}
+.monl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+/* food picker */
+.srv{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.srv .seg{flex:1;margin:0;flex-wrap:nowrap}.srv .seg button{min-height:38px;padding:0 4px}
+#sheet.full{padding-top:env(safe-area-inset-top,0px)}.ios #sheet.full{padding-top:calc(28px + env(safe-area-inset-top,0px))}
+.btn.delo{background:none;border-color:var(--r);color:var(--r)}.sfoot .btn.delo{flex:0 0 34%}
+.ver{margin-top:10px}.ver .ticks li{font-size:15px}
+.plain.grow{flex:1}

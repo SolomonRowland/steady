@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Steady</title>
 <meta name="description" content="Not a quick fix. A way of life. Steady helps you build health habits you can keep: food, movement, sleep and your numbers in one place.">
-<meta name="claude:search" content="Steady is a free phone-style health, wellness and fitness app with Today, Diet, Fitness and Plan tabs. Your profile in Settings builds a personal plan. You log food, water, steps, sleep, sitting, workouts, weigh-ins, body measurements and health numbers such as blood pressure and cholesterol, close three rings for Activity, Nutrition and Recovery, and earn a Steady status by being consistent. A weekly report explains what may be behind how you felt and suggests plan changes you can accept. It includes a plain-language knowledge base, a help center and a search box that answers questions.">
+<meta name="claude:search" content="Steady is a free phone-style health, wellness and fitness app with Today, Activity, Nutrition, Recovery and Plan tabs. Your profile in Settings builds a personal plan. You log food, water, steps, sleep, sitting, workouts, weigh-ins, body measurements and health numbers such as blood pressure and cholesterol, close three rings for Activity, Nutrition and Recovery, and earn a Steady status by being consistent. A weekly report explains what may be behind how you felt and suggests plan changes you can accept. It includes a plain-language knowledge base, a help center and a search box that answers questions.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20150%20150%22%3E%3Crect%20width%3D%22150%22%20height%3D%22150%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M29.967%2049.000%20A52%2052%200%201%201%2057.899%20124.108%22%20fill%3D%22none%22%20stroke%3D%22%23E5484D%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M91.500%2046.421%20A33%2033%200%201%201%2043.836%2064.147%22%20fill%3D%22none%22%20stroke%3D%22%231E9E62%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M87.124%2082.000%20A14%2014%200%201%201%2079.604%2061.779%22%20fill%3D%22none%22%20stroke%3D%22%233E63DD%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5.1">
+<link rel="stylesheet" href="css/app.css?v=5.2">
 </head>
 <body>
 <div id="app">
@@ -28,10 +28,11 @@
 </header>
 <main id="main"><div id="ptr" aria-hidden="true"></div><div id="pane"><p class="mut">Loading your day…</p></div></main>
 <nav role="tablist">
-  <button role="tab" data-t="today" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5a4.5 4.5 0 1 1-4.5 4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Today</button>
-  <button role="tab" data-t="diet" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8.5 5.5-14 14.5-14C19.5 14 14 19 5 19z"/><path d="M5 19 13.5 10.5"/></svg>Diet</button>
-  <button role="tab" data-t="fitness" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4l2.5-6.5 5 13 2.5-6.5h5"/></svg>Fitness</button>
-  <button role="tab" data-t="plan" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14.5h3M8 17h6"/></svg>Plan</button>
+  <button role="tab" data-t="today" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5a4.5 4.5 0 1 1-4.5 4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Today</button>
+  <button role="tab" data-t="fitness" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4l2.5-6.5 5 13 2.5-6.5h5"/></svg>Activity</button>
+  <button role="tab" data-t="diet" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8.5 5.5-14 14.5-14C19.5 14 14 19 5 19z"/><path d="M5 19 13.500 10.500"/></svg>Nutrition</button>
+  <button role="tab" data-t="recovery" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15A8 8 0 1 1 9 4a7 7 0 0 0 11 11z"/></svg>Recovery</button>
+  <button role="tab" data-t="plan" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17M8 14.500h3M8 17h6"/></svg>Plan</button>
 </nav>
 </div>
 <div id="scrim"></div>
@@ -48,15 +49,16 @@
   addEventListener("pagehide",function(){trace("left")});})();
 </script>
 <!-- The ?v= on each file must match VERSION in js/core.js. Change both together so a phone never mixes old and new files. -->
-<script src="js/data.js?v=5.1"></script>
-<script src="js/kb.js?v=5.1"></script>
-<script src="js/core.js?v=5.1"></script>
-<script src="js/views.js?v=5.1"></script>
-<script src="js/sheets.js?v=5.1"></script>
-<script src="js/body.js?v=5.1"></script>
-<script src="js/insights.js?v=5.1"></script>
-<script src="js/learn.js?v=5.1"></script>
-<script src="js/boot.js?v=5.1"></script>
+<script src="js/data.js?v=5.2"></script>
+<script src="js/kb.js?v=5.2"></script>
+<script src="js/core.js?v=5.2"></script>
+<script src="js/views.js?v=5.2"></script>
+<script src="js/sheets.js?v=5.2"></script>
+<script src="js/body.js?v=5.2"></script>
+<script src="js/insights.js?v=5.2"></script>
+<script src="js/learn.js?v=5.2"></script>
+<script src="js/more.js?v=5.2"></script>
+<script src="js/boot.js?v=5.2"></script>
 <script>
 // Offline caching is switched off for now. Remove any worker and cache an earlier version left on this device.
 try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});

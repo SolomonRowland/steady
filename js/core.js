@@ -38,8 +38,8 @@ const STAGES={none:"None of these",preg2:"Pregnant, 2nd trimester",preg3:"Pregna
 const STAGE_KCAL={none:0,preg2:340,preg3:450,bf:400};
 
 const LS="steady.v1";
-const VERSION="5.1"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
-function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,lesson:false,easy:false,feel:[],pd:[]}}
+const VERSION="5.2"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
+function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,sleepQ:null,lesson:false,easy:false,feel:[],pd:[]}}
 // Brings any saved state up to the current shape, so older saves keep working.
 function norm(s){
   const P=s.profile,t=TODAY();delete s.sample;if(P.setup==null)P.setup=true;
@@ -48,7 +48,7 @@ function norm(s){
   P.diet=P.diet||"any";P.habits=P.habits||[];P.habOff=P.habOff||[];P.extras=P.extras||[];P.theme=P.theme||"auto";
   P.nudge=Object.assign({live:true,weigh:true,review:true,report:true},P.nudge);
   P.labU=P.labU||(P.units==="us"?"mg":"mmol");P.start=P.start||t;P.reviewed=P.reviewed||P.start;
-  s.weights=s.weights||[];s.meas=s.meas||[];s.labs=s.labs||[];s.myFoods=s.myFoods||[];
+  s.weights=s.weights||[];s.meas=s.meas||[];s.labs=s.labs||[];s.myFoods=s.myFoods||[];s.meals=s.meals||[];s.routines=s.routines||[];
   s.sug=s.sug||{off:{},log:[]};s.rep=s.rep||{};s.planTab=s.planTab||"plan";s.stPer=s.stPer||"week";s.lib=s.lib||"All";
   if(!s.meas.length){s.weights.forEach(w=>{if(w.waist)s.meas.push({d:w.d,waist:w.waist})});if(!s.meas.length&&P.waist&&!P.waistGuess)s.meas.push({d:P.start,waist:P.waist})}
   // The starting point is recorded once and never changes; the profile itself follows the latest logs.
