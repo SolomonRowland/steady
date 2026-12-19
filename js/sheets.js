@@ -171,19 +171,35 @@ function settingsSheet(){
     .concat([["focus",svgI.user,"Focus areas",P.focus.length?AREAS.filter(a=>P.focus.includes(a.id)).map(a=>a.n).join(", "):"None yet"],["habits",svgI.check,"Daily habits",habits().length+" habits"]]))+
   grp("Learn",[["kb",svgI.book,"Knowledge base","Food, movement, sleep, your body and your numbers, in plain words","b"],["help",svgI.help,"Help center","How to use every part of Steady","b"],["about",svgI.heart,"About Steady",TAGLINE,"b"],["why",svgI.star,"How Steady is different","Free, no ads, and the best of other apps","b"]])+
   grp("App",[["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming with accounts"]])+
-  grp("Data",[["backup",svgI.copy,"Back up or restore","Saved on this device only","p"],["fresh",svgI.x,"Clear everything","Can't be undone","p"]])+
+  grp("Data",[["setup",svgI.reset,"Guided setup","Walk through your details and rebuild your plan","p"],["backup",svgI.copy,"Back up or restore","Saved on this device only","p"],["fresh",svgI.x,"Clear everything","Can't be undone","p"]])+
   `<p class="note">Steady sets ${T.kcal.toLocaleString()} calories and ${T.protein} g protein a day for you. General guidance, not medical advice. Version ${VERSION}.</p>`,b=>{
     b.onclick=e=>{const r=e.target.closest("[data-set]");if(r)openSetting(r.dataset.set)}});
 }
 // One entry point for every settings row, also used by search and the Plan tab
 function openSetting(k){
-  const M={backup:backupSheet,fresh:freshSheet,why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(settingsSheet),body:bodySheet,kb:()=>kbHome(),help:()=>helpHome(),};
+  const M={setup:startSetup,backup:backupSheet,fresh:freshSheet,why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(settingsSheet),body:bodySheet,kb:()=>kbHome(),help:()=>helpHome(),};
   (M[k]||(()=>profileSheet(k)))();
 }
-function profileSheet(sec){
-  const P=S.profile,us=US(),inch=Math.round(P.cm/2.54);
+// Guided setup: the same profile screens, shown one after another, then a summary of the plan.
+// It deliberately reuses the ordinary sheets, because those are known to work on iPhones.
+const wizSteps=()=>["units","profile","work","exercise","limits","diet"].concat(S.profile.sex!=="m"?["stage"]:[],["goal"]);
+function startSetup(){profileSheet(wizSteps()[0],true)}
+function setupDone(){
+  const P=S.profile;P.setup=true;P.reviewed=TODAY();render();
+  const T=calc(),plan=buildPlan(),hb=habits().slice(0,3),kind={str:"Strength",car:"Cardio"};
+  sheet("Your steady plan",`<p>${P.name?esc(P.name.trim().split(/\s+/)[0])+", here":"Here"} is where you start. Nothing extreme, and all of it adjusts as you log.</p>
+  <div class="kv" style="margin-top:12px">${[[T.kcal.toLocaleString(),"calories a day"],[T.pLo+"–"+T.pHi+" g","protein a day"],[T.steps.toLocaleString(),"steps a day"],[T.sleep+" h","sleep a night"],[T.strengthDays+" days","strength a week"],[T.glasses+" glasses","water a day"]].map(([x,y])=>`<div><b>${x}</b><span>${y}</span></div>`).join("")}</div>
+  <h3 style="margin-top:18px">Your week</h3><div class="card" style="margin-top:8px">${plan.map((w,i)=>`<div class="row"><div class="grow"><b>${DOW[(i+1)%7]}</b></div><span class="mut">${kind[w.kind]||"Easy"} · ${w.min} min</span></div>`).join("")}</div>
+  <h3 style="margin-top:18px">Three habits to start with</h3><ul class="ticks">${hb.map(([,h])=>`<li>${esc(h)}</li>`).join("")}</ul>
+  ${P.goal==="lose"&&T.loseRate>0?`<p class="note">Includes a gentle calorie cut, about ${T.loseRate} ${wU()} a week. Steady never goes faster than 1% of your weight a week or below a safe minimum.</p>`:""}
+  ${T.age<18?`<p class="note">You're under 18, so Steady doesn't cut calories. Talk with a parent or doctor before changing how you eat.</p>`:""}
+  <p class="note">General guidance, not medical advice. If you have a health condition, are pregnant, or have a history of disordered eating, check with your doctor first.</p>
+  <button class="btn pri full" style="margin-top:14px" data-x="go">Start</button>`,b=>{b.querySelector("[data-x=go]").onclick=()=>{closeSheet();go("today");toast("Your plan is ready. Welcome to Steady.")}});
+}
+function profileSheet(sec,wiz){
+  const P=S.profile,us=US(),inch=Math.round(P.cm/2.54),W=wiz?wizSteps():[],wi=W.indexOf(sec);
   const F={
-   profile:["Profile",`<label class="f" for="pn">Name</label><input class="in" id="pn" value="${esc(P.name)}"><label class="f">Sex</label>${seg("psex",[["f","Female"],["m","Male"],["x","Prefer not to say"]],P.sex)}<label class="f">Date of birth</label>${dobField("pdob",P.dobGuess?"":P.dob)}${S.weights.length?"":`<label class="f" for="pw">Weight (${wU()})</label><input class="in" id="pw" type="number" step="0.1" inputmode="decimal">`}${P.dobGuess?`<p class="note">Steady only has your age (${age()}). Add your date of birth so it stays right every year.</p>`:""}<div class="two">${us?`<div><label class="f" for="pft">Height (ft)</label><input class="in" id="pft" type="number" inputmode="numeric" value="${Math.floor(inch/12)}"></div><div><label class="f" for="pin">Height (in)</label><input class="in" id="pin" type="number" inputmode="numeric" value="${inch%12}"></div>`:`<div><label class="f" for="pcm">Height (cm)</label><input class="in" id="pcm" type="number" inputmode="numeric" value="${r0(P.cm)}"></div>`}<div><label class="f" for="psl">Sleep goal (h)</label><input class="in" id="psl" type="number" step="0.5" inputmode="decimal" value="${P.sleepGoal||7.5}"></div></div><p class="note">Your weight and measurements aren't typed here. They follow your latest weigh-in, under Weight and measurements.</p>`],
+   profile:["Profile",`<label class="f" for="pn">Name</label><input class="in" id="pn" value="${esc(P.name)}"><label class="f">Sex</label>${seg("psex",[["f","Female"],["m","Male"],["x","Prefer not to say"]],P.setup?P.sex:"")}<label class="f">Date of birth</label>${dobField("pdob",P.dobGuess?"":P.dob)}${S.weights.length?"":`<label class="f" for="pw">Weight (${wU()})</label><input class="in" id="pw" type="number" step="0.1" inputmode="decimal">`}${P.dobGuess&&P.setup?`<p class="note">Steady only has your age (${age()}). Add your date of birth so it stays right every year.</p>`:""}<div class="two">${us?`<div><label class="f" for="pft">Height (ft)</label><input class="in" id="pft" type="number" inputmode="numeric" value="${Math.floor(inch/12)}"></div><div><label class="f" for="pin">Height (in)</label><input class="in" id="pin" type="number" inputmode="numeric" value="${inch%12}"></div>`:`<div><label class="f" for="pcm">Height (cm)</label><input class="in" id="pcm" type="number" inputmode="numeric" value="${r0(P.cm)}"></div>`}<div><label class="f" for="psl">Sleep goal (h)</label><input class="in" id="psl" type="number" step="0.5" inputmode="decimal" value="${P.sleepGoal||7.5}"></div></div>${S.weights.length?`<p class="note">Your weight and measurements aren't typed here. They follow your latest weigh-in, under Weight and measurements.</p>`:""}`],
    work:["Work and your day",`<label class="f" for="pj">What you do for work</label><select class="in" id="pj">${Object.entries(JOBS).map(([k,v])=>`<option value="${k}" ${k===P.job?"selected":""}>${v[0]}</option>`).join("")}</select><div class="two"><div><label class="f" for="psit">Hours sitting a day</label><input class="in" id="psit" type="number" step="0.5" inputmode="decimal" value="${P.sitH}"></div><div><label class="f" for="pstand">Hours standing a day</label><input class="in" id="pstand" type="number" step="0.5" inputmode="decimal" value="${P.standH}"></div></div><p class="note">Count work, driving and screen time.</p>`],
    goal:["Goal",`<label class="f">What matters most right now</label><div class="seg" id="pg" role="group" style="flex-direction:column">${Object.entries(GOALS).map(([k,v])=>`<button type="button" data-seg="${k}" aria-pressed="${k===P.goal}" style="text-align:left;padding:0 14px">${v}</button>`).join("")}</div><label class="f" for="pgw">Goal weight (${wU()}), only used if your goal is to lose some fat</label><input class="in" id="pgw" type="number" step="0.1" inputmode="decimal" value="${wt(P.goalKg)}"><p class="note">Whatever you pick, the real goal stays the same: habits you can keep for life. Steady never cuts calories fast.</p>`],
    exercise:["Exercise",`<label class="f">Experience</label>${seg("plv",[[1,"Beginner"],[2,"Some"],[3,"Experienced"]],P.level)}<label class="f">Equipment</label>${seg("peq",[["none","None"],["db","Dumbbells or bands"],["gym","Gym"]],P.equip)}<label class="f">Workout days a week you can keep up</label>${seg("pdw",[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]],P.daysWk)}<p class="note">Every plan includes at least 2 strength days and 150 active minutes, as the WHO recommends.</p>`],
@@ -194,10 +210,12 @@ function profileSheet(sec){
    units:["Units",`${seg("pu",[["us","Pounds and inches"],["metric","Kilograms and centimeters"]],P.units)}`]
   }[sec];
   if(!F)return;
-  sheet(F[0],`<form id="pf">${F[1]}<button class="btn pri full" style="margin-top:16px">Save</button></form>`,b=>{
+  sheet(F[0],`<form id="pf">${wiz?`<p class="mut" style="font-size:13px;margin-bottom:2px">Step ${wi+1}${wi>1||P.setup?" of "+W.length:""}</p>`:""}${F[1]}<p class="note" id="perr" role="alert" style="color:var(--warn)"></p><button class="btn pri full" style="margin-top:10px">${wiz?(wi===W.length-1?"See my plan":"Save and continue"):"Save"}</button></form>`,b=>{
     b.onclick=segClick;
     b.querySelector("#pf").onsubmit=e=>{e.preventDefault();const v=id=>b.querySelector(id)?.value,n=id=>Number(v(id));
-      if(sec==="profile"){P.setup=true;P.name=(v("#pn")||"").trim();P.sex=segVal(b,"psex")||P.sex;if(P.sex==="m")P.stage="none";const dob=dobVal(b,"pdob");if(dob&&dob<TODAY()){P.dob=dob;delete P.dobGuess}
+      if(wiz&&sec==="profile"){const d0=dobVal(b,"pdob"),h0=us?(n("#pft")||0)*12+(n("#pin")||0):n("#pcm")/2.54,er=!segVal(b,"psex")?"Pick an option for sex. Prefer not to say works too.":!d0||d0>=TODAY()?(P.dobGuess||d0!==""?"Enter your date of birth as MM/DD/YYYY, like 04/12/1985.":""):b.querySelector("#pw")&&!(n("#pw")>0)?"Add your weight.":!(h0>=47&&h0<=91)?"Check your height.":"";
+        if(er){b.querySelector("#perr").textContent=er;return}}
+      if(sec==="profile"){if(!wiz)P.setup=true;P.name=(v("#pn")||"").trim();P.sex=segVal(b,"psex")||P.sex;if(P.sex==="m")P.stage="none";const dob=dobVal(b,"pdob");if(dob&&dob<TODAY()){P.dob=dob;delete P.dobGuess}
         P.cm=us?((n("#pft")||0)*12+(n("#pin")||0))*2.54||P.cm:n("#pcm")||P.cm;P.sleepGoal=clamp(n("#psl")||7.5,5,10);const w0=b.querySelector("#pw")?n("#pw"):0;if(w0>0){logBody(TODAY(),w0,{});P.base={d:TODAY(),kg:latestKg(),meas:{}};if(P.goal!=="lose")P.goalKg=latestKg()}}
       if(sec==="work"){P.job=v("#pj");P.sitH=clamp(n("#psit"),0,18);P.standH=clamp(n("#pstand"),0,18)}
       if(sec==="goal"){P.goal=segVal(b,"pg")||P.goal;const g=n("#pgw");if(g)P.goalKg=us?g*0.45359237:g}
@@ -207,8 +225,10 @@ function profileSheet(sec){
       if(sec==="stage")P.stage=segVal(b,"pst")||"none";
       if(sec==="theme")P.theme=segVal(b,"pth")||"auto";
       if(sec==="units"){P.units=segVal(b,"pu");P.labU=P.units==="us"?"mg":"mmol"}
-      render();settingsSheet();toast("Saved")};
-  },{back:settingsSheet});
+      render();
+      if(wiz){const nx=wizSteps(),j=nx.indexOf(sec);return j>=0&&j<nx.length-1?profileSheet(nx[j+1],true):setupDone()}
+      settingsSheet();toast("Saved")};
+  },wiz?(wi>0?{back:()=>profileSheet(W[wi-1],true)}:{}):{back:settingsSheet});
 }
 function freshSheet(){sheet("Clear everything",`<p>This deletes all your logs, weigh-ins and profile from this device. It can't be undone.</p><button class="btn pri full" style="margin-top:14px" data-x="go">Clear everything</button><button class="btn full" style="margin-top:8px" data-x="no">Cancel</button>`,b=>{b.querySelector("[data-x=go]").onclick=()=>{closeSheet();try{localStorage.removeItem(LS)}catch(e){}S=defaultState();VD=null;go("today");toast("Everything is cleared")};b.querySelector("[data-x=no]").onclick=closeSheet},{back:settingsSheet})}
 function backupSheet(){sheet("Back up or restore",`<p class="mut">Your data is saved on this device. Copy it to keep a backup, or paste a backup to restore it.</p><button class="btn pri full" style="margin-top:12px" data-x="copy">Copy backup</button><label class="f" for="bk" style="margin-top:16px">Paste a backup</label><textarea class="in" id="bk"></textarea><button class="btn full" style="margin-top:8px" data-x="rest">Restore</button>`,b=>{

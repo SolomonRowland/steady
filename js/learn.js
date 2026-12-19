@@ -100,6 +100,7 @@ function searchActions(){
    ["Appearance","dark mode light theme color",set("theme")],
    ["Units","pounds kilograms metric inches centimeters lb kg",set("units")],
    ["Watches and devices","fitbit apple watch garmin oura whoop sync connect",set("devices")],
+   ["Guided setup","questionnaire setup get started rebuild plan walk through",set("setup")],
    ["Back up or restore","backup export import data save copy transfer",set("backup")],
    ["Clear everything","delete reset remove erase start over wipe",set("fresh")],
    ["About Steady","about mission tagline",set("about")],

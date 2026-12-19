@@ -150,7 +150,7 @@ function todayCards(){
   if(P.nudge.review&&reviewDue())out.push(card(svgI.user,"","Monthly check-in","Two minutes to update your weight, measurements and plan.",`<button class="btn sm pri" data-a="review">Start</button>`));
   const end=lastWeekEnd();
   if(P.nudge.report&&S.rep.seen!==end&&end>=P.start&&weekStats(end).shown)out.push(card(svgI.chart,"b","Your weekly report is ready",weekLabel(end),`<button class="btn sm pri" data-a="report" data-v="${end}">Open</button>`));
-  if(!P.setup)out.unshift(card(svgI.user,"","Tell Steady about you","Your targets use typical numbers until you add your age, height, weight and goal.",`<button class="btn sm pri" data-a="set" data-v="profile">Set up</button>`));
+  if(!P.setup)out.unshift(card(svgI.user,"","Set up your plan","A few short questions, about two minutes. Until then your targets use typical numbers.",`<button class="btn sm pri" data-a="set" data-v="setup">Start</button>`));
   if(P.nudge.live)pointers().forEach(p=>out.push(`<div class="card nudge"><div class="ico p">${p.ico}</div><div class="grow"><p style="color:var(--ink)">${esc(p.t)}</p></div>${p.act?`<button class="btn sm" ${p.act}>${p.lab}</button>`:""}<button class="x" data-a="pdis" data-v="${p.id}" aria-label="Dismiss">${svgI.x}</button></div>`));
   return out.length?`<div class="nudges">${out.join("")}</div>`:"";
 }
