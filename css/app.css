@@ -381,3 +381,12 @@ html,body{touch-action:pan-x pan-y}
 /* ---------- 5.7: every card is solid. The days of the week on Activity used to let the background show through. ---------- */
 .day{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-top:12px}
 .day.now{box-shadow:0 0 0 1px var(--acc),var(--sh)}
+
+/* ---------- 5.8: This Week's Plan is one card of joined rows, like the lists on the other tabs ---------- */
+.card.days{padding:0 14px;overflow:hidden}
+.days .day,.days .day.now{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;margin:0}
+.days .day:first-child{border-top:0}
+.days .day summary{padding:12px 0}
+.days .day.now .d{color:var(--g)}
+.tdy{display:inline-block;font-size:12px;font-weight:700;color:var(--g);background:var(--gt);border-radius:8px;padding:2px 7px;margin-left:4px;vertical-align:middle}
+.days .day ol{margin-bottom:12px}
