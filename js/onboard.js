@@ -1,12 +1,13 @@
 /* ---------- getting started: a short questionnaire that builds the profile and the first plan ----------
-   onboard(false) starts fresh. onboard(true) is "retake": it keeps every log and only rebuilds the plan. */
+   onboard(false) is the first visit: there is no data yet, and finishing creates it.
+   onboard(true) is "retake": it keeps every log and only rebuilds the plan.
+   It is a normal scrolling page (#ob), not a fixed overlay, so the phone keyboard can't shift or cover its buttons. */
 const LB=0.45359237;
-function welcomed(set){try{if(set)localStorage.setItem("steady.welcomed","1");return!!localStorage.getItem("steady.welcomed")}catch(e){return true}}
 function onboard(retake){
-  const P0=S.profile,keep=!!retake&&!S.sample,inch0=Math.round(P0.cm/2.54);
+  const keep=!!retake&&!!S,P0=keep?S.profile:null,inch0=keep?Math.round(P0.cm/2.54):0,ob=$("#ob");
   const A=keep?{name:P0.name,dob:P0.dobGuess?"":P0.dob,sex:P0.sex,units:P0.units,ft:Math.floor(inch0/12),inch:inch0%12,cm:r0(P0.cm),w:"",meas:{},job:P0.job,sit:P0.sitH,stand:P0.standH,sleep:P0.sleepGoal,level:P0.level,equip:P0.equip,days:P0.daysWk,limits:[...P0.limits],diet:P0.diet,stage:P0.stage,goal:P0.goal,gw:P0.goal==="lose"?(P0.units==="us"?r1(P0.goalKg/LB):r1(P0.goalKg)):"",focus:[...P0.focus]}
     :{name:"",dob:"",sex:"",units:"us",ft:"",inch:"",cm:"",w:"",meas:{},job:"desk",sit:8,stand:1,sleep:7.5,level:1,equip:"none",days:3,limits:[],diet:"any",stage:"none",goal:"feel",gw:"",focus:[]};
-  let step=keep||welcomed()?1:0;
+  let step=keep?1:0;
   const us=()=>A.units==="us",wu=()=>us()?"lb":"kg",lu=()=>us()?"in":"cm";
   const num=(b,id)=>{const v=b.querySelector(id);return v&&v.value!==""?Number(v.value):""};
   const cmOf=()=>us()?((Number(A.ft)||0)*12+(Number(A.inch)||0))*2.54:Number(A.cm)||0;
@@ -19,7 +20,7 @@ function onboard(retake){
    {t:"Welcome to Steady",html:()=>`<div class="art ob0"><svg class="obicon" viewBox="18 18 114 114" aria-hidden="true">${RINGS_SVG}</svg><p class="tag">${TAGLINE}</p>
      <p>Steady helps you build a healthy life you can keep: how you eat, move, sleep and feel, in one place.</p>
      <ul class="ticks"><li>A plan built around your body, your work and your week</li><li>A status you earn by showing up, not by being perfect</li><li>Plain answers about food, fitness, sleep and your health numbers</li><li>Free, private, and it works with or without a watch</li></ul>
-     <p class="note">A few questions, about two minutes. Your answers stay on this device.</p></div>`,next:"Get started",alt:"Look around with sample data first"},
+     <p class="note">A few questions, about two minutes. Your answers stay on this device.</p></div>`,next:"Get started"},
    {t:"About you",html:()=>`<label class="f" for="o_name">First name</label><input class="in" id="o_name" autocomplete="given-name" value="${esc(A.name)}">
      <label class="f" for="o_dob">Date of birth</label><input class="in" id="o_dob" type="date" max="${TODAY()}" value="${A.dob}">
      <label class="f">Sex</label>${seg("o_sex",[["f","Female"],["m","Male"],["x","Prefer not to say"]],A.sex)}
@@ -62,7 +63,7 @@ function onboard(retake){
       b.querySelector("#o_focus").onclick=e=>{const x=e.target.closest("[data-fo]");if(x)x.setAttribute("aria-pressed",x.getAttribute("aria-pressed")!=="true")}},
     read:b=>{A.goal=segVal(b,"o_goal")||"feel";A.gw=num(b,"#o_gw");A.focus=[...b.querySelectorAll("#o_focus [aria-pressed=true]")].map(x=>x.dataset.fo);
       if(A.goal==="lose"&&A.gw){const g=us()?A.gw*LB:A.gw,min=18.5*(cmOf()/100)**2;if(g<min-.5)return`That's below the healthy range for your height. Pick ${us()?r0(min/LB)+1:r0(min)+1} ${wu()} or more.`}}},
-   {t:"Your steady plan",html:()=>{const old=S;S=build();const T=calc(),plan=buildPlan(),hb=habits().slice(0,3),P=S.profile;S=old;
+   {t:"Your steady plan",html:()=>{const old=S;let T,plan,hb,P;try{S=build();T=calc();plan=buildPlan();hb=habits().slice(0,3);P=S.profile}finally{S=old}
      return`<p>${A.name?esc(A.name)+", here":"Here"} is where you start. Nothing extreme, and all of it adjusts as you log.</p>
      <div class="kv" style="margin-top:12px">${[[T.kcal.toLocaleString(),"calories a day"],[T.pLo+"–"+T.pHi+" g","protein a day"],[T.steps.toLocaleString(),"steps a day"],[T.sleep+" h","sleep a night"],[T.strengthDays+" days","strength a week"],[T.glasses+" glasses","water a day"]].map(([x,y])=>`<div><b>${x}</b><span>${y}</span></div>`).join("")}</div>
      <h3 style="margin-top:18px">Your week</h3><div class="obweek">${plan.map((w,i)=>`<div class="${w.kind}"><small>${DOW[(i+1)%7]}</small><b>${w.kind==="str"?"Strength":w.kind==="car"?"Cardio":"Easy"}</b><small>${w.min} min</small></div>`).join("")}</div>
@@ -82,21 +83,28 @@ function onboard(retake){
       if(A.w){s.weights=s.weights.filter(w=>w.d!==t);s.weights.push({d:t,kg})}
       if(Object.keys(meas).length){const o=s.meas.find(x=>x.d===t);if(o)Object.assign(o,meas);else s.meas.push(Object.assign({d:t},meas))}
       return norm(s)}
-    return norm({v:1,sample:false,profile:Object.assign(prof,{start:t,reviewed:t}),days:{},weights:[{d:t,kg}],meas:Object.keys(meas).length?[Object.assign({d:t},meas)]:[],tab:"today",lib:"All"});
+    return norm({v:1,profile:Object.assign(prof,{start:t,reviewed:t}),days:{},weights:[{d:t,kg}],meas:Object.keys(meas).length?[Object.assign({d:t},meas)]:[],tab:"today",lib:"All"});
   }
+  function done(){document.body.classList.remove("ob");ob.onclick=null;ob.innerHTML=""}
   function show(err){
     const st=STEPS[step],n=STEPS.length-1;
-    sheet(st.t,`${step?`<div class="obprog" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${step}" aria-label="Step ${step} of ${n}"><i style="width:${step/n*100}%"></i></div><p class="mut" style="font-size:13px;margin:6px 0 12px">Step ${step} of ${n}</p>`:""}
+    ob.innerHTML=`<div class="obtop"><h2 id="obtitle" tabindex="-1">${st.t}</h2>${keep?`<button class="btn sm" data-o="cancel">Cancel</button>`:""}</div>
+    ${step?`<div class="obprog" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${step}" aria-label="Step ${step} of ${n}"><i style="width:${step/n*100}%"></i></div><p class="mut" style="font-size:13px;margin:6px 0 12px">Step ${step} of ${n}</p>`:""}
     <div id="obody">${st.html()}</div><p class="note" id="oerr" role="alert" style="color:var(--warn)">${err||""}</p>
-    <div class="obnav">${step>1||(step===1&&!keep&&!welcomed())?`<button class="btn" data-o="back">Back</button>`:""}<button class="btn pri" style="flex:1" data-o="next">${st.next||"Next"}</button></div>
-    ${st.alt?`<button class="btn full" style="margin-top:8px" data-o="alt">${st.alt}</button>`:""}`,b=>{
-      if(st.mount)st.mount(b);
-      b.onclick=e=>{segClick(e);const o=e.target.closest("[data-o]");if(!o)return;const k=o.dataset.o;
-        if(k==="alt"){welcomed(true);closeSheet();return}
-        if(k==="back"){if(st.read)st.read(b);step--;return show()}
-        const er=st.read?st.read(b):null;if(er){b.querySelector("#oerr").textContent=er;return}
-        if(step===STEPS.length-1){S=build();VD=null;welcomed(true);closeSheet();go("today");toast(keep?"Your plan is updated":"Your plan is ready. Welcome to Steady.");return}
-        step++;show()}},{full:true});
+    <div class="obnav">${step>(keep?1:0)?`<button class="btn" data-o="back">Back</button>`:""}<button class="btn pri" style="flex:1" data-o="next">${st.next||"Next"}</button></div>`;
+    ob.scrollTop=0;if(st.mount)st.mount(ob);
   }
+  ob.onclick=e=>{
+    segClick(e);const o=e.target.closest("[data-o]");if(!o)return;const k=o.dataset.o,st=STEPS[step],fail=m=>{const x=ob.querySelector("#oerr");x.textContent=m;x.scrollIntoView({block:"nearest"})};
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); // put the phone keyboard away before the page changes
+    try{
+      if(k==="cancel"){done();render();return}
+      if(k==="back"){if(st.read)st.read(ob);step--;return show()}
+      const er=st.read?st.read(ob):null;if(er)return fail(er);
+      if(step===STEPS.length-1){S=build();VD=null;done();go("today");toast(keep?"Your plan is updated":"Your plan is ready. Welcome to Steady.");return}
+      step++;show();
+    }catch(x){fail("Something went wrong on this step ("+(x&&x.message||x)+"). Check your answers and try again.")}
+  };
+  closeSheet();$("#res").classList.remove("on");document.body.classList.add("ob");
   show();
 }

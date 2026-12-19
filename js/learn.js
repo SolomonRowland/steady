@@ -102,7 +102,7 @@ function searchActions(){
    ["Watches and devices","fitbit apple watch garmin oura whoop sync connect",set("devices")],
    ["Back up or restore","backup export import data save copy transfer",set("backup")],
    ["Retake the questionnaire","questionnaire setup start over rebuild plan",set("retake")],
-   [S.sample?"Start fresh with my own data":"Clear everything","delete reset remove sample data erase",set("fresh")],
+   ["Clear everything","delete reset remove erase start over wipe",set("fresh")],
    ["About Steady","about mission tagline",set("about")],
    ["How Steady is different","compare other apps free ads",set("why")],
    ["Knowledge base","learn articles topics",kbHome],["Help center","help instructions how to use guide support",helpHome],

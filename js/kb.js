@@ -299,6 +299,6 @@ const FAQ=[
  ["How are my calories worked out?","From your weight, height, age and sex (the Mifflin-St Jeor equation), plus your work and exercise. After about two weeks of meals and weigh-ins, Steady measures what you really burn and adjusts."],
  ["Why won't Steady let me lose weight faster?","Fast loss costs muscle and rarely lasts. Steady caps loss at about 1% of your weight a week and never goes below a safe calorie minimum."],
  ["Is this medical advice?","No. Steady gives general guidance from public health sources. Talk to your doctor about conditions, medicines, pregnancy and test results."],
- ["How do I remove the sample data?","Tap Make it mine on the banner at the top of any tab, or open Settings and tap Start fresh with my own data. The sample is never saved as yours."],
+ ["How do I start over?","Open Settings and tap Clear everything. It deletes your data from this device and starts the questionnaire again. To keep your logs and only rebuild the plan, tap Retake the questionnaire instead."],
  ["Is it really free?","Yes. No ads, no trial, no premium tier."]
 ];

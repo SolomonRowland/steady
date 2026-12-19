@@ -38,7 +38,6 @@ const svgI={
  x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
 };
 const bar=(v,max,c)=>`<div class="bar"><i style="width:${clamp(max?v/max*100:0,0,100)}%;${c?"background:"+c:""}"></i></div>`;
-const sampleBanner=()=>S.sample?`<div class="banner"><span class="grow">This is sample data for “Alex”, so you can look around.</span><button class="btn sm pri" data-a="setup">Make it mine</button></div>`:"";
 const fmtShort=k=>fromKey(k).toLocaleDateString(undefined,{month:"short",day:"numeric"});
 const rowBtn=(attr,ico,t,sub,cls="")=>`<button class="rowb" ${attr}><div class="ico ${cls}">${ico}</div><div class="grow">${t}${sub?`<small class="mut" style="display:block;font-size:14px">${sub}</small>`:""}</div>${svgI.chev}</button>`;
 // Lets you step back to fill in or fix an earlier day. You can't log the future.
@@ -77,7 +76,7 @@ function vToday(){
   const name=S.profile.name?", "+esc(S.profile.name):"";
   const h=new Date().getHours(),greet=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
   const checkRows=[["energy","Energy",["Low","OK","Great"]],["sore","Soreness",["None","Some","A lot"]],["stress","Stress",["Low","Medium","High"]]];
-  return sampleBanner()+dateBar()+`
+  return dateBar()+`
   <h1>${isT?greet+name:fmtDay(CUR())}</h1>
   ${isT?todayCards():`<p class="note" style="margin:-6px 0 12px">You're filling in an earlier day. Everything you log here counts toward your week.</p>`}
   <div class="card hero">${ringSvg(G.R,G.score)}
@@ -116,7 +115,7 @@ function vDiet(){
   const lg=kc.filter((v,i)=>v>0&&wk[i]<TODAY()),avg=lg.length?r0(lg.reduce((a,b)=>a+b,0)/lg.length):0;
   const y=S.days[addDays(CUR(),-1)];
   const sug=suggest(T,tt);
-  return sampleBanner()+dateBar()+`<h1>Diet</h1>
+  return dateBar()+`<h1>Diet</h1>
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><div><p class="mut" style="font-size:14px">${left>=0?"Left "+(isT?"today":"that day"):"Past the day's target"}</p><p style="font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em">${Math.abs(r0(left)).toLocaleString()}<span style="font-size:16px;font-weight:500" class="mut"> cal</span></p></div><p class="mut" style="font-size:14px;text-align:right">${r0(tt.k).toLocaleString()} eaten of ${T.kcal.toLocaleString()}${avg?`<br>This week's average ${avg.toLocaleString()}`:""}</p></div>
   ${left<0?`<p class="note" style="margin-top:6px">That's fine. One day doesn't change much; your weekly average is what counts.</p>`:""}
   <div style="display:grid;gap:10px;margin-top:14px">${[["Protein",tt.p,T.protein,"g","protein"],["Fiber",tt.fb,T.fiber,"g","fiber"],["Carbs",tt.c,T.carbs,"g","carbs"],["Fat",tt.f,T.fat,"g","fats"]].map(([n,v,m,u,kb])=>`<button class="plain" data-a="kb" data-v="${kb}" aria-label="${n}: ${r0(v)} of ${m} ${u}. Learn about ${n.toLowerCase()}"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${n}</span><span class="mut">${r0(v)} of ${m} ${u}</span></div>${bar(v,m)}</button>`).join("")}
@@ -149,7 +148,7 @@ function vFitness(){
   const cats=["All","Strength","Cardio","Mobility","Balance","Desk"];
   const lib=EX.filter(e=>S.lib==="All"||e.cat===S.lib);
   const plan=buildPlan(),di=(new Date().getDay()+6)%7;
-  return sampleBanner()+dateBar()+`<h1>Fitness</h1>
+  return dateBar()+`<h1>Fitness</h1>
   <div class="card"><div class="kv"><div><b>${r0(tot)} <small class="mut" style="font-size:14px;font-weight:500">of 150</small></b><span>active minutes this week</span>${bar(tot,150)}</div><div><b>${sd} <small class="mut" style="font-size:14px;font-weight:500">of ${T.strengthDays}</small></b><span>strength days this week</span>${bar(sd,T.strengthDays)}</div></div>
   <div class="week">${wk.map((k,i)=>`<div class="${k===TODAY()?"now":""}"><span>${am[i]?r0(am[i]):""}</span><i class="${am[i]?"":"lo"}" style="height:${am[i]/mx*80}%"></i>${DOW[(i+1)%7]}</div>`).join("")}</div>
   <p class="note">Vigorous minutes count double, as in the WHO guidelines. <button class="lnk" data-a="kb" data-v="activity">Why 150?</button></p></div>
@@ -166,7 +165,7 @@ function vFitness(){
 
 function vPlan(){
   const tabs=[["plan","My plan"],["progress","Progress"],["reports","Reports"]];
-  return sampleBanner()+`<h1>Your plan</h1>
+  return `<h1>Your plan</h1>
   <div class="st-seg wide" role="group" aria-label="Plan sections">${tabs.map(([k,l])=>`<button data-a="ptab" data-v="${k}" aria-pressed="${S.planTab===k}">${l}</button>`).join("")}</div>
   ${({plan:planMain,progress:planProgress,reports:planReports})[S.planTab]()}`;
 }
