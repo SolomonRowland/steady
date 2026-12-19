@@ -129,7 +129,7 @@ function scoreItem(it,qt){
 let searchHits=[];
 function doSearch(q){
   const r=$("#res"),raw=q.trim(),qt=toks(raw);
-  if(raw.length<2){r.innerHTML=`<p class="mut" style="font-size:14px;padding:8px 0 2px">Ask a question or search for anything.</p><div class="chips wrap" style="padding:6px 0 8px">${["How much protein do I need?","Log a weigh-in","What is a healthy blood pressure?","Dark mode","How many steps a day?","Weekly report"].map(x=>`<button data-try="${x}">${x}</button>`).join("")}</div>`;r.classList.add("on");return}
+  if(raw.length<2){r.innerHTML=`<p class="mut" style="font-size:14px;padding:8px 0 2px">Ask a question or search for anything.</p><div class="picks" style="margin:6px 0 8px">${["How much protein do I need?","Log a weigh-in","What is a healthy blood pressure?","Dark mode","How many steps a day?","Weekly report"].map(x=>`<button data-try="${x}"><span><b>${x}</b></span>${svgI.chev}</button>`).join("")}</div>`;r.classList.add("on");return}
   if(!qt.length){r.innerHTML=`<p class="empty" style="padding:10px 0">Type a little more.</p>`;r.classList.add("on");return}
   let all=searchIndex().map(it=>({it,sc:scoreItem(it,qt)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
   if(all.length)all=all.filter(x=>x.sc>=Math.max(2,all[0].sc*.4)); // drop weak, passing mentions

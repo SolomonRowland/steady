@@ -72,9 +72,18 @@ button.tile:hover{border-color:var(--acc)}
 .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--gt);color:var(--g)}.ico.b{background:var(--bt);color:var(--b)}
 .ico.p{background:var(--pink);color:var(--pinki)}
 .chev{color:var(--mut);flex:none}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chips button{flex:none;min-height:38px;border-radius:19px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:14px;font-weight:600}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Choices come in two shapes only, so they always line up: an even grid (.chips) or one full row per item (.picks). */
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chips.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chips button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:4px 8px;font-size:14px;font-weight:600;line-height:1.2}
+.chips button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#0b1a12);border-color:var(--acc)}
+.picks{display:grid;gap:8px;margin-top:6px}
+.picks button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;text-align:left;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;color:var(--ink)}
+.picks button>span{flex:1}.picks b{display:block;font-size:15px;font-weight:600;line-height:1.25}.picks small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
+.picks i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.picks svg{flex:none;color:var(--mut)}
+.picks button[aria-pressed=true]{border-color:var(--g);background:var(--gt)}
+.picks button[aria-pressed=true] i{border-color:var(--g);background:var(--g)}
+.picks button[aria-pressed=true] i::after{content:"";width:10px;height:6px;border:solid light-dark(#fff,#0b1a12);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
 .chk{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
 .chk:first-child{border-top:0}
 .chk input{appearance:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;margin:0;cursor:pointer}
@@ -142,7 +151,6 @@ textarea.in{padding:10px 12px;min-height:90px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .seg{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
 .seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:14px;padding:0 8px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .rings{width:150px;height:150px;position:relative;flex:none}
@@ -215,7 +223,6 @@ textarea.in{padding:10px 12px;min-height:90px}
 .lnk{border:0;background:none;padding:0;color:var(--b);font-weight:600;font-size:inherit;text-decoration:underline;text-underline-offset:2px}
 .h2row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.h2row .lnk{font-size:15px;padding:6px 0}
 .plain{border:0;background:none;padding:0;text-align:left;width:100%;display:block}
-.chips.wrap{flex-wrap:wrap;overflow:visible}
 .nudges{display:grid;gap:8px;margin-bottom:12px}
 .nudge{display:flex;align-items:center;gap:12px;padding:12px}.nudge+.nudge{margin-top:0}
 .nudge p{font-size:14px;color:var(--mut)}.nudge b{font-size:15px}
@@ -245,7 +252,6 @@ details.how p{font-size:15px;margin:0 0 10px}details.how .two{margin-bottom:12px
 .art p+p{margin-top:10px}
 .answer{background:var(--soft);border-radius:14px;padding:12px 14px;margin:8px 0}
 .answer p{font-size:15px;margin-top:4px}.answer .btn{margin-top:10px}.foryou{color:var(--g)}
-#res .chips button{font-weight:500}
 a.rowb{text-decoration:none;color:inherit}
 .shot{display:block;width:100%;max-width:300px;margin:14px auto;border-radius:18px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08)}
 .steps{padding-left:22px;margin:12px 0 0;display:grid;gap:10px}.steps li{font-size:16px;padding-left:4px}.steps li::marker{font-weight:800;color:var(--g)}
@@ -270,8 +276,6 @@ body.ob #ob{display:block;height:100%;overflow-y:auto;overflow-x:hidden;max-widt
 /* iPhone date fields can size themselves wider than the screen; keep them inside their box. */
 input[type=date].in{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:44px}
 input[type=date].in::-webkit-date-and-time-value{text-align:left}
-.dob{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.1fr);gap:8px}
-.dob select{padding:0 8px}
 
 /* iPhones blur a thin strip at the very top of the screen. Start the page a little lower there so no lettering sits in it. */
 .ios header{padding-top:calc(38px + env(safe-area-inset-top,0px))}
@@ -289,3 +293,4 @@ input[type=date].in::-webkit-date-and-time-value{text-align:left}
 .obcards b{display:block;font-size:16px;line-height:1.25}.obcards small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
 #ob.center .obnav .btn{min-height:52px;border-radius:16px;font-size:17px}
 .obcards .ico svg{width:22px;height:22px}
+.chips:not(.c3) button:last-child:nth-child(odd){grid-column:1/-1}

@@ -86,7 +86,7 @@ function vToday(){
   ${isT?statusCard():""}
   ${r?`<div class="card" style="margin-top:12px"><div class="ready"><div class="ico ${r.k?"":"p"}">${svgI.heart}</div><div class="grow"><h3>${r.l}</h3><small class="mut" style="font-size:14px">${r.s}</small></div><button class="btn sm" data-a="checkin">Redo</button></div>`
    :`<div class="card" style="margin-top:12px"><h3>${isT?"Morning check-in":"Check-in"}</h3><p class="mut" style="font-size:14px;margin:2px 0 8px">15 seconds. Sets your readiness for the day.</p>${checkRows.map(([k,l,o])=>`<label class="f">${l}</label>${seg("ck_"+k,o.map((x,i)=>[i,x]),"")}`).join("")}<button class="btn pri full" style="margin-top:12px" data-a="savecheck">Save check-in</button>`}
-   <p class="f" style="margin-top:14px;font-size:14px;color:var(--mut)">Anything bothering you? Optional. Steady uses it in your weekly report.</p><div class="chips wrap" style="margin-top:6px">${FEELS.map(f=>`<button data-a="feel" data-v="${f}" aria-pressed="${d.feel.includes(f)}">${f}</button>`).join("")}</div></div>
+   <p class="f" style="margin-top:14px;font-size:14px;color:var(--mut)">Anything bothering you? Optional. Steady uses it in your weekly report.</p><div class="chips" style="margin-top:6px">${FEELS.map(f=>`<button data-a="feel" data-v="${f}" aria-pressed="${d.feel.includes(f)}">${f}</button>`).join("")}</div></div>
   <div class="grid" style="margin-top:12px">
     <button class="tile" data-a="tab" data-v="diet"><span class="lab">${svgI.food}Calories</span><span class="big">${r0(tt.k).toLocaleString()} <small>of ${T.kcal.toLocaleString()}</small></span>${bar(tt.k,T.kcal)}</button>
     <button class="tile" data-a="tab" data-v="diet"><span class="lab">${svgI.food}Protein</span><span class="big">${r0(tt.p)} <small>of ${T.protein} g</small></span>${bar(tt.p,T.protein)}</button>
@@ -159,7 +159,7 @@ function vFitness(){
   ${plan.map((w,i)=>`<details class="day ${i===di?"now":""}"><summary><span class="d">${DOW[(i+1)%7]}<small>${fromKey(wk[i]).getDate()}</small></span><span style="flex:1"><b>${esc(w.t)}</b><br><span class="mut" style="font-size:14px">About ${w.min} minutes</span></span><span class="pill ${w.kind==="str"?"":w.kind==="car"?"p":"g"}">${w.kind==="str"?"Strength":w.kind==="car"?"Cardio":"Easy"}</span></summary><ol>${w.items.map(([n,dose])=>`<li><b>${esc(n)}</b> <span class="mut">${esc(dose)}</span></li>`).join("")}</ol></details>`).join("")}
   ${S.profile.adj?`<p class="note">Adjusted ${S.profile.adj>0?"up":"down"} from how your sessions felt.</p>`:""}
   <h2>Exercise library</h2>
-  <div class="chips">${cats.map(c=>`<button data-a="lib" data-v="${c}" aria-pressed="${S.lib===c}">${c==="Desk"?"Desk breaks":c}</button>`).join("")}</div>
+  <div class="chips c3">${cats.map(c=>`<button data-a="lib" data-v="${c}" aria-pressed="${S.lib===c}">${c==="Desk"?"Desk breaks":c}</button>`).join("")}</div>
   <div class="card" style="margin-top:10px">${lib.map(e=>`<button class="rowb" data-a="ex" data-v="${e.id}"><div class="ico ${e.cat==="Strength"?"":"p"}">${e.cat==="Strength"?svgI.dumb:e.cat==="Cardio"?svgI.shoe:e.cat==="Desk"?svgI.chair:svgI.user}</div><div class="grow">${esc(e.n)}<small class="mut" style="display:block;font-size:14px">${esc(e.mus)} · ${["","Beginner","Intermediate","Advanced"][e.lv]}${e.eq!=="none"?" · "+(e.eq==="db"?"Dumbbells or bands":"Gym or pool"):""}</small></div>${av.has(e.n)?'<span class="pill g">Swap suggested</span>':""}${svgI.chev}</button>`).join("")}</div>`;
 }
 
