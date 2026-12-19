@@ -140,7 +140,12 @@ function scoreItem(it,qt){
   return hit>=Math.ceil(qt.length/2)?sc+(hit===qt.length?2:0)-(tw.length>qt.length+3?1:0):0;
 }
 let searchHits=[];
+// Draws the results, then puts a bar with a Close button on top so the panel can always be dismissed in one tap.
 function doSearch(q){
+  searchBody(q);
+  $("#res").insertAdjacentHTML("afterbegin",`<div class="reshd"><span>Search</span><button class="btn sm" data-rx aria-label="Close search">Close ${svgI.x}</button></div>`);
+}
+function searchBody(q){
   const r=$("#res"),raw=q.trim(),qt=toks(raw);
   if(raw.length<2){r.innerHTML=`<p class="mut" style="font-size:14px;padding:8px 0 2px">Ask a question or search for anything.</p><div class="picks" style="margin:6px 0 8px">${["How much protein do I need?","Log a weigh-in","What is a healthy blood pressure?","Dark mode","How many steps a day?","Weekly report"].map(x=>`<button data-try="${x}"><span><b>${x}</b></span>${svgI.chev}</button>`).join("")}</div>`;r.classList.add("on");return}
   if(!qt.length){r.innerHTML=`<p class="empty" style="padding:10px 0">Type a little more.</p>`;r.classList.add("on");return}

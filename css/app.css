@@ -315,3 +315,17 @@ nav button[data-t=fitness][aria-selected=true] svg{color:var(--r)}nav button[dat
 .btn.delo{background:none;border-color:var(--r);color:var(--r)}.sfoot .btn.delo{flex:0 0 34%}
 .ver{margin-top:10px}.ver .ticks li{font-size:15px}
 .plain.grow{flex:1}
+
+/* ---- 5.3: no zooming. Pinch and double-tap zoom are switched off; scrolling still works. ---- */
+html,body{touch-action:pan-x pan-y}
+.reshd{position:sticky;top:-6px;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--card);margin:-6px -14px 0;padding:10px 14px 8px;border-bottom:1px solid var(--line);font-weight:700}
+.reshd .btn{display:flex;align-items:center;gap:6px}
+/* Balanced plate: a small chart on the left, a colour key on the right. */
+:root{--pl1:light-dark(#1e9e62,#2fae72);--pl2:light-dark(#d8693f,#e07a52);--pl3:light-dark(#d49a1e,#dba733)}
+.plate2{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center}
+.plate2 svg{width:104px;height:104px;display:block}
+.plate2 ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.plate2 li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start}
+.plate2 li i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.plate2 b{font-size:15px;line-height:1.25}.plate2 .amt{font-size:13px;color:var(--mut);margin-left:6px}
+.plate2 small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
