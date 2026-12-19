@@ -62,7 +62,7 @@ function contributors(W){
     pro:W.foodDays>=3&&W.pro<T.protein*.8&&`protein averaged ${W.pro} of ${T.protein} g`,fib:W.foodDays>=3&&W.fib<T.fiber*.7&&`fiber averaged ${W.fib} of ${T.fiber} g`,
     move:W.am<75&&`only ${W.am} active minutes`,stress:W.stress>=2&&`stress was high on ${W.stress} days`,sit:W.sit>=6&&W.breaks<4&&`about ${W.sit} hours of sitting a day with few breaks`,
     hard:W.hard>=1&&"a session that felt too hard",whole:W.foodDays>=3&&W.whole<.5&&`about ${r0(W.whole*100)}% of calories from whole foods`};
-  const MAP={"Low energy":["sleep","cal","water","pro","move"],"Headache":["water","sleep","stress"],"Bloated":["fib","water","whole"],"Cravings":["sleep","pro","cal"],"Trouble sleeping":["stress","move"],"Low mood":["sleep","move","stress"],"Achy or stiff":["sit","hard","move"]};
+  const MAP={"Low energy":["sleep","cal","water","pro","move"],"Headache":["water","sleep","stress"],"Bloated":["fib","water","whole"],"Cravings":["sleep","pro","cal"],"Trouble sleeping":["stress","move"],"Low mood":["sleep","move","stress"],"Achy or stiff":["sit","hard","move"],"Poor focus":["sleep","water","cal","stress"]};
   const CARE={"Headache":"See a doctor about headaches that are severe, sudden or frequent.","Low mood":"If low mood lasts two weeks or more, talk to your doctor. In the US you can call or text 988 any time.","Trouble sleeping":"If you sleep badly most nights for a month, mention it to your doctor.","Bloated":"See a doctor if bloating is painful or doesn't go away."};
   return Object.entries(W.feels).filter(([,n])=>n>=2).map(([f,n])=>({f,n,why:(MAP[f]||[]).map(k=>c[k]).filter(Boolean),care:CARE[f]}));
 }

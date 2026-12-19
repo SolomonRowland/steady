@@ -3,6 +3,7 @@
 /* ----- a small 30-day bar chart, used on Activity, Nutrition and Recovery ----- */
 const last30=()=>Array.from({length:30},(_,i)=>addDays(TODAY(),i-29));
 function monthBars(vals,goal,color){
+  if(!vals.some(v=>v>0))return`<p class="empty">Nothing logged in the last 30 days yet. Your history builds here as you log.</p>`;
   const ks=last30(),mx=Math.max(goal*1.25,...vals,1);
   return`<div class="mon" style="--goal:${(goal/mx*100).toFixed(1)}%">${vals.map((v,i)=>`<i class="${v?"":"lo"}" style="height:${v?Math.max(4,v/mx*100):0}%;${v?"background:"+color:""}" title="${fmtShort(ks[i])}: ${v||"nothing logged"}"></i>`).join("")}</div>
   <div class="monl"><span>${fmtShort(ks[0])}</span><span>Dashed line is your goal</span><span>Today</span></div>`;
@@ -108,6 +109,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.3",["The morning check-in now includes “Anything bothering you?”, above its Save button, in an even grid","Search results have a Close button","The balanced plate on Nutrition is redrawn with a clear colour key","Zooming is switched off, so the page can't be pinched or double-tapped out of place"]],
  ["5.2",["Five tabs: Today, Activity, Nutrition, Recovery and Plan, one for each ring","Today rebuilt as ordered cards: status, sleep, check-in, agenda, then a card for each ring","Add any meal straight from Today","Saved meals you can name, search and log in one tap","Food search opens full screen, with the best matches at the top","Your own workout routines on the Activity tab","New Recovery tab with 30 days of sleep","30-day history on Activity and Nutrition","Sleep now records how well you slept","This App Versions page, with Update App at the top"]],
  ["5.1",["Pull down on any page to check for an update","Headers and titles in Title Case","Rings renamed Activity, Nutrition and Recovery","Every page that opens has a back arrow or an X, and a Save button at the bottom","Every delete asks you to confirm first","Icons throughout the knowledge base and help center"]],
  ["5.0",["Guided setup: a short walk through your details that builds your plan"]],

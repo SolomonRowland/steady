@@ -13,21 +13,22 @@ $("#q").onfocus=e=>doSearch(e.target.value);
 document.addEventListener("click",e=>{if(!e.target.closest("#res")&&!e.target.closest(".srch"))$("#res").classList.remove("on")});
 $("#res").onclick=e=>{
   e.stopPropagation(); // results re-render on tap, so the outside-click handler must not see a detached target
+  if(e.target.closest("[data-rx]")){$("#res").classList.remove("on");$("#q").value="";return $("#q").blur()}
   const t=e.target.closest("[data-try]");if(t){$("#q").value=t.dataset.try;return doSearch(t.dataset.try)}
   const b=e.target.closest("[data-hit]");if(!b)return;const it=searchHits[Number(b.dataset.hit)];
   $("#res").classList.remove("on");$("#q").value="";$("#q").blur();if(it)it.run()};
 pane.addEventListener("click",e=>{
   if(sugClick(e))return;
   if(segClick(e))return;
+  const fc=e.target.closest("[data-feel]");if(fc)return fc.setAttribute("aria-pressed",fc.getAttribute("aria-pressed")!=="true"); // part of the check-in; saved with its button
   const b=e.target.closest("[data-a]");if(!b||b.tagName==="INPUT")return;const a=b.dataset.a,v=b.dataset.v,d=day();
   const acts={
     tab:()=>go(v),ptab:()=>{S.planTab=v;render()},
     dprev:()=>{VD=addDays(CUR(),-1);render()},dnext:()=>{const n=addDays(CUR(),1);VD=n<TODAY()?n:null;render()},dtoday:()=>{VD=null;render()},dpick:dateSheet,
     inc:()=>{const f=b.dataset.f,t=CUR()===TODAY()||b.closest(".tile")?d:day(TODAY());t[f]=Math.max(0,(t[f]||0)+Number(v));render()},
     num:()=>numSheet(b.dataset.f,b.dataset.l),body:bodySheet,go:()=>goSheet(),full:()=>{d.full=true;render()},
-    savecheck:()=>{const g=k=>pane.querySelector(`#ck_${k} [aria-pressed=true]`)?.dataset.seg;const c={energy:g("energy"),sore:g("sore"),stress:g("stress")};if(Object.values(c).some(x=>x==null))return toast("Pick one option in each row");d.check={energy:+c.energy,sore:+c.sore,stress:+c.stress};render()},
+    savecheck:()=>{const g=k=>pane.querySelector(`#ck_${k} [aria-pressed=true]`)?.dataset.seg;const c={energy:g("energy"),sore:g("sore"),stress:g("stress")};if(Object.values(c).some(x=>x==null))return toast("Pick one option in each row");d.check={energy:+c.energy,sore:+c.sore,stress:+c.stress};d.feel=[...pane.querySelectorAll("[data-feel][aria-pressed=true]")].map(x=>x.dataset.feel);render();toast("Check-in saved")},
     checkin:()=>{d.check=null;d.full=false;render()},
-    feel:()=>{d.feel=d.feel.includes(v)?d.feel.filter(x=>x!==v):[...d.feel,v];render()},
     addfood:()=>foodSheet(v),
     copyy:()=>{const y=S.days[addDays(CUR(),-1)];y.foods.filter(x=>x.m===v).forEach(x=>d.foods.push(JSON.parse(JSON.stringify(x))));render();toast("Copied "+v.toLowerCase())},
     rmfood:()=>{const x=d.foods[Number(v)];confirmDel("“"+esc(food(x).n)+"” from "+x.m.toLowerCase(),()=>{d.foods=d.foods.filter(y=>y!==x);render()})},
@@ -62,6 +63,10 @@ pane.addEventListener("change",e=>{const t=e.target;if(t.dataset.a==="hab"){day(
     if(wt0)return;pane.classList.add("pull");set(e.deltaY<0?28:-28);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{pane.classList.remove("pull");set(0)}));wt0=setTimeout(()=>wt0=null,500)}},{passive:true});
 }
+
+// iPhones ignore the "no zoom" page setting in the browser, so pinch gestures are also cancelled here.
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 
 /* ---------- updates ----------
    Reads the newest page from the site and compares its version with this one. Nothing is sent anywhere. */

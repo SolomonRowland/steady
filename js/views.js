@@ -85,7 +85,7 @@ function statusCard(){
   <div class="ladl"><span class="${st.i===0?"on":""}">${TIERS[0][0]}</span><span class="${st.i===4?"on":""}">${TIERS[4][0]}, the gold standard</span></div>
   <p style="font-size:14px">${next} <button class="lnk" data-a="help" data-v="status">How it's scored</button></p></div>`;
 }
-const FEELS=["Low energy","Headache","Bloated","Cravings","Trouble sleeping","Low mood","Achy or stiff"];
+const FEELS=["Low energy","Headache","Bloated","Cravings","Trouble sleeping","Low mood","Achy or stiff","Poor focus"]; // keep an even number so the grid has no odd one out
 const SLEEPQ=["Poorly","OK","Well"];
 const sleepTxt=d=>d.sleep?d.sleep+" h"+(d.sleepQ!=null?" · slept "+SLEEPQ[d.sleepQ].toLowerCase():""):"";
 // A section heading on Today with a link to that ring's own tab.
@@ -116,9 +116,8 @@ function vToday(){
 
   <h2>${isT?"Start your day":"That morning"}</h2>
   <div class="card"><div class="ready"><div class="ico b">${svgI.moon}</div><div class="grow"><h3>${isT?"Last night's sleep":"Sleep the night before"}</h3><small class="mut" style="font-size:14px">${sleepTxt(d)?sleepTxt(d)+" · goal "+T.sleep+" h":"How long, and how well?"}</small></div><button class="btn sm ${d.sleep?"":"pri"}" data-a="sleep">${d.sleep?"Edit":"Log"}</button></div></div>
-  ${r?`<div class="card" id="sec-check"><div class="ready"><div class="ico ${r.k?"":"p"}">${svgI.heart}</div><div class="grow"><h3>${r.l}</h3><small class="mut" style="font-size:14px">${r.s}</small></div><button class="btn sm" data-a="checkin">Redo</button></div>`
-   :`<div class="card" id="sec-check"><h3>${isT?"Morning check-in":"Check-in"}</h3><p class="mut" style="font-size:14px;margin:2px 0 8px">15 seconds. Sets your readiness for the day.</p>${checkRows.map(([k,l,o])=>`<label class="f">${l}</label>${seg("ck_"+k,o.map((x,i)=>[i,x]),"")}`).join("")}<button class="btn pri full" style="margin-top:12px" data-a="savecheck">Save check-in</button>`}
-   <p class="f" style="margin-top:14px;font-size:14px;color:var(--mut)">Anything bothering you? Optional. Steady uses it in your weekly report.</p><div class="chips" style="margin-top:6px">${FEELS.map(f=>`<button data-a="feel" data-v="${f}" aria-pressed="${d.feel.includes(f)}">${f}</button>`).join("")}</div></div>
+  ${r?`<div class="card" id="sec-check"><div class="ready"><div class="ico ${r.k?"":"p"}">${svgI.heart}</div><div class="grow"><h3>${r.l}</h3><small class="mut" style="font-size:14px">${r.s}</small></div><button class="btn sm" data-a="checkin">Redo</button></div>${d.feel.length?`<p class="note">Bothering you: ${d.feel.map(f=>esc(f.toLowerCase())).join(", ")}.</p>`:""}</div>`
+   :`<div class="card" id="sec-check"><h3>${isT?"Morning check-in":"Check-in"}</h3><p class="mut" style="font-size:14px;margin:2px 0 8px">15 seconds. Sets your readiness for the day.</p>${checkRows.map(([k,l,o])=>`<label class="f">${l}</label>${seg("ck_"+k,o.map((x,i)=>[i,x]),"")}`).join("")}<label class="f">Anything bothering you? Optional, pick any</label><div class="chips" style="margin-top:4px">${FEELS.map(f=>`<button type="button" data-feel="${f}" aria-pressed="${d.feel.includes(f)}">${f}</button>`).join("")}</div><button class="btn pri full" style="margin-top:14px" data-a="savecheck">Save check-in</button></div>`}
 
   <h2>${isT?"Today's agenda":"Agenda"}</h2>
   <div class="card" style="padding:0 14px">${agenda.map(([done,t,sub,attr])=>`<button class="rowb ag ${done?"done":""}" ${attr}><span class="tick" aria-hidden="true"></span><div class="grow">${tc(esc(t))}<small class="mut" style="display:block;font-size:14px">${done?"Done · ":""}${esc(sub)}</small></div>${svgI.chev}</button>`).join("")}</div>
@@ -174,8 +173,10 @@ function vDiet(){
   <div class="card">${sug.map(f=>`<button class="rowb" data-a="quick" data-v="${f.id}"><div class="ico">${svgI.food}</div><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${esc(f.s)} · ${f.k} cal · ${f.p} g protein · ${f.fb} g fiber</small></div><span class="pill">Add</span></button>`).join("")}</div>
   ${S.profile.diet!=="any"?`<p class="note">Ideas match your eating style: ${DIETS[S.profile.diet].toLowerCase()}.</p>`:""}
   <h2>Build a balanced plate</h2>
-  <div class="card plate"><svg viewBox="0 0 100 100" aria-label="Plate: half vegetables and fruit, a quarter protein, a quarter whole grains"><circle cx="50" cy="50" r="48" fill="var(--soft)" stroke="var(--line)"/><path d="M50 50 L50 8 A42 42 0 0 0 50 92 Z" fill="var(--g)"/><path d="M50 50 L50 8 A42 42 0 0 1 92 50 Z" fill="var(--r)"/><path d="M50 50 L92 50 A42 42 0 0 1 50 92 Z" fill="var(--b)"/></svg>
-  <ul><li><i style="background:var(--g)"></i>Half vegetables and fruit</li><li><i style="background:var(--r)"></i>A quarter protein: fish, chicken, beans, eggs, tofu</li><li><i style="background:var(--b)"></i>A quarter whole grains or starchy veg</li><li class="mut">Water as your main drink, and a little healthy fat.</li></ul></div>
+  <div class="card"><div class="plate2">
+    <svg viewBox="0 0 100 100" role="img" aria-label="A plate: half vegetables and fruit, a quarter protein, a quarter whole grains"><g stroke="var(--card)" stroke-width="2.5" stroke-linejoin="round"><path d="M50 50V4a46 46 0 0 0 0 92Z" fill="var(--pl1)"/><path d="M50 50V4a46 46 0 0 1 46 46Z" fill="var(--pl2)"/><path d="M50 50h46a46 46 0 0 1-46 46Z" fill="var(--pl3)"/></g><g fill="#fff" font-size="15" font-weight="800" text-anchor="middle"><text x="27" y="55">½</text><text x="68" y="36">¼</text><text x="68" y="76">¼</text></g></svg>
+    <ul>${[["--pl1","Half","Vegetables and Fruit","Greens, broccoli, peppers, berries, apples"],["--pl2","A quarter","Protein","Fish, chicken, beans, eggs, tofu"],["--pl3","A quarter","Whole Grains","Brown rice, oats, whole wheat, potatoes"]].map(([c,a,t,d])=>`<li><i style="background:var(${c})"></i><div><b>${t}</b><small><span style="color:var(--ink);font-weight:600">${a} of your plate.</span> ${d}</small></div></li>`).join("")}</ul></div>
+  <p class="note">Make water your main drink, and add a little healthy fat such as olive oil or nuts.</p></div>
   <h2>Last 30 days</h2>
   <div class="card"><p class="mut" style="font-size:14px">Calories per day, target ${T.kcal.toLocaleString()}</p>${monthBars(last30().map(k=>S.days[k]?r0(totals(S.days[k]).k):0),T.kcal,"var(--g)")}</div>
   <h2>This week</h2>
