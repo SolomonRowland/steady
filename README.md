@@ -34,7 +34,7 @@ js/learn.js           knowledge base and help screens, search
 js/boot.js            event wiring and start-up
 help/                 screenshots used by the help center
 icons/                app icons
-sw.js                 offline cache (bump CACHE when files change)
+sw.js                 cleanup only; offline caching is switched off for now
 manifest.webmanifest  home-screen install
 ```
 
