@@ -264,8 +264,8 @@ const KB_LINKS=[
 const HELP=[
  {id:"start",t:"Getting started",img:"today",sum:"What the four tabs do and where to begin",
   steps:["Tap Start on the Set up your plan card on Today, or open Settings and tap Guided setup. A few short questions build your daily numbers and a weekly plan.","Today is your day at a glance: rings, check-in, tiles for food, water, steps, sleep and sitting, and today's session.","Diet is where you log meals. Fitness holds your sessions and the exercise library. Plan holds your plan, your progress and your weekly reports.","The search box at the top finds anything, and the gear opens Settings.","Do as little or as much as you like. Logging one thing a day counts as showing up."]},
- {id:"rings",t:"The three rings",img:"today",sum:"Move, Nourish and Rest, and how each one fills",
-  steps:["Move (red) fills from your steps and active minutes.","Nourish (green) fills from protein, water, and how much of your food was whole food.","Rest (blue) fills from last night's sleep and your stand-up breaks.","The number in the middle is your score for the day, out of 100.","During the day the rings compare you with where you'd expect to be by this hour, so they're fair in the morning too."]},
+ {id:"rings",t:"The three rings",img:"today",sum:"Activity, Nutrition and Recovery, and how each one fills",
+  steps:["Activity (red) fills from your steps and active minutes.","Nutrition (green) fills from protein, water, and how much of your food was whole food.","Recovery (blue) fills from last night's sleep and your stand-up breaks.","The number in the middle is your score for the day, out of 100.","During the day the rings compare you with where you'd expect to be by this hour, so they're fair in the morning too."]},
  {id:"status",t:"Steady status",img:"status",sum:"How the score works and how to earn gold",
   steps:["Your status has five levels: Inconsistent (under 40), Getting there (40), Good (60), Excellent (75) and Steady (88), the gold standard.","Day shows today's score. Week and Month average your daily scores over the last 7 or 30 days.","A day you don't log counts as zero, so showing up matters more than a perfect day.","To earn Steady you also need to show up: all 7 days for the week, or 27 of 30 for the month.","There are no streaks. A missed day lowers the average a little and nothing resets."]},
  {id:"food",t:"Logging food",img:"food",sum:"Search, servings, your own foods and copying a meal",
@@ -299,6 +299,7 @@ const FAQ=[
  ["How are my calories worked out?","From your weight, height, age and sex (the Mifflin-St Jeor equation), plus your work and exercise. After about two weeks of meals and weigh-ins, Steady measures what you really burn and adjusts."],
  ["Why won't Steady let me lose weight faster?","Fast loss costs muscle and rarely lasts. Steady caps loss at about 1% of your weight a week and never goes below a safe calorie minimum."],
  ["Is this medical advice?","No. Steady gives general guidance from public health sources. Talk to your doctor about conditions, medicines, pregnancy and test results."],
- ["How do I start over?","Open Settings and tap Clear everything. It deletes your logs and profile from this device."],
+ ["How do I start over?","Open Settings and tap Delete everything, then confirm. It deletes your logs and profile from this device."],
+ ["How do I get the latest version?","Pull down at the top of any page and let go, or open Settings and tap Check for updates. Steady tells you if you already have the newest version."],
  ["Is it really free?","Yes. No ads, no trial, no premium tier."]
 ];

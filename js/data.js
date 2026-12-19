@@ -132,11 +132,11 @@ const WHY_FIX=[
 ["Workouts too intense or confusing for beginners","Strength apps such as Strong","Plain-language moves, each with an easier and harder version, and a plan that adapts to how it felt."],
 ["Pestering notifications","UCL study","A few gentle reminders you choose, all optional, never nagging."],
 ["Broken syncing and lost data","Cronometer and MyFitnessPal health syncing","Works offline, saves on your device, and you can back it up or restore any time."],
-["Only about weight, not the whole person","Most diet apps","Three rings for Move, Nourish and Rest, a head-to-toe guide from sleep to feet, and a Steady status that rewards consistency."],
+["Only about weight, not the whole person","Most diet apps","Three rings for Activity, Nutrition and Recovery, a head-to-toe guide from sleep to feet, and a Steady status that rewards consistency."],
 ["Cluttered redesigns that are harder to use","MyFitnessPal and Google Health (Fitbit)","Four tabs, one search, and tiles you can read at a glance."]
 ];
 const WHY_TOP=[
-["Closing rings","Apple Fitness","Three rings for Move, Nourish and Rest on the Today tab."],
+["Closing rings","Apple Fitness","Three rings for Activity, Nutrition and Recovery on the Today tab."],
 ["Targets that learn from you","MacroFactor","After about two weeks of logs and weigh-ins, Steady measures what you really burn and updates your calories."],
 ["Fast food logging with a big database","MyFitnessPal and Lose It!","Searchable foods, recents, copy yesterday, and your own foods."],
 ["Accurate nutrient detail","Cronometer","Protein, fiber, carbs, fat and how much of your day came from whole foods."],

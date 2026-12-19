@@ -1,10 +1,19 @@
 /* ---------- sheets ---------- */
 let timers=[];
-function sheet(title,html,mount,opt={}){timers.forEach(clearInterval);timers=[];$("#stitle").textContent=title;$("#sbody").innerHTML=html;$("#sbody").scrollTop=0;$("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").classList.toggle("full",!!opt.full);
-  const bk=$("#sback");bk.hidden=!opt.back;bk.onclick=opt.back||null;$("#sclose").hidden=!!opt.lock;sheet.lock=!!opt.lock;
-  $("#sbody").onclick=null;if(mount)mount($("#sbody"));setTimeout(()=>{const f=$("#sbody").querySelector("[autofocus]");if(f)f.focus()},50)}
+function sheet(title,html,mount,opt={}){timers.forEach(clearInterval);timers=[];$("#stitle").textContent=tc(title);$("#sbody").innerHTML=html;$("#sbody").scrollTop=0;$("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").classList.toggle("full",!!opt.full);
+  const bk=$("#sback");bk.hidden=!opt.back;bk.onclick=opt.back||null;$("#sclose").hidden=!!opt.lock||!!opt.back; // one way out per sheet: a back arrow on the left, or an X on the rightsheet.lock=!!opt.lock;
+  $("#sbody").onclick=null;if(mount)mount($("#sbody"));titles($("#sbody"));setTimeout(()=>{const f=$("#sbody").querySelector("[autofocus]");if(f)f.focus()},50)}
 function closeSheet(){timers.forEach(clearInterval);timers=[];sheet.lock=false;$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2000)}
+// Every sheet that changes something ends with the same Save bar, pinned to the bottom.
+const foot=(label,form)=>`<div class="sfoot"><button class="btn pri" ${form?`form="${form}"`:'type="button" data-x="save"'}>${label}</button></div>`;
+// Every delete asks first, in a small box in the middle of the screen: Cancel on the left, Delete on the right.
+function confirmDel(what,yes,title="Delete this?"){
+  let d=$("#dlg");if(!d){d=document.createElement("div");d.id="dlg";document.body.appendChild(d)}
+  d.innerHTML=`<div class="dbox" role="alertdialog" aria-modal="true" aria-labelledby="dlt"><div class="ico p">${svgI.trash}</div><h3 id="dlt">${tc(title)}</h3><p>Please confirm you want to delete ${what}. This can't be undone.</p><div class="dbtn"><button class="btn" data-d="no">Cancel</button><button class="btn del" data-d="yes">Delete</button></div></div>`;
+  d.classList.add("on");
+  d.onclick=e=>{const b=e.target.closest("[data-d]");if(!b&&e.target!==d)return;d.classList.remove("on");if(b&&b.dataset.d==="yes")yes()};
+}
 const seg=(id,opts,val)=>`<div class="seg" id="${id}" role="group">${opts.map(([v,l])=>`<button type="button" data-seg="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join("")}</div>`;
 // Dates are typed into one plain box as MM/DD/YYYY; the slashes fill in as you type.
 // (The phone's own date picker is avoided: on iPhones it misbehaved on the first question page.)
@@ -21,7 +30,7 @@ const segClick=e=>{const s=e.target.closest("[data-seg]");if(s)s.parentNode.quer
 
 function numSheet(f,l){
   const d=day(),step=f==="steps"?1:.5;
-  sheet(l,`<form id="numf"><label class="f" for="numv">${esc(l)}</label><input class="in" id="numv" type="number" inputmode="decimal" min="0" step="${step}" value="${d[f]||""}" autofocus><button class="btn pri full" style="margin-top:14px">Save</button></form>${f==="sit"?'<p class="note">Include driving, desk time and screen time.</p>':""}`,b=>{
+  sheet(l,`<form id="numf"><label class="f" for="numv">${esc(l)}</label><input class="in" id="numv" type="number" inputmode="decimal" min="0" step="${step}" value="${d[f]||""}" autofocus></form>${f==="sit"?'<p class="note">Include driving, desk time and screen time.</p>':""}${foot("Save","numf")}`,b=>{
     b.querySelector("#numf").onsubmit=e=>{e.preventDefault();d[f]=Math.max(0,Number(b.querySelector("#numv").value)||0);closeSheet();render()}});
 }
 function dateSheet(){
@@ -41,8 +50,8 @@ function foodSheet(meal,q0=""){
   let online=[];
   const sub=f=>`${esc(f.s)} · ${f.k} cal · ${f.p} g protein${f.w?" · whole food":""}`;
   const row=f=>`<button class="rowb" data-pick="${f.id}"><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${sub(f)}</small></div><span class="pill">Add</span></button>`;
-  const mine=(f,i)=>`<div class="rowb" style="cursor:pointer" data-mine="${i}"><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${sub(f)}</small></div><button class="x" data-rmmine="${i}" aria-label="Delete ${esc(f.n)} from my foods">${svgI.x}</button><span class="pill">Add</span></div>`;
-  const hd=t=>`<h4 class="mut" style="margin:14px 0 0;font-size:13px">${t}</h4>`;
+  const mine=(f,i)=>`<div class="rowb" style="cursor:pointer" data-mine="${i}"><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${sub(f)}</small></div><button class="x del" data-rmmine="${i}" aria-label="Delete ${esc(f.n)} from my foods">${svgI.trash}</button><span class="pill">Add</span></div>`;
+  const hd=t=>`<h4 class="mut" style="margin:14px 0 0;font-size:13px">${tc(t)}</h4>`;
   const rows=qs=>{const q=qs.trim().toLowerCase(),my=S.myFoods.map((f,i)=>[f,i]).filter(([f])=>!q||f.n.toLowerCase().includes(q));
     if(!q){const r=recents();return(my.length?hd("My foods")+my.map(([f,i])=>mine(f,i)).join(""):"")+(r.length?hd("Recent")+r.map(row).join(""):"")+hd("All foods")+FOODS.map(row).join("")}
     const l=FOODS.filter(f=>f.n.toLowerCase().includes(q)||f.g.toLowerCase().includes(q));
@@ -55,7 +64,7 @@ function foodSheet(meal,q0=""){
     const addCustom=(f,keep)=>{if(keep&&!S.myFoods.some(x=>x.n===f.n))S.myFoods.unshift(f);day().foods.push({q:qty(),m:meal,custom:f});closeSheet();render();toast("Added to "+meal.toLowerCase())};
     fq.oninput=e=>{online=[];fl.innerHTML=rows(e.target.value)};
     b.onclick=async e=>{if(segClick(e))return;
-      const rm=e.target.closest("[data-rmmine]");if(rm){S.myFoods.splice(Number(rm.dataset.rmmine),1);save();fl.innerHTML=rows(fq.value);return}
+      const rm=e.target.closest("[data-rmmine]");if(rm){const f=S.myFoods[Number(rm.dataset.rmmine)];return confirmDel("“"+esc(f.n)+"” from your saved foods",()=>{S.myFoods=S.myFoods.filter(x=>x!==f);save();fl.innerHTML=rows(fq.value)})}
       const p=e.target.closest("[data-pick]");if(p){day().foods.push({id:p.dataset.pick,q:qty(),m:meal});closeSheet();render();return toast("Added to "+meal.toLowerCase())}
       const m=e.target.closest("[data-mine]");if(m)return addCustom(S.myFoods[Number(m.dataset.mine)]);
       const o=e.target.closest("[data-on]");if(o)return addCustom(online[Number(o.dataset.on)],true);
@@ -67,7 +76,7 @@ function foodSheet(meal,q0=""){
 }
 function actSheet(pre){
   const names=["Strength session",...EX.filter(e=>e.cat!=="Strength").map(e=>e.n),"Sports","Yard or house work","Other"];
-  sheet("Log activity",`<form id="af"><label class="f" for="an">Activity</label><select class="in" id="an">${names.map(n=>`<option ${n===pre?"selected":""}>${esc(n)}</option>`).join("")}</select><label class="f" for="am">Minutes</label><input class="in" id="am" type="number" inputmode="numeric" min="1" value="30"><label class="f">Effort</label>${seg("ai",[["light","Light"],["mod","Moderate"],["vig","Vigorous"]],"mod")}<p class="note">Moderate: you can talk but not sing. Vigorous: you can only say a few words.</p><button class="btn pri full" style="margin-top:14px">Save</button></form>`,b=>{
+  sheet("Log activity",`<form id="af"><label class="f" for="an">Activity</label><select class="in" id="an">${names.map(n=>`<option ${n===pre?"selected":""}>${esc(n)}</option>`).join("")}</select><label class="f" for="am">Minutes</label><input class="in" id="am" type="number" inputmode="numeric" min="1" value="30"><label class="f">Effort</label>${seg("ai",[["light","Light"],["mod","Moderate"],["vig","Vigorous"]],"mod")}<p class="note">Moderate: you can talk but not sing. Vigorous: you can only say a few words.</p></form>${foot("Save","af")}`,b=>{
     b.onclick=segClick;
     b.querySelector("#af").onsubmit=e=>{e.preventDefault();const n=b.querySelector("#an").value,ex=EX.find(x=>x.n===n);day().work.push({n,min:Math.max(1,Number(b.querySelector("#am").value)||0),int:segVal(b,"ai")||"mod",cat:n==="Strength session"?"Strength":ex?ex.cat:"Cardio"});closeSheet();render();toast("Activity logged")};
   });
@@ -84,7 +93,7 @@ function goSheet(){
   sheet(ses.t,`<div class="timer"><b id="tm">1:00</b><button class="btn sm" data-r="60">Rest 60s</button><button class="btn sm" data-r="90">90s</button><span class="mut" style="font-size:13px;margin-left:auto" id="el">0 min</span></div>
   ${ses.items.map(([n,dose],i)=>{const e=EX.find(x=>x.n===n);return`<div class="wx"><div style="display:flex;gap:8px;align-items:baseline"><b class="grow">${esc(n)}</b>${e?`<button class="btn sm" data-ex="${e.id}" aria-expanded="false">How</button>`:""}</div><p class="mut" style="font-size:14px">${esc(dose)}</p>${e?`<p class="howx" hidden>${esc(e.how)} <span class="mut">Easier: ${esc(e.ez)}.</span></p>`:""}<div class="sets">${Array.from({length:nSets(dose)},(_,j)=>`<button data-set aria-pressed="false" aria-label="${esc(n)} set ${j+1}">${j+1}</button>`).join("")}</div></div>`}).join("")}
   <h3 style="margin-top:16px">How did it feel?</h3>${seg("feel",[["easy","Too easy"],["right","Just right"],["hard","Too hard"]],"right")}
-  <button class="btn pri full" style="margin-top:14px" data-x="finish">Finish and log</button>`,b=>{
+  <div class="sfoot"><button class="btn pri" data-x="finish">Finish and save</button></div>`,b=>{
     let left=0;const tm=b.querySelector("#tm"),el=b.querySelector("#el");
     timers.push(setInterval(()=>{el.textContent=Math.floor((Date.now()-t0)/60000)+" min";if(left>0){left--;tm.textContent=`${Math.floor(left/60)}:${pad(left%60)}`;if(!left)toast("Rest done. Next set.")}},1000));
     b.onclick=e=>{if(segClick(e))return;const r=e.target.closest("[data-r]");if(r){left=Number(r.dataset.r);tm.textContent=`${Math.floor(left/60)}:${pad(left%60)}`;return}
@@ -110,7 +119,7 @@ function areaSheet(id){
   const a=AREAS.find(x=>x.id===id);if(!a)return;const on=S.profile.focus.includes(a.id);
   const ex=(a.try||[]).map(n=>EX.find(e=>e.n===n)).filter(Boolean);
   sheet(a.n,`<div class="art"><p class="tag" style="font-size:22px">${esc(a.sum)}</p><h3>Why it matters</h3><p>${esc(a.why)}</p>
-  ${ex.length?`<h3>Try these</h3><div class="card" style="padding:0 14px;margin-top:8px">${ex.map(e=>`<button class="rowb" data-ex="${e.id}"><div class="grow">${esc(e.n)}<small class="mut" style="display:block;font-size:14px">${esc(e.how)}</small></div>${svgI.chev}</button>`).join("")}</div>`:""}
+  ${ex.length?`<h3>Try these</h3><div class="card" style="padding:0 14px;margin-top:8px">${ex.map(e=>`<button class="rowb" data-ex="${e.id}"><div class="grow">${tc(esc(e.n))}<small class="mut" style="display:block;font-size:14px">${esc(e.how)}</small></div>${svgI.chev}</button>`).join("")}</div>`:""}
   ${a.tips?`<h3>What helps</h3><ul>${a.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
   <div class="myth">${esc(a.myth)}</div>
   ${a.add||a.habit?`<button class="btn ${on?"":"pri"} full" style="margin-top:18px" data-x="focus">${on?"Remove from my plan":"Add to my plan"}</button><p class="note">${a.add?"Adds "+esc(a.add[0].toLowerCase())+", "+esc(a.add[1])+", to each day. About 2 minutes.":""}${a.habit?" Adds a daily habit: "+esc(a.habit.toLowerCase())+".":""}</p>`:`<p class="note">Already covered by your plan and daily numbers.</p>`}</div>`,b=>{
@@ -123,29 +132,32 @@ function aboutSheet(){
   <p style="margin-top:10px">Another app might get you there faster. Steady is built so you stay there. It helps you build habits that last, at a level that challenges you but fits your life.</p>
   <h3>Life has seasons</h3><p>You'll have seasons when everything clicks and seasons when work, family or health get in the way. That's normal, not failure. What matters is coming back, and the long run of steady days in between. That's why Steady rewards consistency, not perfection, and why nothing ever resets to zero.</p>
   <h3>For every body</h3><p>Any age, size, gender or starting point. Do as little or as much as you want: the basics are enough, and the head-to-toe guide is there when you're curious about more.</p>
-  <h3>Our promises</h3><ul><li>Free, with no ads and no premium tier.</li><li>No shame. No food is bad, and a missed day is just a missed day.</li><li>Targets from public health guidance, never crash diets.</li><li>Your data is yours, and stays on your device.</li><li>Works fully with or without a watch.</li></ul></div>`,null,{back:settingsSheet});
+  <h3>Our promises</h3><ul class="ticks"><li>Free, with no ads and no premium tier.</li><li>No shame. No food is bad, and a missed day is just a missed day.</li><li>Targets from public health guidance, never crash diets.</li><li>Your data is yours, and stays on your device.</li><li>Works fully with or without a watch.</li></ul></div>`,null,{back:settingsSheet});
 }
 function devicesSheet(){
   sheet("Watches and devices",`<p>Optional. Steady works fully without a watch. Connecting one will fill in your steps, sleep, heart rate and workouts for you.</p><div class="card" style="padding:0 14px;margin-top:12px">${["Fitbit and Google","Apple Health and Apple Watch","Garmin","Oura","Whoop","Withings scales"].map(n=>`<div class="row"><div class="ico b">${svgI.heart}</div><div class="grow">${n}</div><span class="pill g">Coming with accounts</span></div>`).join("")}</div><p class="note">Connections need a Steady account to keep your sign-in safe, so they arrive with accounts. Until then, type in the numbers from your watch; it takes a few seconds.</p>`,null,{back:settingsSheet});
 }
 function remindersSheet(){
   const N=S.profile.nudge,rows=[["live","Pointers on Today","Small, timely notes about water, sitting, protein and sleep"],["report","Weekly report","A card on Today each Monday"],["review","Monthly check-in","A card about every 30 days to refresh your weight, measurements and plan"],["weigh","Weigh-in reminder","A note when it's been 10 days"]];
-  sheet("Reminders",`<p>Gentle, few and fully in your control. Steady never nags.</p><div class="card" style="padding:0 14px;margin-top:12px">${rows.map(([k,n,t])=>`<label class="row" style="cursor:pointer"><div class="grow">${n}<small>${t}</small></div><input type="checkbox" class="sw" data-n="${k}" ${N[k]?"checked":""} aria-label="${n}"></label>`).join("")}</div>
-  <p class="note">These show inside the app. Phone notifications (morning check-in, stand-up nudges, wind-down) arrive with Steady accounts.</p>`,b=>{b.onchange=e=>{const k=e.target.dataset.n;if(k){N[k]=e.target.checked;render()}}},{back:settingsSheet});
+  sheet("Reminders",`<p>Gentle, few and fully in your control. Steady never nags.</p><div class="card" style="padding:0 14px;margin-top:12px">${rows.map(([k,n,t])=>`<label class="row" style="cursor:pointer"><div class="grow">${tc(n)}<small>${t}</small></div><input type="checkbox" class="sw" data-n="${k}" ${N[k]?"checked":""} aria-label="${n}"></label>`).join("")}</div>
+  <p class="note">These show inside the app. Phone notifications (morning check-in, stand-up nudges, wind-down) arrive with Steady accounts.</p>${foot("Save")}`,b=>{
+    b.onclick=e=>{if(!e.target.closest("[data-x=save]"))return;b.querySelectorAll("[data-n]").forEach(c=>N[c.dataset.n]=c.checked);render();settingsSheet();toast("Saved")}},{back:settingsSheet});
 }
-function habitsSheet(bk){if(typeof bk!=="function")bk=null;
-  const P=S.profile;
+function habitsSheet(bk,off){if(typeof bk!=="function")bk=null;
+  const P=S.profile;off=Array.isArray(off)?off:P.habOff.slice(); // switches are a draft until Save
   sheet("Daily habits",`<p class="mut" style="font-size:15px">Keep the list short. Three or four habits you actually do beat ten you don't.</p>
-  <div class="card" style="padding:0 14px;margin-top:10px">${HABITS0.map((h,i)=>`<label class="row" style="cursor:pointer"><div class="grow">${esc(h)}</div><input type="checkbox" class="sw" data-h="${i}" ${P.habOff.includes(String(i))?"":"checked"} aria-label="${esc(h)}"></label>`).join("")}
-  ${P.habits.map((h,i)=>`<div class="row"><div class="grow">${esc(h)}<small>Added by you</small></div><button class="x" data-rm="${i}" aria-label="Remove ${esc(h)}">${svgI.x}</button></div>`).join("")}</div>
-  <form id="hf" style="display:flex;gap:8px;margin-top:12px"><input class="in" id="hn" style="margin:0" placeholder="Add your own habit" maxlength="60" aria-label="New habit"><button class="btn pri">Add</button></form>
-  <p class="note">Habits from focus areas are managed under Focus areas.</p>`,b=>{
-    b.onchange=e=>{const i=e.target.dataset.h;if(i==null)return;P.habOff=P.habOff.filter(x=>x!==i);if(!e.target.checked)P.habOff.push(i);render()};
-    b.onclick=e=>{const r=e.target.closest("[data-rm]");if(r){P.habits.splice(Number(r.dataset.rm),1);render();habitsSheet(bk)}};
-    b.querySelector("#hf").onsubmit=e=>{e.preventDefault();const v=b.querySelector("#hn").value.trim();if(!v||P.habits.includes(v))return;P.habits.push(v);render();habitsSheet(bk)}},{back:bk});
+  <div class="card" style="padding:0 14px;margin-top:10px">${HABITS0.map((h,i)=>`<label class="row" style="cursor:pointer"><div class="grow">${esc(h)}</div><input type="checkbox" class="sw" data-h="${i}" ${off.includes(String(i))?"":"checked"} aria-label="${esc(h)}"></label>`).join("")}
+  ${P.habits.map((h,i)=>`<div class="row"><div class="grow">${esc(h)}<small>Added by you</small></div><button class="x del" data-rm="${i}" aria-label="Delete ${esc(h)}">${svgI.trash}</button></div>`).join("")}</div>
+  <form id="hf" style="display:flex;gap:8px;margin-top:12px"><input class="in" id="hn" style="margin:0" placeholder="Add your own habit" maxlength="60" aria-label="New habit"><button class="btn">Add</button></form>
+  <p class="note">Habits from focus areas are managed under Focus areas.</p>${foot("Save")}`,b=>{
+    b.onchange=e=>{const i=e.target.dataset.h;if(i==null)return;off=off.filter(x=>x!==i);if(!e.target.checked)off.push(i)};
+    b.onclick=e=>{const r=e.target.closest("[data-rm]");
+      if(r){const h=P.habits[Number(r.dataset.rm)];return confirmDel("the habit “"+esc(h)+"”",()=>{P.habits=P.habits.filter(x=>x!==h);render();habitsSheet(bk,off)})}
+      if(e.target.closest("[data-x=save]")){P.habOff=off;render();toast("Saved");bk?bk():closeSheet()}};
+    b.querySelector("#hf").onsubmit=e=>{e.preventDefault();const v=b.querySelector("#hn").value.trim();if(!v||P.habits.includes(v))return;P.habits.push(v);render();habitsSheet(bk,off)}},{back:bk});
 }
 function focusSheet(){
-  sheet("Focus areas",`<p class="mut" style="font-size:15px">Pick the areas you want in your plan. Each adds about 2 minutes or one habit a day.</p><div class="card toe" style="margin-top:10px">${AREAS.map(a=>`<button class="rowb" data-ar="${a.id}"><span class="dot"><i class="${S.profile.focus.includes(a.id)?"on":""}"></i></span><div class="grow">${esc(a.n)}<small class="mut" style="display:block;font-size:14px">${esc(a.sum)}</small></div>${svgI.chev}</button>`).join("")}</div>`,b=>{b.onclick=e=>{const x=e.target.closest("[data-ar]");if(x)areaSheet(x.dataset.ar)}},{back:settingsSheet});
+  sheet("Focus areas",`<p class="mut" style="font-size:15px">Pick the areas you want in your plan. Each adds about 2 minutes or one habit a day.</p><div class="card toe" style="margin-top:10px">${AREAS.map(a=>`<button class="rowb" data-ar="${a.id}"><span class="dot"><i class="${S.profile.focus.includes(a.id)?"on":""}"></i></span><div class="grow">${tc(esc(a.n))}<small class="mut" style="display:block;font-size:14px">${esc(a.sum)}</small></div>${svgI.chev}</button>`).join("")}</div>`,b=>{b.onclick=e=>{const x=e.target.closest("[data-ar]");if(x)areaSheet(x.dataset.ar)}},{back:settingsSheet});
 }
 function tipSheet(t){sheet(t.t,`<p>${esc(t.b)}</p>`)}
 function whySheet(){
@@ -158,7 +170,7 @@ function whySheet(){
 
 function settingsSheet(){
   const P=S.profile,T=calc(),m=curMeas();
-  const grp=(t,rows)=>`<p class="mut" style="font-size:14px;margin:18px 0 6px">${t}</p><div class="card" style="padding:0 14px">${rows.map(([k,i,n,sub,c])=>rowBtn(`data-set="${k}"`,i,n,esc(sub),c||"")).join("")}</div>`;
+  const grp=(t,rows)=>`<p class="mut grp" style="font-size:14px;margin:18px 0 6px">${t}</p><div class="card" style="padding:0 14px">${rows.map(([k,i,n,sub,c])=>rowBtn(`data-set="${k}"`,i,n,esc(sub),c||"")).join("")}</div>`;
   sheet("Settings",`<div class="art" style="margin-bottom:-8px"><p class="mut" style="font-size:14px">${TAGLINE}</p></div>`+
   grp("You",[["profile",svgI.user,"Profile",`${P.name?P.name+" · ":""}${T.age} · ${{m:"Male",f:"Female",x:"Prefer not to say"}[P.sex]} · ${ht(P.cm)}`],
     ["body",svgI.scale,"Weight and measurements",`${wt(latestKg())} ${wU()}${m.waist?" · waist "+len(m.waist)+" "+lU():""} · always your latest`],
@@ -168,16 +180,17 @@ function settingsSheet(){
     ["diet",svgI.leaf,"Eating style",DIETS[P.diet]],
     ["limits",svgI.band,"Injuries or limits",P.limits.length?P.limits.map(l=>LIMITS[l]).join(", "):"None"]]
     .concat(P.sex!=="m"?[["stage",svgI.baby,"Pregnancy or breastfeeding",STAGES[P.stage]]]:[])
-    .concat([["focus",svgI.user,"Focus areas",P.focus.length?AREAS.filter(a=>P.focus.includes(a.id)).map(a=>a.n).join(", "):"None yet"],["habits",svgI.check,"Daily habits",habits().length+" habits"]]))+
+    .concat([["focus",svgI.target,"Focus areas",P.focus.length?AREAS.filter(a=>P.focus.includes(a.id)).map(a=>a.n).join(", "):"None yet"],["habits",svgI.check,"Daily habits",habits().length+" habits"]]))+
   grp("Learn",[["kb",svgI.book,"Knowledge base","Food, movement, sleep, your body and your numbers, in plain words","b"],["help",svgI.help,"Help center","How to use every part of Steady","b"],["about",svgI.heart,"About Steady",TAGLINE,"b"],["why",svgI.star,"How Steady is different","Free, no ads, and the best of other apps","b"]])+
-  grp("App",[["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming with accounts"]])+
-  grp("Data",[["setup",svgI.reset,"Guided setup","Walk through your details and rebuild your plan","p"],["backup",svgI.copy,"Back up or restore","Saved on this device only","p"],["fresh",svgI.x,"Clear everything","Can't be undone","p"]])+
+  grp("App",[["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming with accounts"],["update",svgI.down,"Check for updates","Version "+VERSION+". You can also pull down on any page"]])+
+  grp("Data",[["setup",svgI.reset,"Guided setup","Walk through your details and rebuild your plan","p"],["backup",svgI.copy,"Back up or restore","Saved on this device only","p"],["fresh",svgI.trash,"Delete everything","Erases your logs and profile from this device","p"]])+
   `<p class="note">Steady sets ${T.kcal.toLocaleString()} calories and ${T.protein} g protein a day for you. General guidance, not medical advice. Version ${VERSION}.</p>`,b=>{
     b.onclick=e=>{const r=e.target.closest("[data-set]");if(r)openSetting(r.dataset.set)}});
 }
 // One entry point for every settings row, also used by search and the Plan tab
 function openSetting(k){
-  const M={setup:startSetup,backup:backupSheet,fresh:freshSheet,why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(settingsSheet),body:bodySheet,kb:()=>kbHome(),help:()=>helpHome(),};
+  const M={setup:startSetup,backup:backupSheet,update:()=>{closeSheet();checkUpdate()},
+    fresh:()=>confirmDel("all your logs, weigh-ins and profile from this device",()=>{closeSheet();try{localStorage.removeItem(LS)}catch(e){}S=defaultState();VD=null;go("today");toast("Everything is deleted")},"Delete everything?"),why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(settingsSheet),body:bodySheet,kb:()=>kbHome(),help:()=>helpHome(),};
   (M[k]||(()=>profileSheet(k)))();
 }
 // Guided setup: the same profile screens, shown one after another, then a summary of the plan.
@@ -210,7 +223,7 @@ function profileSheet(sec,wiz){
    units:["Units",`${seg("pu",[["us","Pounds and inches"],["metric","Kilograms and centimeters"]],P.units)}`]
   }[sec];
   if(!F)return;
-  sheet(F[0],`<form id="pf">${wiz?`<p class="mut" style="font-size:13px;margin-bottom:2px">Step ${wi+1}${wi>1||P.setup?" of "+W.length:""}</p>`:""}${F[1]}<p class="note" id="perr" role="alert" style="color:var(--warn)"></p><button class="btn pri full" style="margin-top:10px">${wiz?(wi===W.length-1?"See my plan":"Save and continue"):"Save"}</button></form>`,b=>{
+  sheet(F[0],`<form id="pf">${wiz?`<p class="mut" style="font-size:13px;margin-bottom:2px">Step ${wi+1}${wi>1||P.setup?" of "+W.length:""}</p>`:""}${F[1]}<p class="note" id="perr" role="alert" style="color:var(--warn)"></p></form>${foot(wiz?(wi===W.length-1?"Save and see my plan":"Save and continue"):"Save","pf")}`,b=>{
     b.onclick=segClick;
     b.querySelector("#pf").onsubmit=e=>{e.preventDefault();const v=id=>b.querySelector(id)?.value,n=id=>Number(v(id));
       if(wiz&&sec==="profile"){const d0=dobVal(b,"pdob"),h0=us?(n("#pft")||0)*12+(n("#pin")||0):n("#pcm")/2.54,er=!segVal(b,"psex")?"Pick an option for sex. Prefer not to say works too.":!d0||d0>=TODAY()?(P.dobGuess||d0!==""?"Enter your date of birth as MM/DD/YYYY, like 04/12/1985.":""):b.querySelector("#pw")&&!(n("#pw")>0)?"Add your weight.":!(h0>=47&&h0<=91)?"Check your height.":"";
@@ -230,7 +243,6 @@ function profileSheet(sec,wiz){
       settingsSheet();toast("Saved")};
   },wiz?(wi>0?{back:()=>profileSheet(W[wi-1],true)}:{}):{back:settingsSheet});
 }
-function freshSheet(){sheet("Clear everything",`<p>This deletes all your logs, weigh-ins and profile from this device. It can't be undone.</p><button class="btn pri full" style="margin-top:14px" data-x="go">Clear everything</button><button class="btn full" style="margin-top:8px" data-x="no">Cancel</button>`,b=>{b.querySelector("[data-x=go]").onclick=()=>{closeSheet();try{localStorage.removeItem(LS)}catch(e){}S=defaultState();VD=null;go("today");toast("Everything is cleared")};b.querySelector("[data-x=no]").onclick=closeSheet},{back:settingsSheet})}
 function backupSheet(){sheet("Back up or restore",`<p class="mut">Your data is saved on this device. Copy it to keep a backup, or paste a backup to restore it.</p><button class="btn pri full" style="margin-top:12px" data-x="copy">Copy backup</button><label class="f" for="bk" style="margin-top:16px">Paste a backup</label><textarea class="in" id="bk"></textarea><button class="btn full" style="margin-top:8px" data-x="rest">Restore</button>`,b=>{
   b.querySelector("[data-x=copy]").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){b.querySelector("#bk").value=JSON.stringify(S);toast("Select the text below and copy it")}};
   b.querySelector("[data-x=rest]").onclick=()=>{try{const j=JSON.parse(b.querySelector("#bk").value);if(j.v!==1||!j.profile||j.sample)throw 0;S=norm(j);closeSheet();render();toast("Restored")}catch(e){toast("That backup didn't read correctly")}}},{back:settingsSheet})}

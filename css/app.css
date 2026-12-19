@@ -269,3 +269,28 @@ input[type=date].in::-webkit-date-and-time-value{text-align:left}
 .ios header{padding-top:calc(38px + env(safe-area-inset-top,0px))}
 
 .chips:not(.c3) button:last-child:nth-child(odd){grid-column:1/-1}
+
+/* ---- 5.1 ---- */
+/* Pull down at the top of any page to check for a new version. */
+#ptr{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:13px;font-weight:600;color:var(--mut);opacity:0;pointer-events:none;transition:opacity .15s}
+/* The Save bar: always the last thing in a sheet, pinned to the bottom while the sheet scrolls. */
+.sfoot{position:sticky;bottom:-22px;margin:16px -18px -22px;padding:12px 18px 14px;background:var(--card);border-top:1px solid var(--line);display:flex;gap:10px;z-index:2}
+.sfoot .btn{flex:1;min-height:48px}
+/* Delete buttons and the confirm box. */
+.x.del{color:var(--r)}.x.del:hover{background:var(--rt)}
+.btn.del{background:var(--r);border-color:var(--r);color:#fff}
+#dlg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none;place-items:center;padding:24px}
+#dlg.on{display:grid}
+.dbox{width:min(340px,100%);background:var(--card);border-radius:22px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dbox .ico{margin:0 auto 10px;width:46px;height:46px;border-radius:23px}
+.dbox h3{font-size:19px}.dbox p{font-size:15px;color:var(--mut);margin-top:6px;overflow-wrap:anywhere}
+.dbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.dbtn .btn{min-height:48px}
+/* Common questions: an icon on the left and an arrow that turns when open. */
+details.faq summary{display:flex;align-items:center;gap:10px;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary .ico{width:30px;height:30px;border-radius:8px}
+details.faq summary .ico svg{width:17px;height:17px}
+details.faq summary::after{content:"";margin-left:auto;flex:none;width:8px;height:8px;border:solid var(--mut);border-width:0 2.2px 2.2px 0;transform:rotate(45deg);transition:transform .15s}
+details.faq[open] summary::after{transform:rotate(-135deg)}
+details.faq p{padding-left:40px}
+#sbody p+form,#sbody p+.two,.in+.two,.note+.two,#sbody p+label.f{margin-top:12px}

@@ -11,6 +11,14 @@ const addDays=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return key(d)}
 const TODAY=()=>key(new Date());
 const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const fmtDay=k=>fromKey(k).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
+// Title Case for headers, section names and titles. Short joining words stay small unless they come first or last.
+const TC_SMALL=new Set("a an and as at but by for from in of on or per the to vs with".split(" "));
+function tc(s){const w=String(s).split(/(\s+)/),n=w.filter(x=>x.trim()).length;let i=0,colon=true;
+  return w.map(tok=>{if(!tok.trim())return tok;const edge=colon||i===n-1;i++;colon=/[:.?!]$/.test(tok);
+    return tok.split("-").map((p,j)=>{const m=/^([^A-Za-z0-9&]*)([a-z])(.*)$/.exec(p);if(!m||/[A-Z]/.test(p))return p;
+      if(!(edge&&j===0)&&TC_SMALL.has((m[2]+m[3]).replace(/[^a-z].*$/,"")))return p;return m[1]+m[2].toUpperCase()+m[3]}).join("-")}).join("")}
+// Applies Title Case to every heading inside a freshly drawn page or sheet (only their own text, not numbers or notes inside them).
+function titles(root){root.querySelectorAll("h1,h2,h3,h4,.lab,.grp,.st-seg button,.day summary b,.nudge b,summary").forEach(el=>el.childNodes.forEach(c=>{if(c.nodeType===3&&c.nodeValue.trim())c.nodeValue=tc(c.nodeValue)}))}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const r0=n=>Math.round(n),r1=n=>Math.round(n*10)/10,r2=n=>Math.round(n*100)/100;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -30,7 +38,7 @@ const STAGES={none:"None of these",preg2:"Pregnant, 2nd trimester",preg3:"Pregna
 const STAGE_KCAL={none:0,preg2:340,preg3:450,bf:400};
 
 const LS="steady.v1";
-const VERSION="5.0"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
+const VERSION="5.1"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
 function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,lesson:false,easy:false,feel:[],pd:[]}}
 // Brings any saved state up to the current shape, so older saves keep working.
 function norm(s){
@@ -121,7 +129,7 @@ function ringsFor(d,dp,T){
   const nour=(clamp(tt.p/(T.protein*dp),0,1)+clamp(d.water/(T.glasses*dp),0,1)+(tt.k?whole:0))/3;
   const sleep=d.sleep?clamp(1-Math.max(0,7-d.sleep)/3-Math.max(0,d.sleep-9.5)/3,0,1):0;
   const rest=(sleep+clamp(d.breaks/Math.max(1,Math.round(8*dp)),0,1))/2;
-  const R=[["Move",move,"var(--r)"],["Nourish",nour,"var(--g)"],["Rest",rest,"var(--b)"]];
+  const R=[["Activity",move,"var(--r)"],["Nutrition",nour,"var(--g)"],["Recovery",rest,"var(--b)"]];
   return{R,score:Math.round((move+nour+rest)/3*100),whole};
 }
 function dayScore(k,T){const d=S.days[k];return d&&showedUp(k)?ringsFor(d,1,T).score:0}
