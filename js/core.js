@@ -30,7 +30,7 @@ const STAGES={none:"None of these",preg2:"Pregnant, 2nd trimester",preg3:"Pregna
 const STAGE_KCAL={none:0,preg2:340,preg3:450,bf:400};
 
 const LS="steady.v1";
-const VERSION="4.4"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
+const VERSION="4.5"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
 function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,lesson:false,easy:false,feel:[],pd:[]}}
 // Brings any saved state up to the current shape, so older saves keep working.
 function norm(s){
