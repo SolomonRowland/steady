@@ -6,15 +6,16 @@ function sheet(title,html,mount,opt={}){timers.forEach(clearInterval);timers=[];
 function closeSheet(){timers.forEach(clearInterval);timers=[];sheet.lock=false;$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2000)}
 const seg=(id,opts,val)=>`<div class="seg" id="${id}" role="group">${opts.map(([v,l])=>`<button type="button" data-seg="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join("")}</div>`;
-// Date of birth as three plain menus. The phone's own date picker is avoided here: on iPhones it can size itself wider than the screen.
-const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
-function dobField(id,val,years=111,label="Date of birth"){const [y,m,d]=(val||"").split("-").map(Number),Y=new Date().getFullYear(),o=(v,l,s)=>`<option value="${v}" ${s?"selected":""}>${l}</option>`;
-  return`<div class="dob" id="${id}" role="group" aria-label="${label}"><select class="in" data-d="m" aria-label="Month">${o("","Month")}${MONTHS.map((n,i)=>o(i+1,n,m===i+1)).join("")}</select><select class="in" data-d="d" aria-label="Day">${o("","Day")}${Array.from({length:31},(_,i)=>o(i+1,i+1,d===i+1)).join("")}</select><select class="in" data-d="y" aria-label="Year">${o("","Year")}${Array.from({length:years},(_,i)=>o(Y-i,Y-i,y===Y-i)).join("")}</select></div>`}
-// Returns "YYYY-MM-DD", "" when nothing is picked, or null when the date is incomplete or not a real day.
-function dobVal(root,id){const g=k=>Number(root.querySelector(`#${id} [data-d=${k}]`).value)||0,y=g("y"),m=g("m"),d=g("d");
-  if(!y&&!m&&!d)return"";if(!y||!m||!d)return null;const t=new Date(y,m-1,d);if(t.getMonth()!==m-1)return null;
-  return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
-const pastDate=(root,id)=>{const v=dobVal(root,id);return v&&v<=TODAY()?v:TODAY()}; // a date menu that falls back to today
+// Dates are typed into one plain box as MM/DD/YYYY; the slashes fill in as you type.
+// (The phone's own date picker is avoided: on iPhones it misbehaved on the first question page.)
+const mdy=k=>k?k.slice(5,7)+"/"+k.slice(8,10)+"/"+k.slice(0,4):"";
+function dobField(id,val,label="Date of birth"){return`<input class="in" id="${id}" data-date inputmode="numeric" autocomplete="off" maxlength="10" placeholder="MM/DD/YYYY" aria-label="${label}, month, day, year" value="${mdy(val)}"><p class="note" style="margin-top:4px">MM/DD/YYYY</p>`}
+document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("[data-date]"))return;const d=t.value.replace(/\D/g,"").slice(0,8);
+  t.value=d.slice(0,2)+(d.length>2?"/":"")+d.slice(2,4)+(d.length>4?"/":"")+d.slice(4)});
+// Returns "YYYY-MM-DD", "" when the box is empty, or null when it isn't a full, real date.
+function dobVal(root,id){const v=root.querySelector("#"+id).value.trim();if(!v)return"";const x=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);if(!x)return null;
+  const m=+x[1],d=+x[2],y=+x[3],t=new Date(y,m-1,d);if(m<1||m>12||t.getMonth()!==m-1||t.getDate()!==d)return null;return x[3]+"-"+x[1]+"-"+x[2]}
+const pastDate=(root,id)=>{const v=dobVal(root,id);return v&&v<=TODAY()?v:TODAY()}; // a date box that falls back to today
 const segVal=(root,id)=>root.querySelector(`#${id} [aria-pressed=true]`)?.dataset.seg;
 const segClick=e=>{const s=e.target.closest("[data-seg]");if(s)s.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===s));return s};
 
@@ -24,7 +25,7 @@ function numSheet(f,l){
     b.querySelector("#numf").onsubmit=e=>{e.preventDefault();d[f]=Math.max(0,Number(b.querySelector("#numv").value)||0);closeSheet();render()}});
 }
 function dateSheet(){
-  sheet("Go to a day",`<form id="df"><label class="f">Pick a day to view or fill in</label>${dobField("dd",CUR(),3,"Day to view")}<button class="btn pri full" style="margin-top:14px">Go</button></form><p class="note">You can log or fix food, activity, sleep and more for any earlier day.</p>`,b=>{
+  sheet("Go to a day",`<form id="df"><label class="f">Pick a day to view or fill in</label>${dobField("dd",CUR(),"Day to view")}<button class="btn pri full" style="margin-top:14px">Go</button></form><p class="note">You can log or fix food, activity, sleep and more for any earlier day.</p>`,b=>{
     b.querySelector("#df").onsubmit=e=>{e.preventDefault();const v=dobVal(b,"dd");VD=v&&v<TODAY()?v:null;closeSheet();render();$("#main").scrollTop=0}});
 }
 function recents(){const seen=new Set(),out=[];for(let i=0;i<10&&out.length<6;i++){const d=S.days[addDays(TODAY(),-i)];if(!d)continue;[...d.foods].reverse().forEach(x=>{if(x.id&&!seen.has(x.id)&&out.length<6){seen.add(x.id);out.push(FOODS.find(f=>f.id===x.id))}})}return out.filter(Boolean)}

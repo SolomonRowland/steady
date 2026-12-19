@@ -53,7 +53,7 @@ function labsCard(){
 
 function bodySheet(){
   const lw=S.weights[S.weights.length-1],m=curMeas();
-  sheet("Weigh-in and measurements",`<form id="wf"><div class="two"><div><label class="f" for="wkg">Weight (${wU()})</label><input class="in" id="wkg" type="number" step="0.1" inputmode="decimal" placeholder="${lw?wt(lw.kg):""}" autofocus></div><div style="grid-column:1/-1"><label class="f">Date</label>${dobField("wdt",CUR(),3,"Date")}</div></div>
+  sheet("Weigh-in and measurements",`<form id="wf"><div class="two"><div><label class="f" for="wkg">Weight (${wU()})</label><input class="in" id="wkg" type="number" step="0.1" inputmode="decimal" placeholder="${lw?wt(lw.kg):""}" autofocus></div><div style="grid-column:1/-1"><label class="f">Date</label>${dobField("wdt",CUR(),"Date")}</div></div>
   <p class="f" style="margin-top:16px;color:var(--ink);font-weight:700;font-size:16px">Measurements <span class="mut" style="font-weight:500;font-size:14px">(${lU()}, all optional)</span></p>
   <div class="two">${Object.keys(MEAS).map(k=>`<div><label class="f" for="m_${k}">${MEAS[k]}</label><input class="in" id="m_${k}" type="number" step="0.1" inputmode="decimal" placeholder="${m[k]?len(m[k]):""}"></div>`).join("")}</div>
   <button class="btn pri full" style="margin-top:14px">Save</button>
@@ -75,7 +75,7 @@ function labSheet(k){
   const L=LABS[k],hist=S.labs.filter(x=>x.k===k).sort((a,b)=>a.d<b.d?1:-1),P=S.profile;
   sheet(L.n,`<p>${L.what}</p>
   ${L.f?`<label class="f">Units</label>${seg("lu",[["mg","mg/dL (US)"],["mmol","mmol/L"]],P.labU)}`:""}
-  <form id="lf"><div class="two">${k==="bp"?`<div><label class="f" for="lv">Top (systolic)</label><input class="in" id="lv" type="number" inputmode="numeric" required></div><div><label class="f" for="lv2">Bottom (diastolic)</label><input class="in" id="lv2" type="number" inputmode="numeric" required></div>`:`<div><label class="f" for="lv">Result (${labUnit(k)})</label><input class="in" id="lv" type="number" step="0.1" inputmode="decimal" required></div>`}<div style="grid-column:1/-1"><label class="f">Date</label>${dobField("ld",TODAY(),3,"Date")}</div></div><button class="btn pri full" style="margin-top:14px">Add</button></form>
+  <form id="lf"><div class="two">${k==="bp"?`<div><label class="f" for="lv">Top (systolic)</label><input class="in" id="lv" type="number" inputmode="numeric" required></div><div><label class="f" for="lv2">Bottom (diastolic)</label><input class="in" id="lv2" type="number" inputmode="numeric" required></div>`:`<div><label class="f" for="lv">Result (${labUnit(k)})</label><input class="in" id="lv" type="number" step="0.1" inputmode="decimal" required></div>`}<div style="grid-column:1/-1"><label class="f">Date</label>${dobField("ld",TODAY(),"Date")}</div></div><button class="btn pri full" style="margin-top:14px">Add</button></form>
   <h3 style="margin-top:18px">What the numbers mean</h3><table class="tbl">${labRows(k).map(r=>`<tr><td>${r[0]}</td><td class="mut">${r[1]} ${k==="bp"?"":labUnit(k)}</td></tr>`).join("")}</table>
   ${k==="bp"?`<p class="note">Over 180 or over 120 with chest pain, shortness of breath, weakness, or trouble seeing or speaking is an emergency. Call 911.</p>`:""}
   ${k==="hdl"?`<p class="note">Low means under 40 for men and under 50 for women.</p>`:""}
