@@ -18,7 +18,7 @@ function sleepSheet(){
     b.onclick=segClick;
     b.querySelector("#slf").onsubmit=e=>{e.preventDefault();const h=Number(b.querySelector("#slh").value)||0,q=segVal(b,"slq");
       if(!(h>0&&h<=16))return toast("Enter the hours you slept");
-      d.sleep=h;d.sleepQ=q==null?null:Number(q);closeSheet();render();toast("Saved")}});
+      const u=undoPoint();d.sleep=h;d.sleepQ=q==null?null:Number(q);closeSheet();render();toast("Saved",u)}});
 }
 
 /* ----- the Recovery tab ----- */
@@ -70,13 +70,14 @@ function morningSheet(){
       if(Object.values(ck).some(x=>x==null))return toast("Pick one option for energy, soreness and stress");
       const hrs=Number(b.querySelector("#mh").value)||0,q=segVal(b,"mq");
       if(hrs<0||hrs>16)return toast("Check the hours you slept");
+      const u=undoPoint();
       if(hrs>0)d.sleep=hrs;if(q!=null)d.sleepQ=Number(q);
       d.check={energy:+ck.energy,sore:+ck.sore,stress:+ck.stress};d.full=false;
       d.feel=[...b.querySelectorAll("[data-feel][aria-pressed=true]")].map(x=>x.dataset.feel);
       const was=(d.tags||[]).includes("Feeling sick");
       d.tags=[...b.querySelectorAll("[data-tag][aria-pressed=true]")].map(x=>x.dataset.tag);
       const sick=d.tags.includes("Feeling sick");if(sick)d.skip=true;else if(was)d.skip=false; // a sick day never counts against you
-      closeSheet();render();const r=readiness(d);toast(sick?"Rest up. Today won't count against you.":r?r.l+". Your day is set.":"Check-in saved")}},{full:true});
+      closeSheet();render();const r=readiness(d);toast(sick?"Rest up. Today won't count against you.":r?r.l+". Your day is set.":"Check-in saved",u)}},{full:true});
 }
 // What today's check-in changed, in a line or two. Shown on Today in place of other advice.
 function dayNotes(d){
@@ -211,6 +212,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.16",["Adding food now has a Breakfast, Lunch, Dinner and Snacks switch at the top, so you can log any meal at any time","Tap a food you logged to change how much you had with − and +","Every record you log now shows a quick Undo"]],
  ["5.15",["Steady status now sits in a small banner at the top of Today. Tap it to see the details","The 30-day grid on the status page uses Steady's greens"]],
  ["5.14",["Steady status is now earned over a month: it counts your steady days, the days all three rings reach three-quarters, in the last 30","The status page shows your last 30 days at a glance, how often each ring counted, and how many more steady days the next level needs","Weekly reports show how many of the 7 days were steady days"]],
   ["5.13",["A new sign-in page: Create Account or Sign In, Show password, and Forgot Your Password","Once you have signed in, Steady opens straight to your day","New accounts go straight into a cleaner, step-by-step questionnaire with a progress bar"]],
