@@ -33,8 +33,8 @@ const Cloud=(()=>{
   C.signUp=(email,pw)=>C.sb.auth.signUp({email,password:pw,options:{emailRedirectTo:appUrl()}}).then(ok);
   C.reset=email=>C.sb.auth.resetPasswordForEmail(email,{redirectTo:appUrl()}).then(ok);
   C.newPassword=pw=>C.sb.auth.updateUser({password:pw}).then(ok);
-  C.signOut=async()=>{clearTimeout(timer);try{await C.push(true)}catch(e){}await C.sb.auth.signOut();C.user=null;set("out")};
-  C.deleteAccount=async()=>{ok(await C.sb.rpc("delete_account"));try{await C.sb.auth.signOut()}catch(e){}C.user=null;S.uid=null;save();set("out")};
+  C.signOut=async()=>{clearTimeout(timer);try{await C.push(true)}catch(e){}try{await C.pushOff()}catch(e){}await C.sb.auth.signOut();C.user=null;set("out")};
+  C.deleteAccount=async()=>{try{await C.pushOff()}catch(e){}ok(await C.sb.rpc("delete_account"));try{await C.sb.auth.signOut()}catch(e){}C.user=null;S.uid=null;save();set("out")};
 
   const remote=async()=>{const rows=ok(await C.sb.from("steady_state").select("data,updated_at").eq("user_id",C.user.id).limit(1));return rows[0]?rows[0].data:null};
   const take=data=>{const keep={tab:S.tab,planTab:S.planTab,stPer:S.stPer,lib:S.lib};S=norm(data);Object.assign(S,keep);S.uid=C.user.id;saveQuiet();C.last=Date.now();try{render()}catch(e){}};
@@ -88,6 +88,34 @@ const Cloud=(()=>{
     catch(e){set(/fetch|network|load failed/i.test(e.message||"")?"offline":"err",msg(e))}
     busy=false;if(again){again=false;C.push()}
   };
+  /* ----- phone notifications ----- */
+  const SW="push-sw.js",keyBytes=k=>{const b=atob((k+"=".repeat((4-k.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+  const reg=()=>navigator.serviceWorker.getRegistration(SW);
+  C.canPush=()=>C.on&&!!cfg.push&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  // "on" | "off" | "blocked" (turned off in the phone's own settings) | "unsupported"
+  C.pushState=async()=>{
+    if(!C.canPush())return"unsupported";
+    if(Notification.permission==="denied")return"blocked";
+    try{const r=await reg(),s=r&&await r.pushManager.getSubscription();return s&&Notification.permission==="granted"?"on":"off"}catch(e){return"off"}
+  };
+  // Must run straight from a tap: phones only show the permission question in answer to one.
+  C.pushOn=async()=>{
+    if(!C.user)throw new Error("Sign in first.");
+    if(!C.canPush())throw new Error("This device can't get notifications from Steady here.");
+    if(await Notification.requestPermission()!=="granted")throw new Error("Notifications are turned off for Steady in this device's settings.");
+    const r=await navigator.serviceWorker.register(SW);await navigator.serviceWorker.ready;
+    const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(cfg.push)}),j=s.toJSON();
+    ok(await C.sb.from("steady_push").upsert({endpoint:j.endpoint,user_id:C.user.id,p256dh:j.keys.p256dh,auth:j.keys.auth}));
+  };
+  C.pushOff=async()=>{
+    if(!("serviceWorker" in navigator))return;
+    const r=await reg();if(!r)return;
+    const s=await r.pushManager.getSubscription();
+    if(s){const ep=s.endpoint;await s.unsubscribe();if(C.user)try{await C.sb.from("steady_push").delete().eq("endpoint",ep)}catch(e){}}
+    await r.unregister();
+  };
+  C.pushTest=async()=>{const r=await C.sb.functions.invoke("notify",{body:{test:true}});if(r.error)throw r.error;return r.data||{}};
+
   const msg=e=>{const m=(e&&e.message)||"";return /fetch|network|load failed/i.test(m)?"You're offline. Steady will sync when you're back online.":/Invalid login/i.test(m)?"That email and password don't match.":/already registered/i.test(m)?"That email already has an account. Try signing in.":/Email not confirmed/i.test(m)?"Confirm your email first. Open the link Steady emailed you.":/rate limit/i.test(m)?"Too many tries. Wait a few minutes and try again.":/at least 6|should be at least|weak/i.test(m)?"Choose a longer password.":m||"Something went wrong. Try again."};
   C.msg=msg;
   C.label=()=>!C.on?"":!C.user?"Not signed in":C.state==="sync"?"Syncing…":C.state==="offline"?"Offline. Will sync when you're back online":C.state==="err"?"Couldn't sync. Will try again":C.state==="ask"?"Waiting for your choice":C.last?"Synced "+new Date(C.last).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"Signed in";

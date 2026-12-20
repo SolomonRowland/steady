@@ -38,7 +38,7 @@ sw.js                 cleanup only; offline caching is switched off for now
 manifest.webmanifest  home-screen install
 ```
 
-Static files, no build step, no dependencies. Scripts are plain (not modules) and load in the order above. Data is saved on the device (localStorage key `steady.v1`) with backup and restore in Settings. Optional accounts sync that same data through Supabase: `js/config.js` holds the project URL and publishable key (both public by design), `js/cloud.js` does sign-in and sync, and `supabase/schema.sql` is the one table and its row-level security. `norm()` in `js/core.js` upgrades older saves.
+Static files, no build step, no dependencies. Scripts are plain (not modules) and load in the order above. Data is saved on the device (localStorage key `steady.v1`) with backup and restore in Settings. Optional accounts sync that same data through Supabase: `js/config.js` holds the project URL and publishable key (both public by design), `js/cloud.js` does sign-in and sync, and `supabase/schema.sql` is the one table and its row-level security. Phone reminders use Web Push: `push-sw.js` shows them (it caches nothing), `supabase/reminders.sql` adds the device table and the hourly schedule, and `supabase/functions/notify/index.ts` sends them. The private keys are never in this repo. `norm()` in `js/core.js` upgrades older saves.
 
 Run locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
 

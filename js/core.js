@@ -38,7 +38,7 @@ const STAGES={none:"None of these",preg2:"Pregnant, 2nd trimester",preg3:"Pregna
 const STAGE_KCAL={none:0,preg2:340,preg3:450,bf:400};
 
 const LS="steady.v1";
-const VERSION="5.9"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
+const VERSION="5.10"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
 function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,sleepQ:null,lesson:false,easy:false,feel:[],pd:[],tags:[],skip:false}}
 // Brings any saved state up to the current shape, so older saves keep working.
 function norm(s){
@@ -47,6 +47,7 @@ function norm(s){
   P.stage=P.stage||"none";P.limits=P.limits||[];P.adj=P.adj||0;P.focus=P.focus||[];
   P.diet=P.diet||"any";P.habits=P.habits||[];P.habOff=P.habOff||[];P.extras=P.extras||[];P.theme=P.theme||"auto";
   P.nudge=Object.assign({live:true,weigh:true,review:true,report:true},P.nudge);
+  P.push=Object.assign({morning:true,mh:7,move:true,from:9,to:17,wind:true,wh:21,tz:""},P.push);
   P.labU=P.labU||(P.units==="us"?"mg":"mmol");P.start=P.start||t;P.reviewed=P.reviewed||P.start;
   s.weights=s.weights||[];s.meas=s.meas||[];s.labs=s.labs||[];s.myFoods=s.myFoods||[];s.meals=s.meals||[];s.routines=s.routines||[];
   s.sug=s.sug||{off:{},log:[]};s.rep=s.rep||{};if(s.intro==null)s.intro=P.setup||Object.keys(s.days||{}).length>0;s.mealNo=s.mealNo||[];s.planTab=s.planTab||"plan";s.stPer=s.stPer||"week";s.lib=s.lib||"All";
