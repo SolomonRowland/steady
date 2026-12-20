@@ -210,7 +210,8 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
- ["5.10",["Phone reminders: a morning check-in, stand-up nudges and a wind-down, each optional, under Settings, Reminders","Send yourself a test notification to check they work"]],
+ ["5.11",["A new sign-in page with the Steady icon, and your name when you create an account"]],
+  ["5.10",["Phone reminders: a morning check-in, stand-up nudges and a wind-down, each optional, under Settings, Reminders","Send yourself a test notification to check they work"]],
   ["5.9",["Optional accounts: sign in under Settings to back up your data and use it on your other devices","Your data syncs by itself after each change"]],
  ["5.8",["This Week's Plan on Activity is one card of joined rows, like the lists on the other tabs"]],
  ["5.7",["The days in This Week's Plan on Activity are solid cards like everything else, with no background showing through"]],
