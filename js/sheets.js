@@ -150,7 +150,7 @@ function aboutSheet(){
   <p style="margin-top:10px">Another app might get you there faster. Steady is built so you stay there. It helps you build habits that last, at a level that challenges you but fits your life.</p>
   <h3>Life has seasons</h3><p>You'll have seasons when everything clicks and seasons when work, family or health get in the way. That's normal, not failure. What matters is coming back, and the long run of steady days in between. That's why Steady rewards consistency, not perfection, and why nothing ever resets to zero.</p>
   <h3>For every body</h3><p>Any age, size, gender or starting point. Do as little or as much as you want: the basics are enough, and the head-to-toe guide is there when you're curious about more.</p>
-  <h3>Our promises</h3><ul class="ticks"><li>Free, with no ads and no premium tier.</li><li>No shame. No food is bad, and a missed day is just a missed day.</li><li>Targets from public health guidance, never crash diets.</li><li>Your data is yours, and stays on your device.</li><li>Works fully with or without a watch.</li></ul></div>`,null,{back:settingsSheet});
+  <h3>Our promises</h3><ul class="ticks"><li>Free, with no ads and no premium tier.</li><li>No shame. No food is bad, and a missed day is just a missed day.</li><li>Targets from public health guidance, never crash diets.</li><li>Your data is yours. It stays on your device unless you choose to make an account.</li><li>Works fully with or without a watch.</li></ul></div>`,null,{back:settingsSheet});
 }
 function devicesSheet(){
   sheet("Watches and devices",`<p>Optional. Steady works fully without a watch. Connecting one will fill in your steps, sleep, heart rate and workouts for you.</p><div class="card" style="padding:0 14px;margin-top:12px">${["Fitbit and Google","Apple Health and Apple Watch","Garmin","Oura","Whoop","Withings scales"].map(n=>`<div class="row"><div class="ico b">${svgI.heart}</div><div class="grow">${n}</div><span class="pill g">Coming with accounts</span></div>`).join("")}</div><p class="note">Connections need a Steady account to keep your sign-in safe, so they arrive with accounts. Until then, type in the numbers from your watch; it takes a few seconds.</p>`,null,{back:settingsSheet});
@@ -180,7 +180,7 @@ function focusSheet(){
 function tipSheet(t){sheet(t.t,`<p>${esc(t.b)}</p>`)}
 function whySheet(){
   sheet("How Steady is different",`<div class="why"><p>We looked at what people complain about in the biggest fitness, diet and health apps, and what those apps do best. Steady is built from both lists.</p>
-  <h3>Free, with no catch</h3><p class="mut" style="font-size:15px">No ads, no trial, no card, no premium tier. Your data stays on your device.</p>
+  <h3>Free, with no catch</h3><p class="mut" style="font-size:15px">No ads, no trial, no card, no premium tier. Your data stays on your device unless you choose to make an account.</p>
   <h3>What people complain about, and what Steady does instead</h3><div class="card" style="margin-top:8px">${WHY_FIX.map(([c,f,s])=>`<div class="row"><div class="ico p">${svgI.x}</div><div class="grow"><b>${esc(c)}</b><p class="from">${esc(f)}</p><p style="margin-top:4px">${esc(s)}</p></div></div>`).join("")}</div>
   <h3>The 10 best ideas from other apps, built in</h3><div class="card" style="margin-top:8px">${WHY_TOP.map(([t,f,s])=>`<div class="row"><div class="ico">${svgI.star}</div><div class="grow"><b>${esc(t)}</b><p class="from">Best known from ${esc(f)}</p><p style="margin-top:4px">${esc(s)}</p></div></div>`).join("")}</div>
   <p class="note">Sources: UCL study of 58,881 posts about fitness apps (2025); MyNetDiary diet app review scorecards (2026); reviews from Zapier, App Store and Reddit.</p></div>`,null,{back:settingsSheet});
@@ -193,6 +193,7 @@ function settingsSheet(){SETG=null;
   const grp=(t,rows)=>`<p class="mut grp" style="font-size:14px;margin:18px 0 6px">${t}</p><div class="card" style="padding:0 14px">${rows.map(([k,i,n,sub,c])=>rowBtn(`data-set="${k}"`,i,n,esc(sub),c||"")).join("")}</div>`;
   sheet("Settings",`<div class="art" style="margin-bottom:-8px"><p class="mut" style="font-size:14px">${TAGLINE}</p></div>`+
   grp("You",[["g_profile",svgI.user,"Profile",`${P.name?P.name+" · ":""}${T.age} · ${ht(P.cm)} · work, eating style and limits`],["g_plan",svgI.flag,"Plan",GOALS[P.goal]+" · exercise, focus areas and habits"],["g_health",svgI.scale,"Health",`${wt(latestKg())} ${wU()} · weight, measurements and health numbers`]])+
+  (typeof Cloud!=="undefined"&&Cloud.on?grp("Account",[["account",svgI.lock,Cloud.user?"Account":"Sign in or create an account",Cloud.user?(Cloud.user.email||"")+" · "+Cloud.label():"Optional. Back up your data and use it on your other devices"]]):"")+
   grp("Learn",LEARN)+grp("App",APPR)+grp("Data",DATAR)+NOTE,MOUNT);
 }
 // The rows behind Profile, Plan and Health. Each opens from Settings and has a back arrow to it.
@@ -213,13 +214,13 @@ function settingsGroup(g){SETG=g;
 function settingsRest(){const P=S.profile,T=calc();return[
   [["kb",svgI.book,"Knowledge base","Food, movement, sleep, your body and your numbers, in plain words","b"],["help",svgI.help,"Help center","How to use every part of Steady","b"],["about",svgI.heart,"About Steady",TAGLINE,"b"],["why",svgI.star,"How Steady is different","Free, no ads, and the best of other apps","b"]],
   [["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming with accounts"]],
-  [["versions",svgI.down,"App versions","Version "+VERSION+". Update the app and see what changed","p"],["setup",svgI.reset,"Guided setup","Walk through your details and rebuild your plan","p"],["backup",svgI.copy,"Back up or restore","Saved on this device only","p"],["fresh",svgI.trash,"Delete everything","Erases your logs and profile from this device","p"]],
+  [["versions",svgI.down,"App versions","Version "+VERSION+". Update the app and see what changed","p"],["setup",svgI.reset,"Guided setup","Walk through your details and rebuild your plan","p"],["backup",svgI.copy,"Back up or restore",typeof Cloud!=="undefined"&&Cloud.user?"Copy your data out, or paste a backup in":"Saved on this device only","p"],["fresh",svgI.trash,"Delete everything","Erases your logs and profile from this device","p"]],
   `<p class="note">Steady sets ${T.kcal.toLocaleString()} calories and ${T.protein} g protein a day for you. General guidance, not medical advice. Version ${VERSION}.</p>`]}
 // One entry point for every settings row, also used by search and the Plan tab
 function openSetting(k){
   if(/^g_/.test(k))return settingsGroup(k);
-  const M={numbers:()=>{closeSheet();go("plan","progress")},versions:versionsSheet,setup:startSetup,backup:backupSheet,update:()=>{closeSheet();checkUpdate()},
-    fresh:()=>confirmDel("all your logs, weigh-ins and profile from this device",()=>{closeSheet();try{localStorage.removeItem(LS)}catch(e){}S=defaultState();VD=null;go("today");toast("Everything is deleted")},"Delete everything?"),why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(backSet),body:bodySheet,kb:()=>kbHome(),help:()=>helpHome(),};
+  const M={account:()=>accountSheet(),numbers:()=>{closeSheet();go("plan","progress")},versions:versionsSheet,setup:startSetup,backup:backupSheet,update:()=>{closeSheet();checkUpdate()},
+    fresh:()=>{const inAcc=typeof Cloud!=="undefined"&&Cloud.user;confirmDel("all your logs, weigh-ins and profile from this device"+(inAcc?" and from your account":""),()=>{closeSheet();try{localStorage.removeItem(LS)}catch(e){}S=defaultState();S.epoch=Date.now();if(inAcc)S.uid=Cloud.user.id;VD=null;go("today");if(inAcc)Cloud.push(true);toast("Everything is deleted")},"Delete everything?")},why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(backSet),body:bodySheet,kb:()=>kbHome(),help:()=>helpHome(),};
   (M[k]||(()=>profileSheet(k)))();
 }
 // Guided setup: the same profile screens, shown one after another, then a summary of the plan.
@@ -274,4 +275,4 @@ function profileSheet(sec,wiz){
 }
 function backupSheet(){sheet("Back up or restore",`<p class="mut">Your data is saved on this device. Copy it to keep a backup, or paste a backup to restore it.</p><button class="btn pri full" style="margin-top:12px" data-x="copy">Copy backup</button><label class="f" for="bk" style="margin-top:16px">Paste a backup</label><textarea class="in" id="bk"></textarea><button class="btn full" style="margin-top:8px" data-x="rest">Restore</button>`,b=>{
   b.querySelector("[data-x=copy]").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){b.querySelector("#bk").value=JSON.stringify(S);toast("Select the text below and copy it")}};
-  b.querySelector("[data-x=rest]").onclick=()=>{try{const j=JSON.parse(b.querySelector("#bk").value);if(j.v!==1||!j.profile||j.sample)throw 0;S=norm(j);closeSheet();render();toast("Restored")}catch(e){toast("That backup didn't read correctly")}}},{back:settingsSheet})}
+  b.querySelector("[data-x=rest]").onclick=()=>{try{const j=JSON.parse(b.querySelector("#bk").value);if(j.v!==1||!j.profile||j.sample)throw 0;S=norm(j);S.epoch=Date.now();S.uid=typeof Cloud!=="undefined"&&Cloud.user?Cloud.user.id:null;closeSheet();render();if(S.uid)Cloud.push(true);toast("Restored")}catch(e){toast("That backup didn't read correctly")}}},{back:settingsSheet})}

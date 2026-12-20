@@ -210,6 +210,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.9",["Optional accounts: sign in under Settings to back up your data and use it on your other devices","Your data syncs by itself after each change"]],
  ["5.8",["This Week's Plan on Activity is one card of joined rows, like the lists on the other tabs"]],
  ["5.7",["The days in This Week's Plan on Activity are solid cards like everything else, with no background showing through"]],
  ["5.6",["A short morning page on your first open of the day: sleep, how you feel, and anything different about today. Steady adjusts the day a little from your answers","Skip Today for sick or travel days, so they don't count against your status","The food list stays open while you add several foods","Steady offers to save a meal you keep logging","Undo on the quick buttons","A 30-day view of how you've felt on Recovery","A three-step welcome for new users","Shorter Settings, three starter habits, and the balanced plate moved to the knowledge base"]],

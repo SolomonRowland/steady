@@ -38,7 +38,7 @@ const STAGES={none:"None of these",preg2:"Pregnant, 2nd trimester",preg3:"Pregna
 const STAGE_KCAL={none:0,preg2:340,preg3:450,bf:400};
 
 const LS="steady.v1";
-const VERSION="5.8"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
+const VERSION="5.9"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
 function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,sleepQ:null,lesson:false,easy:false,feel:[],pd:[],tags:[],skip:false}}
 // Brings any saved state up to the current shape, so older saves keep working.
 function norm(s){
@@ -63,7 +63,24 @@ function defaultState(){const t=TODAY();
   return norm({v:1,profile:{habOff:["3","4","5"],name:"",sex:"x",dob:(new Date().getFullYear()-35)+"-01-01",dobGuess:true,cm:170,kg:75,goalKg:75,job:"desk",sitH:8,standH:1,level:1,equip:"none",daysWk:3,goal:"feel",units:"us",sleepGoal:7.5,stage:"none",limits:[],diet:"any",focus:[],adj:0,start:t,reviewed:t,setup:false},days:{},weights:[],meas:[],tab:"today",lib:"All"})}
 // Returns the saved state, or null on a first visit.
 function load(){try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.v===1&&j.profile&&!j.sample)return norm(j)}catch(e){}return null}
-function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+/* Saving. Every save goes to this device. For sync (cloud.js) each day carries the time it last changed (d.at),
+   and everything that isn't a day shares one stamp (S.pat). Two devices can then be combined day by day,
+   so a phone that was only looked at never overwrites what another one logged. */
+const UI_KEYS=["days","at","pat","tab","planTab","stPer","lib","uid"]; // not compared: the days, the stamps, and which screen you're on
+let snap=null;
+const dayJson=d=>{const a=d.at;delete d.at;const j=JSON.stringify(d);if(a)d.at=a;return j};
+function stamp(quiet){
+  const first=!snap||quiet,now=Date.now(),EMPTY=JSON.stringify(newDay());let changed=false;
+  const nx={days:{},rest:""};
+  for(const k in S.days){const j=dayJson(S.days[k]);nx.days[k]=j;
+    if(!first&&snap.days[k]!==j&&!(snap.days[k]===undefined&&j===EMPTY)){S.days[k].at=now;changed=true}}
+  nx.rest=JSON.stringify(Object.keys(S).filter(k=>!UI_KEYS.includes(k)).sort().map(k=>[k,S[k]]));
+  if(!first&&snap.rest!==nx.rest){S.pat=now;changed=true}
+  snap=nx;if(changed)S.at=now;return changed;
+}
+function save(){const ch=stamp(false);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(ch&&typeof Cloud!=="undefined")Cloud.changed()}
+// Saves a copy that came from the account, keeping its own time stamps.
+function saveQuiet(){stamp(true);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function day(k=CUR()){return S.days[k]||(S.days[k]=newDay())}
 
 /* ---------- units ---------- */
