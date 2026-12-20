@@ -1,6 +1,6 @@
 /* ---------- sheets ---------- */
 let timers=[];
-function sheet(title,html,mount,opt={}){timers.forEach(clearInterval);timers=[];$("#stitle").textContent=tc(title);$("#sbody").innerHTML=html;$("#sbody").scrollTop=0;$("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").classList.toggle("full",!!opt.full);
+function sheet(title,html,mount,opt={}){timers.forEach(clearInterval);timers=[];$("#sclose").onclick=closeSheet;$("#stitle").textContent=tc(title);$("#sbody").innerHTML=html;$("#sbody").scrollTop=0;$("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").classList.toggle("full",!!opt.full);
   const bk=$("#sback");bk.hidden=!opt.back;bk.onclick=opt.back||null;$("#sclose").hidden=!!opt.lock||!!opt.back; // one way out per sheet: a back arrow on the left, or an X on the rightsheet.lock=!!opt.lock;
   $("#sbody").onclick=null;if(mount)mount($("#sbody"));titles($("#sbody"));setTimeout(()=>{const f=$("#sbody").querySelector("[autofocus]");if(f)f.focus()},50)}
 function closeSheet(){if(typeof SETG!=="undefined")SETG=null;timers.forEach(clearInterval);timers=[];sheet.lock=false;$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
