@@ -154,7 +154,7 @@ textarea.in{padding:10px 12px;min-height:90px}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .rings{width:150px;height:150px;position:relative;flex:none}
-.rings svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rings svg{width:100%;height:100%}
 .rings div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
 .rings b{font-size:34px;font-weight:800;letter-spacing:-.03em}
 .legend{display:grid;gap:8px}

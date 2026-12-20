@@ -75,10 +75,10 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault
    Reads the newest page from the site and compares its version with this one. Nothing is sent anywhere. */
 let checking=false;
 async function checkUpdate(){
-  if(checking)return;checking=true;toast("Checking for updates…");
+  if(checking)return;checking=true;
   try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"}),m=/app\.css\?v=([\d.]+)/.exec(await r.text());
     if(!r.ok||!m)throw 0;
-    if(m[1]===VERSION)toast("You're up to date. Version "+VERSION+".");
+    if(m[1]===VERSION)toast("Version "+VERSION);
     else{save();toast("Updating to version "+m[1]+"…");setTimeout(()=>location.replace(location.pathname+"?u="+Date.now()),900)}}
   catch(e){toast("Couldn't check for updates. Try again when you're online.")}
   checking=false;

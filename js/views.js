@@ -79,8 +79,9 @@ const subBar=t=>`<div class="st-seg wide sub" role="group" aria-label="Sections"
 function go(tab,sub){S.tab=tab;if(tab==="plan"){if(sub)S.planTab=sub}else if(SUBS[tab]){S.sub=S.sub||{};S.sub[tab]=sub||"day"}render();$("#main").scrollTop=0}
 
 function ringSvg(R,score){
-  const rs=[60,46,32];
-  return`<div class="rings"><svg viewBox="0 0 150 150">${R.map(([n,v,c],i)=>{const C=2*Math.PI*rs[i];return`<circle cx="75" cy="75" r="${rs[i]}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="12"/><circle cx="75" cy="75" r="${rs[i]}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*clamp(v,0,1)} ${C}" opacity="${v>0.01?1:0}"/>`}).join("")}</svg><div><b>${score}</b></div></div>`;
+  // Each ring starts where its colour starts in the Steady logo (red at about 8 o'clock, green at 1, blue at 4) and fills clockwise.
+  const rs=[60,46,32],st=[-150,-60,30];
+  return`<div class="rings"><svg viewBox="0 0 150 150">${R.map(([n,v,c],i)=>{const C=2*Math.PI*rs[i];return`<circle cx="75" cy="75" r="${rs[i]}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="12"/><circle cx="75" cy="75" r="${rs[i]}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*clamp(v,0,1)} ${C}" opacity="${v>0.01?1:0}" transform="rotate(${st[i]} 75 75)"/>`}).join("")}</svg><div><b>${score}</b></div></div>`;
 }
 function statusCard(){
   const st=status(),t=TIERS[st.i],gs=typeof isNew==="function"&&isNew()&&st.i===0;
