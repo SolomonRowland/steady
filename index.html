@@ -15,7 +15,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5.12">
+<link rel="stylesheet" href="css/app.css?v=5.13">
+<script>
+// No saved sign-in on this device (and not set to "this phone only")? Cover the app before it draws, so the
+// sign-in page is the first thing you see. js/cloud.js fills in the page; it removes this if accounts can't load.
+try{if(!Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)})&&localStorage.getItem("steady.local")!=="1")document.documentElement.classList.add("gate")}catch(e){}
+</script>
 </head>
 <body>
 <div id="app">
@@ -35,6 +40,7 @@
   <button role="tab" data-t="plan" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17M8 14.500h3M8 17h6"/></svg>Plan</button>
 </nav>
 </div>
+<div id="auth" hidden></div>
 <div id="scrim"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle"><div class="top"><button class="icob" id="sback" aria-label="Back" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h3 id="stitle">Sheet</h3><button class="icob" id="sclose" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sbody"></div></div>
 <div class="toast" id="toast"></div>
@@ -49,20 +55,20 @@
   addEventListener("pagehide",function(){trace("left")});})();
 </script>
 <!-- The ?v= on each file must match VERSION in js/core.js. Change both together so a phone never mixes old and new files. -->
-<script src="js/data.js?v=5.12"></script>
-<script src="js/kb.js?v=5.12"></script>
-<script src="js/core.js?v=5.12"></script>
-<script src="js/views.js?v=5.12"></script>
-<script src="js/sheets.js?v=5.12"></script>
-<script src="js/body.js?v=5.12"></script>
-<script src="js/insights.js?v=5.12"></script>
-<script src="js/you.js?v=5.12"></script>
-<script src="js/learn.js?v=5.12"></script>
-<script src="js/more.js?v=5.12"></script>
-<script src="js/boot.js?v=5.12"></script>
-<script src="vendor/supabase.js?v=5.12"></script>
-<script src="js/config.js?v=5.12"></script>
-<script src="js/cloud.js?v=5.12"></script>
+<script src="js/data.js?v=5.13"></script>
+<script src="js/kb.js?v=5.13"></script>
+<script src="js/core.js?v=5.13"></script>
+<script src="js/views.js?v=5.13"></script>
+<script src="js/sheets.js?v=5.13"></script>
+<script src="js/body.js?v=5.13"></script>
+<script src="js/insights.js?v=5.13"></script>
+<script src="js/you.js?v=5.13"></script>
+<script src="js/learn.js?v=5.13"></script>
+<script src="js/more.js?v=5.13"></script>
+<script src="js/boot.js?v=5.13"></script>
+<script src="vendor/supabase.js?v=5.13"></script>
+<script src="js/config.js?v=5.13"></script>
+<script src="js/cloud.js?v=5.13"></script>
 <script>
 // Offline caching is switched off for now. Remove any worker and cache an earlier version left on this device.
 // The notifications worker (push-sw.js) stays: it caches nothing and only shows reminders.

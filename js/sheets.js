@@ -250,7 +250,14 @@ function openSetting(k){
 // Guided setup: the same profile screens, shown one after another, then a summary of the plan.
 // It deliberately reuses the ordinary sheets, because those are known to work on iPhones.
 const wizSteps=()=>["units","profile","work","exercise","limits","diet"].concat(S.profile.sex!=="m"?["stage"]:[],["goal"]);
-function startSetup(){profileSheet(wizSteps()[0],true)}
+// Short lines under each step's title in the questionnaire
+const WIZ_LEAD={units:"How should Steady show your weight and height?",profile:"The basics. Steady uses them to set your calories, protein, water and sleep.",work:"How much of your day you sit shapes your movement and break goals.",exercise:"Your plan starts where you are today and builds from there.",limits:"Pick anything that bothers you. Steady swaps out moves that tend to aggravate it.",diet:"Steady uses this for food ideas. It never bans a food.",stage:"Adds the extra calories, protein and water you need, and turns off any calorie cut.",goal:"Steady builds your targets around this. You can change it any time."};
+function startSetup(){
+  sheet("Let's build your plan",`<div class="wizintro"><div class="ico">${svgI.flag}</div><h2>A few quick questions</h2><p>About two minutes. Your answers set your daily targets and your week, and nothing is extreme.</p></div>
+  <div class="card wizlist">${[[svgI.user,"Your basics","Height, weight and date of birth"],[svgI.brief,"Your day","Work, sitting and how much you exercise"],[svgI.flag,"Your goal","What matters most and how you like to eat"]].map(([i,t,d])=>`<div class="row"><div class="ico">${i}</div><div class="grow"><b>${t}</b><small>${d}</small></div></div>`).join("")}</div>
+  <p class="note" style="text-align:center">You can change any answer later in Settings.</p>
+  <div class="sfoot"><button class="btn pri" type="button" data-x="go">Start</button></div>`,b=>{b.querySelector("[data-x=go]").onclick=()=>profileSheet(wizSteps()[0],true)},{full:true});
+}
 function setupDone(){
   const P=S.profile;P.setup=true;P.reviewed=TODAY();render();
   const T=calc(),plan=buildPlan(),hb=habits().slice(0,3),kind={str:"Strength",car:"Cardio"};
@@ -261,7 +268,7 @@ function setupDone(){
   ${P.goal==="lose"&&T.loseRate>0?`<p class="note">Includes a gentle calorie cut, about ${T.loseRate} ${wU()} a week. Steady never goes faster than 1% of your weight a week or below a safe minimum.</p>`:""}
   ${T.age<18?`<p class="note">You're under 18, so Steady doesn't cut calories. Talk with a parent or doctor before changing how you eat.</p>`:""}
   <p class="note">General guidance, not medical advice. If you have a health condition, are pregnant, or have a history of disordered eating, check with your doctor first.</p>
-  <button class="btn pri full" style="margin-top:14px" data-x="go">Start</button>`,b=>{b.querySelector("[data-x=go]").onclick=()=>{closeSheet();go("today");toast("Your plan is ready. Welcome to Steady.")}});
+  <div class="sfoot"><button class="btn pri" type="button" data-x="go">Start my first day</button></div>`,b=>{b.querySelector("[data-x=go]").onclick=()=>{closeSheet();go("today");toast("Your plan is ready. Welcome to Steady.");setTimeout(maybeMorning,600)}},{full:true});
 }
 function profileSheet(sec,wiz){
   const P=S.profile,us=US(),inch=Math.round(P.cm/2.54),W=wiz?wizSteps():[],wi=W.indexOf(sec);
@@ -277,7 +284,8 @@ function profileSheet(sec,wiz){
    units:["Units",`${seg("pu",[["us","Pounds and inches"],["metric","Kilograms and centimeters"]],P.units)}`]
   }[sec];
   if(!F)return;
-  sheet(F[0],`<form id="pf">${wiz?`<p class="mut" style="font-size:13px;margin-bottom:2px">Step ${wi+1}${wi>1||P.setup?" of "+W.length:""}</p>`:""}${F[1]}<p class="note" id="perr" role="alert" style="color:var(--warn)"></p></form>${foot(wiz?(wi===W.length-1?"Save and see my plan":"Save and continue"):"Save","pf")}`,b=>{
+  const body=wiz?F[1].replace(/^<p class="mut"[^>]*>.*?<\/p>/,""):F[1];
+  sheet(F[0],`${wiz?`<div class="wizhd"><div class="wizbar" role="progressbar" aria-valuemin="1" aria-valuemax="${W.length}" aria-valuenow="${wi+1}">${W.map((_,j)=>`<i class="${j<=wi?"on":""}"></i>`).join("")}</div><p class="wizstep">Step ${wi+1} of ${W.length}</p><p class="wizlead">${WIZ_LEAD[sec]||""}</p></div>`:""}<form id="pf" class="${wiz?"wizcard":""}">${body}<p class="note" id="perr" role="alert" style="color:var(--warn)"></p></form>${foot(wiz?(wi===W.length-1?"See my plan":"Continue"):"Save","pf")}`,b=>{
     b.onclick=segClick;
     b.querySelector("#pf").onsubmit=e=>{e.preventDefault();const v=id=>b.querySelector(id)?.value,n=id=>Number(v(id));
       if(wiz&&sec==="profile"){const d0=dobVal(b,"pdob"),h0=us?(n("#pft")||0)*12+(n("#pin")||0):n("#pcm")/2.54,er=!segVal(b,"psex")?"Pick an option for sex. Prefer not to say works too.":!d0||d0>=TODAY()?(P.dobGuess||d0!==""?"Enter your date of birth as MM/DD/YYYY, like 04/12/1985.":""):b.querySelector("#pw")&&!(n("#pw")>0)?"Add your weight.":!(h0>=47&&h0<=91)?"Check your height.":"";
@@ -295,7 +303,7 @@ function profileSheet(sec,wiz){
       render();
       if(wiz){const nx=wizSteps(),j=nx.indexOf(sec);return j>=0&&j<nx.length-1?profileSheet(nx[j+1],true):setupDone()}
       backSet();toast("Saved")};
-  },wiz?(wi>0?{back:()=>profileSheet(W[wi-1],true)}:{}):{back:backSet});
+  },wiz?{back:wi>0?()=>profileSheet(W[wi-1],true):startSetup,full:true}:{back:backSet});
 }
 function backupSheet(){sheet("Back up or restore",`<p class="mut">Your data is saved on this device. Copy it to keep a backup, or paste a backup to restore it.</p><button class="btn pri full" style="margin-top:12px" data-x="copy">Copy backup</button><label class="f" for="bk" style="margin-top:16px">Paste a backup</label><textarea class="in" id="bk"></textarea><button class="btn full" style="margin-top:8px" data-x="rest">Restore</button>`,b=>{
   b.querySelector("[data-x=copy]").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){b.querySelector("#bk").value=JSON.stringify(S);toast("Select the text below and copy it")}};
