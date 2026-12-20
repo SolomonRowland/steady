@@ -38,7 +38,7 @@ const STAGES={none:"None of these",preg2:"Pregnant, 2nd trimester",preg3:"Pregna
 const STAGE_KCAL={none:0,preg2:340,preg3:450,bf:400};
 
 const LS="steady.v1";
-const VERSION="5.13"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
+const VERSION="5.14"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
 function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,sleepQ:null,lesson:false,easy:false,feel:[],pd:[],tags:[],skip:false}}
 // Brings any saved state up to the current shape, so older saves keep working.
 function norm(s){
@@ -152,18 +152,22 @@ function ringsFor(d,dp,T){
 }
 const skipped=k=>!!(S.days[k]&&S.days[k].skip); // a day you marked as skipped: sick, travelling and the like
 function dayScore(k,T){const d=S.days[k];return d&&showedUp(k)?ringsFor(d,1,T).score:0}
-function status(per){
-  const T=calc(),t=TODAY();
-  if(per==="day"){const sc=rings().score;return{sc,i:tierOf(sc,true),gate:true,label:"today so far"}}
-  const n=per==="week"?7:30,since=Math.round((fromKey(t)-fromKey(S.profile.start))/864e5);
-  // In your first week or month there aren't enough days yet, so the average covers the days since you started, today included.
-  if(since<n){const all=Array.from({length:since+1},(_,i)=>addDays(t,-i)),ks=all.filter(k=>!skipped(k)),sc=ks.length?Math.round(ks.reduce((a,k)=>a+(k===t?rings().score:dayScore(k,T)),0)/ks.length):0;
-    return{sc,i:tierOf(sc,false),gate:false,early:true,shown:ks.filter(showedUp).length,n,label:since?`over your first ${since+1} days`:"on your first day"}}
-  const ks=Array.from({length:n},(_,i)=>addDays(t,-(i+1))),cnt=ks.filter(k=>!skipped(k));
-  const sc=cnt.length?Math.round(cnt.reduce((a,k)=>a+dayScore(k,T),0)/cnt.length):0,shown=ks.filter(k=>showedUp(k)||skipped(k)).length,gate=shown>=(per==="week"?7:27);
-  return{sc,i:tierOf(sc,gate),gate,shown,n,label:per==="week"?"over the last 7 days":"over the last 30 days"};
+// Steady status is earned over a month, not a day. The rings are for today; the status counts steady days.
+// A ring "counts" on a day when it reaches three-quarters of its target, and a steady day is one where all three count.
+// Status is the number of steady days in the last 30 (today included once it qualifies). Skipped days (sick,
+// travelling) lower the bar instead of counting against you. Nothing resets: an off day simply isn't a steady day.
+const RING_HIT=.75,MONTH=30;
+function dayHits(k,T){const d=S.days[k];if(!d||!showedUp(k))return[false,false,false];return ringsFor(d,1,T||calc()).R.map(x=>x[1]>=RING_HIT)}
+const isSteadyDay=(k,T)=>dayHits(k,T).every(Boolean);
+function status(){
+  const T=calc(),t=TODAY(),start=S.profile.start||t;
+  const days=Array.from({length:MONTH},(_,i)=>addDays(t,i-MONTH+1)).map(k=>{const h=dayHits(k,T);return{k,h,n:h.filter(Boolean).length,steady:h.every(Boolean),skip:skipped(k),pre:k<start,today:k===t}});
+  const steady=days.filter(d=>d.steady).length,skip=days.filter(d=>d.skip&&!d.steady).length;
+  const need=j=>Math.round(TIERS[j][1]*(MONTH-skip)/MONTH);
+  let i=0;TIERS.forEach((x,j)=>{if(steady>=need(j))i=j});
+  const rings=[0,1,2].map(r=>days.filter(d=>d.h[r]).length);
+  return{steady,skip,i,need,days,rings,next:i<4?{name:TIERS[i+1][0],left:need(i+1)-steady}:null,week:days.slice(-7).filter(d=>d.steady).length};
 }
-function tierOf(sc,gate){let i=0;TIERS.forEach((t,j)=>{if(sc>=t[1])i=j});return i===4&&!gate?3:i}
 function readiness(d=day()){
   const c=d.check;if(!c)return null;
   const sl=d.sleep?(d.sleep>=7?2:d.sleep>=6?1:0):1;

@@ -447,3 +447,21 @@ html.gate #app{visibility:hidden}
 /* full-screen sheets with a footer button: keep the button at the bottom of the screen even when the step is short */
 #sheet.full #sbody:has(> .sfoot){display:flex;flex-direction:column;flex:1}
 #sheet.full #sbody > .sfoot{margin-top:auto}
+
+/* 5.14 monthly Steady status */
+.ladn{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:12px;line-height:1.2;color:var(--mut);margin-top:-6px}
+.ladn span{display:flex;flex-direction:column;gap:1px}.ladn small{font-size:11.5px}.ladn span.on{color:var(--ink);font-weight:700}
+.month{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:10px}
+.month i,.mkey i{display:block;aspect-ratio:1;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
+.month i.s1,.mkey i.s1{background:color-mix(in srgb,var(--gold) 22%,var(--soft));border-color:transparent}
+.month i.s2,.mkey i.s2{background:color-mix(in srgb,var(--gold) 50%,var(--soft));border-color:transparent}
+.month i.s3,.mkey i.s3{background:var(--gold);border-color:transparent}
+.month i.sk,.mkey i.sk{background:repeating-linear-gradient(45deg,var(--soft) 0 3px,var(--line) 3px 6px)}
+.month i.pre{opacity:.35}
+.month i.td{outline:2px solid var(--ink);outline-offset:1px}
+.mkey{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mut)}
+.mkey span{display:flex;align-items:center;gap:6px}.mkey i{width:14px;height:14px;border-radius:4px}
+.rdays{display:grid;gap:10px;margin-top:10px}
+.rdays>div{display:grid;grid-template-columns:84px 1fr 28px;align-items:center;gap:10px;font-size:15px}
+.rdays .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.rdays .bar i{display:block;height:100%;border-radius:4px}
+.rdays b{text-align:right}

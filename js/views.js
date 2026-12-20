@@ -78,13 +78,21 @@ function ringSvg(R,score){
   return`<div class="rings"><svg viewBox="0 0 150 150">${R.map(([n,v,c],i)=>{const C=2*Math.PI*rs[i];return`<circle cx="75" cy="75" r="${rs[i]}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="12"/><circle cx="75" cy="75" r="${rs[i]}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*clamp(v,0,1)} ${C}" opacity="${v>0.01?1:0}"/>`}).join("")}</svg><div><b>${score}</b></div></div>`;
 }
 function statusCard(){
-  const per=S.stPer,st=status(per),t=TIERS[st.i],nx=TIERS[st.i+1];const gs=typeof isNew==="function"&&isNew()&&st.i===0;
-  const next=st.early&&st.sc>=88?`Your score is there. Steady is earned over a full ${per}, so keep showing up.`:st.i===4?"The gold standard. Keep showing up to hold it.":st.i===3&&st.sc>=88&&!st.gate?"Your score is there. Show up every day "+(per==="week"?"this week":"this month")+" to earn Steady.":"Earn "+nx[0]+" at "+nx[1]+(per==="day"?" today.":". Missed days count as zero, so showing up matters most.");
-  return`<div class="card status"><div class="st-top"><h3>Steady status</h3><div class="st-seg" role="group" aria-label="Status period">${["day","week","month"].map(p=>`<button data-a="stper" data-v="${p}" aria-pressed="${per===p}">${p[0].toUpperCase()+p.slice(1)}</button>`).join("")}</div></div>
-  <div class="medal"><div class="m" style="color:${t[2]}"><b>${st.sc}</b></div><div><h4>${gs?"Getting Started":t[0]}</h4><p class="mut" style="font-size:14px">${st.sc} of 100 ${st.label}</p></div></div>
-  <div class="ladder">${TIERS.map((x,j)=>`<div style="${j<=st.i?"background:"+TIERS[st.i][2]:""}"></div>`).join("")}</div>
-  <div class="ladl"><span class="${st.i===0&&!gs?"on":""}">${TIERS[0][0]}</span><span class="${st.i===4?"on":""}">${TIERS[4][0]}, the gold standard</span></div>
-  <p style="font-size:14px">${gs?"Your first week is for finding your rhythm. Log what you can and your status builds from here.":next} <button class="lnk" data-a="help" data-v="status">How it's scored</button></p></div>`;
+  const st=status(),t=TIERS[st.i],gs=typeof isNew==="function"&&isNew()&&st.i===0;
+  const next=st.i===4?"The gold standard. Keep your steady days coming to hold it.":st.next.left===1?`One more steady day to reach ${st.next.name}.`:`${st.next.left} more steady days to reach ${st.next.name}.`;
+  const cell=d=>`<i class="${d.pre?"pre":d.steady?"s3":d.skip?"sk":"s"+d.n}${d.today?" td":""}" title="${fmtShort(d.k)}"></i>`;
+  const RN=[["Activity","var(--r)"],["Nutrition","var(--g)"],["Recovery","var(--b)"]];
+  return`<div class="card status">
+  <div class="medal"><div class="m" style="color:${t[2]}"><b>${st.steady}</b></div><div><h4>${gs?"Getting Started":t[0]}</h4><p class="mut" style="font-size:14px">${st.steady} steady day${st.steady===1?"":"s"} in the last 30${st.skip?` · ${st.skip} skipped`:""}</p></div></div>
+  <div class="ladder">${TIERS.map((x,j)=>`<div style="${j<=st.i?"background:"+t[2]:""}"></div>`).join("")}</div>
+  <div class="ladn">${TIERS.map((x,j)=>`<span class="${j===st.i?"on":""}">${x[0]}<small>${j?st.need(j)+"+ days":""}</small></span>`).join("")}</div>
+  <p style="font-size:15px;margin-top:12px">${gs?"Your first weeks are for finding your rhythm. Each steady day moves you up, and a full month of them earns Steady.":next}</p>
+  <h3 style="margin-top:16px">Your last 30 days</h3>
+  <div class="month" aria-label="Last 30 days, oldest first">${st.days.map(cell).join("")}</div>
+  <div class="mkey"><span><i class="s3"></i>Steady day</span><span><i class="s2"></i>Two rings</span><span><i class="s1"></i>One ring</span><span><i class="sk"></i>Skipped</span></div>
+  <h3 style="margin-top:16px">Days each ring counted</h3>
+  <div class="rdays">${RN.map(([n,c],r)=>`<div><span>${n}</span><div class="bar"><i style="width:${st.rings[r]/30*100}%;background:${c}"></i></div><b>${st.rings[r]}</b></div>`).join("")}</div>
+  <p class="note">A ring counts when it reaches three-quarters of its goal. A steady day is one where all three count. Skipped days are left out, so they never count against you. <button class="lnk" data-a="help" data-v="status">How it works</button></p></div>`;
 }
 const FEELS=["Low energy","Headache","Bloated","Cravings","Trouble sleeping","Low mood","Achy or stiff","Poor focus"]; // keep an even number so the grid has no odd one out
 const SLEEPQ=["Poorly","OK","Well"];
@@ -96,10 +104,10 @@ const daysIn=()=>Math.round((fromKey(TODAY())-fromKey(S.profile.start||TODAY()))
 const isNew=()=>daysIn()<7;
 // One short line for the rings card that opens the full Steady status.
 function statusLine(){
-  const st=status(S.stPer),gs=isNew()&&st.i===0;
-  return`<button class="stline" data-a="status"><span class="dot" style="background:${gs?"var(--g)":TIERS[st.i][2]}"></span><span class="grow"><b>${gs?"Getting Started":TIERS[st.i][0]}</b><small>Steady status · ${st.sc} of 100</small></span>${svgI.chev}</button>`;
+  const st=status(),gs=isNew()&&st.i===0;
+  return`<button class="stline" data-a="status"><span class="dot" style="background:${gs?"var(--g)":TIERS[st.i][2]}"></span><span class="grow"><b>${gs?"Getting Started":TIERS[st.i][0]}</b><small>Steady status · ${st.steady} of 30 steady days</small></span>${svgI.chev}</button>`;
 }
-function statusSheet(){sheet("Steady status",statusCard(),b=>{b.onclick=e=>{const t=e.target.closest("[data-a]");if(!t)return;if(t.dataset.a==="stper"){S.stPer=t.dataset.v;statusSheet();render()}else if(t.dataset.a==="help")helpSheet(t.dataset.v)}})}
+function statusSheet(){sheet("Steady status",statusCard(),b=>{b.onclick=e=>{const t=e.target.closest("[data-a]");if(t&&t.dataset.a==="help")helpSheet(t.dataset.v)}})}
 // The one piece of advice Today shows: what Steady noticed in your logs, or else a single timely pointer.
 function oneAdvice(){
   const n=noticedCards();if(n)return n;
