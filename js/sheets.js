@@ -153,14 +153,38 @@ function aboutSheet(){
   <h3>Our promises</h3><ul class="ticks"><li>Free, with no ads and no premium tier.</li><li>No shame. No food is bad, and a missed day is just a missed day.</li><li>Targets from public health guidance, never crash diets.</li><li>Your data is yours. It stays on your device unless you choose to make an account.</li><li>Works fully with or without a watch.</li></ul></div>`,null,{back:settingsSheet});
 }
 function devicesSheet(){
-  sheet("Watches and devices",`<p>Optional. Steady works fully without a watch. Connecting one will fill in your steps, sleep, heart rate and workouts for you.</p><div class="card" style="padding:0 14px;margin-top:12px">${["Fitbit and Google","Apple Health and Apple Watch","Garmin","Oura","Whoop","Withings scales"].map(n=>`<div class="row"><div class="ico b">${svgI.heart}</div><div class="grow">${n}</div><span class="pill g">Coming with accounts</span></div>`).join("")}</div><p class="note">Connections need a Steady account to keep your sign-in safe, so they arrive with accounts. Until then, type in the numbers from your watch; it takes a few seconds.</p>`,null,{back:settingsSheet});
+  sheet("Watches and devices",`<p>Optional. Steady works fully without a watch. Connecting one will fill in your steps, sleep, heart rate and workouts for you.</p><div class="card" style="padding:0 14px;margin-top:12px">${["Fitbit and Google","Apple Health and Apple Watch","Garmin","Oura","Whoop","Withings scales"].map(n=>`<div class="row"><div class="ico b">${svgI.heart}</div><div class="grow">${n}</div><span class="pill g">Coming later</span></div>`).join("")}</div><p class="note">Connections need more work on our side and are planned for a later version. Until then, type in the numbers from your watch; it takes a few seconds.</p>`,null,{back:settingsSheet});
 }
 function remindersSheet(){
-  const N=S.profile.nudge,rows=[["live","Pointers on Today","Small, timely notes about water, sitting, protein and sleep"],["report","Weekly report","A card on Today each Monday"],["review","Monthly check-in","A card about every 30 days to refresh your weight, measurements and plan"],["weigh","Weigh-in reminder","A note when it's been 10 days"]];
-  sheet("Reminders",`<p>Gentle, few and fully in your control. Steady never nags.</p><div class="card" style="padding:0 14px;margin-top:12px">${rows.map(([k,n,t])=>`<label class="row" style="cursor:pointer"><div class="grow">${tc(n)}<small>${t}</small></div><input type="checkbox" class="sw" data-n="${k}" ${N[k]?"checked":""} aria-label="${n}"></label>`).join("")}</div>
-  <p class="note">These show inside the app. Phone notifications (morning check-in, stand-up nudges, wind-down) arrive with Steady accounts.</p>${foot("Save")}`,b=>{
-    b.onclick=e=>{if(!e.target.closest("[data-x=save]"))return;b.querySelectorAll("[data-n]").forEach(c=>N[c.dataset.n]=c.checked);render();settingsSheet();toast("Saved")}},{back:settingsSheet});
+  const N=S.profile.nudge,U=S.profile.push,rows=[["live","Pointers on Today","Small, timely notes about water, sitting, protein and sleep"],["report","Weekly report","A card on Today each Monday"],["review","Monthly check-in","A card about every 30 days to refresh your weight, measurements and plan"],["weigh","Weigh-in reminder","A note when it's been 10 days"]];
+  const cloud=typeof Cloud!=="undefined"&&Cloud.on,hr=h=>(h%12||12)+(h<12?" AM":" PM");
+  const pick=(id,v,from,to)=>`<select class="in hsel" id="${id}" aria-label="Time">${Array.from({length:to-from+1},(_,i)=>from+i).map(h=>`<option value="${h}" ${h===+v?"selected":""}>${hr(h)}</option>`).join("")}</select>`;
+  const prow=(k,n,t,sel)=>`<div class="row prow"><div class="grow">${tc(n)}<small>${t}</small><div class="hsels">${sel}</div></div><input type="checkbox" class="sw" data-p="${k}" ${U[k]?"checked":""} aria-label="${n}"></div>`;
+  const phone=!cloud?"":`<h3 style="margin-top:20px">On your phone</h3><div id="pbox"><p class="mut" style="font-size:15px">Checking…</p></div>`;
+  sheet("Reminders",`<p>Gentle, few and fully in your control. Steady never nags.</p><h3 style="margin-top:16px">Inside the app</h3><div class="card" style="padding:0 14px;margin-top:8px">${rows.map(([k,n,t])=>`<label class="row" style="cursor:pointer"><div class="grow">${tc(n)}<small>${t}</small></div><input type="checkbox" class="sw" data-n="${k}" ${N[k]?"checked":""} aria-label="${n}"></label>`).join("")}</div>${phone}${foot("Save")}`,b=>{
+    const box=b.querySelector("#pbox");let st="off";
+    const draw=async()=>{
+      if(!box)return;
+      if(!Cloud.user){box.innerHTML=`<p class="note" style="margin-top:8px">Phone notifications need an account, so Steady knows where to send them. Sign in under Settings, Account.</p>`;return}
+      st=await Cloud.pushState();if(!box.isConnected)return;
+      if(st==="unsupported"){box.innerHTML=`<p class="note" style="margin-top:8px">${/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone?"On an iPhone, notifications only work when Steady is opened from its Home Screen icon. In Safari, tap Share, then Add to Home Screen, then open Steady from the new icon and come back here.":"This browser can't show notifications from Steady."}</p>`;return}
+      box.innerHTML=`<div class="card" style="padding:0 14px;margin-top:8px"><div class="row"><div class="grow">${tc("Notifications on this device")}<small id="pst">${st==="on"?"On":st==="blocked"?"Blocked in this device's settings":"Off"}</small></div>${st==="blocked"?"":`<button class="btn sm ${st==="on"?"":"pri"}" type="button" data-x="ptog">${st==="on"?"Turn off":"Turn on"}</button>`}</div>
+      ${prow("morning","Morning check-in","Skipped on days you've already opened Steady",pick("p_mh",U.mh,4,11))}
+      ${prow("move","Stand-up nudges","About every two hours on weekdays, between",pick("p_from",U.from,5,14)+`<span class="mut">and</span>`+pick("p_to",U.to,12,22))}
+      ${prow("wind","Wind-down","A nudge to start slowing down for sleep",pick("p_wh",U.wh,18,23))}</div>
+      ${st==="blocked"?`<p class="note">To allow them, open your device's Settings, find Steady under Notifications, and turn on Allow Notifications.</p>`:st==="on"?`<button class="btn full" type="button" style="margin-top:12px" data-x="ptest">Send me a test</button>`:`<p class="note">Turn notifications on for this device, then choose which ones you want. Each device is switched on separately.</p>`}`;
+      titles(box);
+    };
+    const keep=()=>{if(!box||!box.querySelector("[data-p]"))return;box.querySelectorAll("[data-p]").forEach(c=>U[c.dataset.p]=c.checked);U.mh=+box.querySelector("#p_mh").value;U.from=+box.querySelector("#p_from").value;U.to=Math.max(+box.querySelector("#p_to").value,U.from+2);U.wh=+box.querySelector("#p_wh").value;try{U.tz=Intl.DateTimeFormat().resolvedOptions().timeZone||U.tz}catch(e){}};
+    draw();
+    b.onclick=async e=>{
+      const x=e.target.closest("[data-x]");if(!x)return;const a=x.dataset.x;
+      if(a==="save"){b.querySelectorAll("[data-n]").forEach(c=>N[c.dataset.n]=c.checked);keep();save();render();settingsSheet();toast("Saved")}
+      else if(a==="ptog"){x.disabled=true;keep();try{if(st==="on"){await Cloud.pushOff();toast("Notifications are off on this device")}else{await Cloud.pushOn();save();Cloud.push(true);toast("Notifications are on")}}catch(err){toast(Cloud.msg(err))}draw()}
+      else if(a==="ptest"){x.disabled=true;keep();save();try{await Cloud.push(true);const r=await Cloud.pushTest();toast(r.sent?"Sent. It should arrive in a few seconds.":"Nothing was sent. Turn notifications off and on again, then retry.")}catch(err){toast("The test couldn't be sent. "+Cloud.msg(err))}x.disabled=false}
+    }},{back:settingsSheet});
 }
+
 function habitsSheet(bk,off){if(typeof bk!=="function")bk=null;
   const P=S.profile;off=Array.isArray(off)?off:P.habOff.slice(); // switches are a draft until Save
   sheet("Daily habits",`<p class="mut" style="font-size:15px">Keep the list short. Three or four habits you actually do beat ten you don't.</p>
@@ -213,7 +237,7 @@ function settingsGroup(g){SETG=g;
 }
 function settingsRest(){const P=S.profile,T=calc();return[
   [["kb",svgI.book,"Knowledge base","Food, movement, sleep, your body and your numbers, in plain words","b"],["help",svgI.help,"Help center","How to use every part of Steady","b"],["about",svgI.heart,"About Steady",TAGLINE,"b"],["why",svgI.star,"How Steady is different","Free, no ads, and the best of other apps","b"]],
-  [["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming with accounts"]],
+  [["reminders",svgI.bell,"Reminders","Gentle and optional"],["theme",svgI.sun,"Appearance",{auto:"Match my device",light:"Light",dark:"Dark"}[P.theme]],["units",svgI.ruler,"Units",US()?"Pounds and inches":"Kilograms and centimeters"],["devices",svgI.pulse,"Watches and devices","Optional. Coming later"]],
   [["versions",svgI.down,"App versions","Version "+VERSION+". Update the app and see what changed","p"],["setup",svgI.reset,"Guided setup","Walk through your details and rebuild your plan","p"],["backup",svgI.copy,"Back up or restore",typeof Cloud!=="undefined"&&Cloud.user?"Copy your data out, or paste a backup in":"Saved on this device only","p"],["fresh",svgI.trash,"Delete everything","Erases your logs and profile from this device","p"]],
   `<p class="note">Steady sets ${T.kcal.toLocaleString()} calories and ${T.protein} g protein a day for you. General guidance, not medical advice. Version ${VERSION}.</p>`]}
 // One entry point for every settings row, also used by search and the Plan tab
