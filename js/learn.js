@@ -112,6 +112,7 @@ function searchActions(){
    ["Units","pounds kilograms metric inches centimeters lb kg",set("units")],
    ["Watches and devices","fitbit apple watch garmin oura whoop sync connect",set("devices")],
    ["Guided setup","questionnaire setup get started rebuild plan walk through",set("setup")],
+   ["Account and sync","account sign in login log in password sync devices cloud create",set("account")],
    ["Back up or restore","backup export import data save copy transfer",set("backup")],
    ["Delete everything","delete clear reset remove erase start over wipe",set("fresh")],
    ["App versions and updates","update version new latest refresh reload history changes what's new",set("versions")],
