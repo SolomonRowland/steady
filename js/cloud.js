@@ -30,7 +30,7 @@ const Cloud=(()=>{
   };
 
   C.signIn=(email,pw)=>C.sb.auth.signInWithPassword({email,password:pw}).then(ok);
-  C.signUp=(email,pw)=>C.sb.auth.signUp({email,password:pw,options:{emailRedirectTo:appUrl()}}).then(ok);
+  C.signUp=(email,pw,name)=>C.sb.auth.signUp({email,password:pw,options:{emailRedirectTo:appUrl(),data:name?{name}:{}}}).then(ok);
   C.reset=email=>C.sb.auth.resetPasswordForEmail(email,{redirectTo:appUrl()}).then(ok);
   C.newPassword=pw=>C.sb.auth.updateUser({password:pw}).then(ok);
   C.signOut=async()=>{clearTimeout(timer);try{await C.push(true)}catch(e){}try{await C.pushOff()}catch(e){}await C.sb.auth.signOut();C.user=null;set("out")};
@@ -123,26 +123,28 @@ const Cloud=(()=>{
 })();
 
 /* ----- account screens ----- */
-function accountSheet(mode="in"){
+function accountSheet(mode="in",keep={}){
   if(!Cloud.on)return sheet("Account",`<p>Accounts aren't available right now. Your data is saved on this device.</p>`,null,{back:settingsSheet});
   if(Cloud.user)return signedInSheet();
-  const up=mode==="up";
-  sheet(up?"Create account":"Sign in",`<p class="mut" style="font-size:15px">${up?"An account keeps a copy of your Steady data and brings it to your other devices. What's on this device comes with you.":"Sign in to bring your Steady data to this device."}</p>
-  <form id="acf"><label class="f" for="ace">Email</label><input class="in" id="ace" type="email" autocomplete="email" autocapitalize="off" required>
+  const up=mode==="up",v=k=>esc(keep[k]||"");
+  sheet(up?"Create account":"Sign in",`<div class="acbrand"><img src="icons/icon-192.png" alt="" width="84" height="84"><div class="acname">Steady</div><p>${up?"Keep your data safe and use it on all your devices.":"Welcome back."}</p></div>
+  <div class="st-seg wide two" role="group" aria-label="Sign in or create an account"><button type="button" data-x="in" aria-pressed="${!up}">Sign in</button><button type="button" data-x="up" aria-pressed="${up}">Create account</button></div>
+  <form id="acf">${up?`<label class="f" for="acn">Your name</label><input class="in" id="acn" type="text" autocomplete="name" autocapitalize="words" maxlength="60" value="${esc(keep.name!==undefined?keep.name:S.profile.name||"")}" required>`:""}
+  <label class="f" for="ace">Email address</label><input class="in" id="ace" type="email" autocomplete="email" autocapitalize="off" value="${v("email")}" required>
   <label class="f" for="acp">Password</label><input class="in" id="acp" type="password" autocomplete="${up?"new-password":"current-password"}" minlength="8" required>
-  ${up?`<p class="note" style="margin-top:4px">At least 8 characters.</p>`:""}</form>
+  ${up?`<p class="note" style="margin-top:4px">At least 8 characters. What's already on this device comes with you.</p>`:""}</form>
   <p id="acm" class="note" role="status"></p>
-  <div style="display:grid;gap:4px;margin-top:6px"><button class="lnk" type="button" data-x="swap" style="text-align:left">${up?"I already have an account":"Create a new account"}</button>${up?"":`<button class="lnk" type="button" data-x="forgot" style="text-align:left">I forgot my password</button>`}</div>
+  ${up?"":`<button class="lnk" type="button" data-x="forgot" style="text-align:left;margin-top:6px">I forgot my password</button>`}
   ${foot(up?"Create account":"Sign in","acf")}`,b=>{
-    const say=t=>{b.querySelector("#acm").textContent=t},em=()=>b.querySelector("#ace").value.trim(),btn=b.querySelector(".sfoot .btn");
-    b.querySelector("[data-x=swap]").onclick=()=>accountSheet(up?"in":"up");
+    const say=t=>{b.querySelector("#acm").textContent=t},em=()=>b.querySelector("#ace").value.trim(),nm=()=>{const n=b.querySelector("#acn");return n?n.value.trim():undefined},btn=b.querySelector(".sfoot .btn");
+    b.querySelectorAll(".st-seg [data-x]").forEach(t=>t.onclick=()=>{if((t.dataset.x==="up")!==up)accountSheet(t.dataset.x,{email:em(),name:nm()!==undefined?nm():keep.name})});
     const fg=b.querySelector("[data-x=forgot]");if(fg)fg.onclick=async()=>{if(!em())return say("Type your email above first, then tap this again.");try{await Cloud.reset(em());say("Check your email for a link to set a new password.")}catch(e){say(Cloud.msg(e))}};
-    b.querySelector("#acf").onsubmit=async e=>{e.preventDefault();const pw=b.querySelector("#acp").value;if(up&&pw.length<8)return say("Choose a password with at least 8 characters.");
+    b.querySelector("#acf").onsubmit=async e=>{e.preventDefault();const pw=b.querySelector("#acp").value;if(up&&!nm())return say("Add your name.");if(up&&pw.length<8)return say("Choose a password with at least 8 characters.");
       btn.disabled=true;say(up?"Creating your account…":"Signing in…");
-      try{if(up){const r=await Cloud.signUp(em(),pw);if(!r.session){btn.disabled=false;return say("Almost there. Open the email Steady just sent to "+em()+" and tap the link to confirm. Then come back and sign in.")}}else await Cloud.signIn(em(),pw);
+      try{if(up){if(nm()!==S.profile.name){S.profile.name=nm();save();render()}const r=await Cloud.signUp(em(),pw,nm());if(!r.session){btn.disabled=false;return say("Almost there. Open the email Steady just sent to "+em()+" and tap the link to confirm. Then come back and sign in.")}}else await Cloud.signIn(em(),pw);
         closeSheet();toast(up?"Account created":"Signed in")}
       catch(err){btn.disabled=false;say(Cloud.msg(err))}};
-  },{back:settingsSheet});
+  },{back:settingsSheet,full:true});
 }
 function signedInSheet(){
   sheet("Account",`<div class="card"><div class="ready"><div class="ico">${svgI.user}</div><div class="grow"><h3 style="word-break:break-all;text-transform:none">${esc(Cloud.user.email||"")}</h3><small class="mut" style="font-size:14px" id="acst">${esc(Cloud.label())}</small></div></div></div>
