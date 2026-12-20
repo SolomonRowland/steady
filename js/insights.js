@@ -5,13 +5,15 @@ const mondayOf=k=>addDays(k,-((fromKey(k).getDay()+6)%7));
 const lastWeekEnd=()=>addDays(mondayOf(TODAY()),-1);
 
 // Stats for the 7 days ending on `end`
+// Colour for a week's count of steady days, on the same scale as the monthly status (about 1.4 levels a week).
+const weekColor=n=>n>=6?"var(--gold)":n>=5?"var(--r)":n>=3?"var(--g)":n>=2?"var(--b)":"var(--mut)";
 function weekStats(end){
   const T=calc(),ks=Array.from({length:7},(_,i)=>addDays(end,i-6)),ds=ks.filter(showedUp).map(k=>S.days[k]);
   const fd=ds.map(totals).filter(t=>t.k>=600),pos=f=>ds.map(f).filter(v=>v>0);
   const feels={};ds.forEach(d=>d.feel.forEach(f=>feels[f]=(feels[f]||0)+1));
   const ck=ds.map(d=>d.check).filter(Boolean),wf=ds.flatMap(d=>d.work.map(w=>w.feel));
   const ws=S.weights.filter(w=>w.d>=addDays(end,-14)&&w.d<=end),span=ws.length>1?(fromKey(ws[ws.length-1].d)-fromKey(ws[0].d))/864e5:0;
-  return{T,end,ks,shown:ds.length,foodDays:fd.length,cal:r0(avgOf(fd.map(t=>t.k))),pro:r0(avgOf(fd.map(t=>t.p))),fib:r0(avgOf(fd.map(t=>t.fb))),
+  return{T,end,ks,shown:ds.length,steady:ks.filter(k=>isSteadyDay(k,T)).length,foodDays:fd.length,cal:r0(avgOf(fd.map(t=>t.k))),pro:r0(avgOf(fd.map(t=>t.p))),fib:r0(avgOf(fd.map(t=>t.fb))),
     whole:fd.length?avgOf(fd.map(t=>t.wk/t.k)):0,water:r1(avgOf(pos(d=>d.water))),steps:r0(avgOf(pos(d=>d.steps))),stepDays:pos(d=>d.steps).length,
     sleep:r1(avgOf(pos(d=>d.sleep))),sit:r1(avgOf(pos(d=>d.sit))),breaks:r1(avgOf(ds.map(d=>d.breaks))),am:r0(ds.reduce((s,d)=>s+actMin(d),0)),
     str:ds.filter(d=>d.work.some(w=>w.cat==="Strength")).length,stress:ck.filter(c=>c.stress===2).length,lowE:ck.filter(c=>c.energy===0).length,
@@ -103,11 +105,11 @@ function sugCards(){
 
 const weekLabel=end=>fmtShort(addDays(end,-6))+" to "+fmtShort(end);
 function reportSheet(end=lastWeekEnd()){
-  const W=weekStats(end),T=W.T,gate=W.shown>=7,ti=TIERS[tierOf(W.score,gate)],C=contributors(W),L=suggestions(W),wn=wins(W),ca=cautions(W);
+  const W=weekStats(end),T=W.T,wc=weekColor(W.steady),C=contributors(W),L=suggestions(W),wn=wins(W),ca=cautions(W);
   if(end===lastWeekEnd()){S.rep.seen=end;save()}
   const kv=[[W.shown+" of 7","days you showed up"],[W.am+" min","active, goal 150"],[W.str+" of "+T.strengthDays,"strength days"],[W.sleep?W.sleep+" h":"–","average sleep"],[W.cal?W.cal.toLocaleString():"–","average calories"],[W.pro?W.pro+" g":"–","average protein"],[W.steps?W.steps.toLocaleString():"–","average steps"],[W.dw!=null?(W.dw<=0?"−":"+")+Math.abs(r1(wt(W.dw)))+" "+wU():"–","weight, two weeks"]];
   sheet("Weekly report",`<p class="mut" style="font-size:14px">${weekLabel(end)}</p>
-  <div class="medal" style="margin:10px 0 14px"><div class="m" style="color:${ti[2]}"><b>${W.score}</b></div><div><h4>${ti[0]}</h4><p class="mut" style="font-size:14px">Steady status for the week</p></div></div>
+  <div class="medal" style="margin:10px 0 14px"><div class="m" style="color:${wc}"><b>${W.steady}</b></div><div><h4>${W.steady} of 7 steady days</h4><p class="mut" style="font-size:14px">Each one counts toward your monthly Steady status</p></div></div>
   <div class="kv">${kv.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>
   ${!W.shown?`<p style="margin-top:14px">Nothing was logged this week. That happens. Life has seasons, and the next day you show up counts just as much.</p>`:""}
   ${wn.length?`<h3 style="margin-top:18px">What went well</h3><ul class="ticks">${wn.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
@@ -124,7 +126,7 @@ function planReports(){
   <p style="margin-top:12px;font-size:15px">${W.T.A?`Steady compared ${W.T.A.n} days of meals with your weigh-ins. You really burn about <b>${W.T.A.est.toLocaleString()}</b> calories a day (the formula guessed ${W.T.formula.toLocaleString()}), so your target is now <b>${W.T.kcal.toLocaleString()}</b>.`:`Log meals and weigh in for about two weeks and Steady will measure what you really burn, then adjust your calorie target.`}</p>
   <button class="btn full" style="margin-top:12px" data-a="recap">Copy a recap to share</button></div>
   <h2>Weekly reports</h2>
-  ${ends.length?`<div class="card" style="padding:0 14px">${ends.map(e=>{const w=weekStats(e),ti=TIERS[tierOf(w.score,w.shown>=7)];return`<button class="rowb" data-a="report" data-v="${e}"><div class="ico" style="background:none;border:2.5px solid ${ti[2]};color:var(--ink);border-radius:50%;font-weight:800;font-size:14px">${w.score}</div><div class="grow">${weekLabel(e)}<small class="mut" style="display:block;font-size:14px">${ti[0]} · showed up ${w.shown} of 7${e===lastWeekEnd()&&S.rep.seen!==e?" · new":""}</small></div>${svgI.chev}</button>`}).join("")}</div>`:`<div class="card"><p class="empty">Your first report arrives on Monday, after your first week.</p></div>`}
+  ${ends.length?`<div class="card" style="padding:0 14px">${ends.map(e=>{const w=weekStats(e),wc=weekColor(w.steady);return`<button class="rowb" data-a="report" data-v="${e}"><div class="ico" style="background:none;border:2.5px solid ${wc};color:var(--ink);border-radius:50%;font-weight:800;font-size:14px">${w.steady}</div><div class="grow">${weekLabel(e)}<small class="mut" style="display:block;font-size:14px">${w.steady} of 7 steady days · showed up ${w.shown} of 7${e===lastWeekEnd()&&S.rep.seen!==e?" · new":""}</small></div>${svgI.chev}</button>`}).join("")}</div>`:`<div class="card"><p class="empty">Your first report arrives on Monday, after your first week.</p></div>`}
   <p class="note">A new report is ready each Monday. It shows what went well, what may be behind how you felt, and changes you can accept or skip.</p>`;
 }
 async function copyRecap(end=TODAY()){
