@@ -108,7 +108,7 @@ const secHead=(t,tab)=>`<div class="h2row"><h2>${t}</h2><button class="lnk" data
 // Days since you started. The first week is treated as getting started: softer words, no empty charts.
 const daysIn=()=>Math.round((fromKey(TODAY())-fromKey(S.profile.start||TODAY()))/864e5);
 const isNew=()=>daysIn()<7;
-// A slim banner at the top of Today. One glance at your Steady status; a tap opens the details.
+// A slim banner just above the rings on Today. One glance at your Steady status; a tap opens the details.
 function statusLine(){
   const st=status(),gs=isNew()&&st.i===0,c=gs?"var(--g)":TIERS[st.i][2];
   return`<button class="stline" data-a="status" aria-label="Steady status: ${gs?"Getting Started":TIERS[st.i][0]}. Open details"><span class="dot" style="background:${c}"></span><span class="grow">Steady Status: <b>${gs?"Getting Started":TIERS[st.i][0]}</b></span>${svgI.chev}</button>`;
@@ -138,9 +138,10 @@ function vToday(){
     [d.steps>=T.steps,"Steps",d.steps.toLocaleString()+" of "+T.steps.toLocaleString(),'data-a="num" data-f="steps" data-l="Steps"',`<button class="btn sm" data-a="inc" data-f="steps" data-v="1000" aria-label="Add 1,000 steps">+1,000</button>`],
     [d.breaks>=6,"Stand-up breaks",d.breaks+" so far · two minutes each",'data-a="tab" data-v="recovery"',`<button class="btn sm" data-a="inc" data-f="breaks" data-v="1" aria-label="Add a stand-up break">+1</button>`]].filter(Boolean);
   const left=agenda.filter(a=>!a[0]).length,notes=dayNotes(d),adv=isT&&!notes.adj.length?(noticedCards()||(notes.tip?"":oneAdvice())):"";
-  return(isT?statusLine():"")+dateBar()+`
+  return dateBar()+`
   <h1>${isT?greet+name:fmtDay(CUR())}</h1>
   ${isT?todayCards():`<p class="note" style="margin:-6px 0 12px">You're filling in an earlier day. Everything you log here counts toward your week.</p>`}
+  ${isT?statusLine():""}
   <div class="card hero">${ringSvg(G.R,G.score)}
     <div class="legend">${G.R.map(([n,v,c],i)=>`<button data-a="tab" data-v="${tabs[i]}" aria-label="${n}, ${r0(v*100)} percent. Open ${n}"><i style="background:${c}"></i>${n}<span>${r0(v*100)}%</span>${svgI.chev}</button>`).join("")}</div>
   </div>
