@@ -211,6 +211,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.15",["Steady status now sits in a small banner at the top of Today. Tap it to see the details","The 30-day grid on the status page uses Steady's greens"]],
  ["5.14",["Steady status is now earned over a month: it counts your steady days, the days all three rings reach three-quarters, in the last 30","The status page shows your last 30 days at a glance, how often each ring counted, and how many more steady days the next level needs","Weekly reports show how many of the 7 days were steady days"]],
   ["5.13",["A new sign-in page: Create Account or Sign In, Show password, and Forgot Your Password","Once you have signed in, Steady opens straight to your day","New accounts go straight into a cleaner, step-by-step questionnaire with a progress bar"]],
   ["5.12",["Steady opens on the sign-in page when you are not signed in"]],
