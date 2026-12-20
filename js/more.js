@@ -212,6 +212,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.21",["The Steady Status banner now sits just above your rings"]],
  ["5.20",["The unfilled part of each ring is lighter","The rings card on Today is shorter: rings on the left, and Activity, Nutrition and Recovery as small cards on the right. Tap one to open that tab"]],
  ["5.19",["Each ring now starts where its colour starts in the Steady logo and fills clockwise to a full circle","Pull to refresh now just shows the version number"]],
  ["5.18",["Articles and help pages you open from a tab, a card or search now close with an X. From Settings they still step back to where you were"]],
