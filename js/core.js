@@ -38,7 +38,7 @@ const STAGES={none:"None of these",preg2:"Pregnant, 2nd trimester",preg3:"Pregna
 const STAGE_KCAL={none:0,preg2:340,preg3:450,bf:400};
 
 const LS="steady.v1";
-const VERSION="5.16"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
+const VERSION="5.17"; // shown on the welcome page and in Settings, so it is easy to tell which build a device has
 function newDay(){return{foods:[],water:0,steps:0,sleep:0,sit:0,breaks:0,work:[],hab:{},done:false,check:null,sleepQ:null,lesson:false,easy:false,feel:[],pd:[],tags:[],skip:false}}
 // Brings any saved state up to the current shape, so older saves keep working.
 function norm(s){
@@ -50,7 +50,7 @@ function norm(s){
   P.push=Object.assign({morning:true,mh:7,move:true,from:9,to:17,wind:true,wh:21,tz:""},P.push);
   P.labU=P.labU||(P.units==="us"?"mg":"mmol");P.start=P.start||t;P.reviewed=P.reviewed||P.start;
   s.weights=s.weights||[];s.meas=s.meas||[];s.labs=s.labs||[];s.myFoods=s.myFoods||[];s.meals=s.meals||[];s.routines=s.routines||[];
-  s.sug=s.sug||{off:{},log:[]};s.rep=s.rep||{};if(s.intro==null)s.intro=P.setup||Object.keys(s.days||{}).length>0;s.mealNo=s.mealNo||[];s.planTab=s.planTab||"plan";s.stPer=s.stPer||"week";s.lib=s.lib||"All";
+  s.sug=s.sug||{off:{},log:[]};s.rep=s.rep||{};if(s.intro==null)s.intro=P.setup||Object.keys(s.days||{}).length>0;s.mealNo=s.mealNo||[];s.planTab=s.planTab||"plan";s.sub=s.sub||{};s.stPer=s.stPer||"week";s.lib=s.lib||"All";
   if(!s.meas.length){s.weights.forEach(w=>{if(w.waist)s.meas.push({d:w.d,waist:w.waist})});if(!s.meas.length&&P.waist&&!P.waistGuess)s.meas.push({d:P.start,waist:P.waist})}
   // The starting point is recorded once and never changes; the profile itself follows the latest logs.
   if(!P.base){const w0=s.weights[0],m0=s.meas[0];P.base={d:w0?w0.d:P.start,kg:w0?w0.kg:P.kg,meas:m0?Object.assign({},m0):{}}}
@@ -67,7 +67,7 @@ function load(){try{const j=JSON.parse(localStorage.getItem(LS));if(j&&j.v===1&&
 /* Saving. Every save goes to this device. For sync (cloud.js) each day carries the time it last changed (d.at),
    and everything that isn't a day shares one stamp (S.pat). Two devices can then be combined day by day,
    so a phone that was only looked at never overwrites what another one logged. */
-const UI_KEYS=["days","at","pat","tab","planTab","stPer","lib","uid"]; // not compared: the days, the stamps, and which screen you're on
+const UI_KEYS=["days","at","pat","tab","planTab","sub","stPer","lib","uid"]; // not compared: the days, the stamps, and which screen you're on
 let snap=null;
 const dayJson=d=>{const a=d.at;delete d.at;const j=JSON.stringify(d);if(a)d.at=a;return j};
 function stamp(quiet){

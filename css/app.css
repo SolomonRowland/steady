@@ -473,3 +473,6 @@ html.gate #app{visibility:hidden}
 .stepper .btn:disabled{opacity:.4}
 .stepper output{font-size:22px;font-weight:700}
 #amtk{margin-top:8px}
+
+/* 5.17 sub-tabs on Activity, Nutrition and Recovery */
+.st-seg.sub{margin:0 0 14px}

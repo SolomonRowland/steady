@@ -26,26 +26,26 @@ function vRecovery(){
   const T=calc(),d=day(),isT=CUR()===TODAY(),r=readiness(d);
   const sl=last30().map(k=>S.days[k]?S.days[k].sleep||0:0),lg=sl.filter(v=>v>0),l7=sl.slice(-7).filter(v=>v>0);
   const qs=last30().map(k=>S.days[k]&&S.days[k].sleepQ).filter(q=>q!=null),well=qs.filter(q=>q===2).length;
-  return dateBar()+`<h1>Recovery</h1>
-  <div class="card"><div class="kv"><div><b>${d.sleep||"–"} <small class="mut" style="font-size:14px;font-weight:500">of ${T.sleep} h</small></b><span>${isT?"last night":"the night before"}${d.sleepQ!=null?", slept "+SLEEPQ[d.sleepQ].toLowerCase():""}</span>${bar(d.sleep,T.sleep,"var(--b)")}</div><div><b>${l7.length?r1(avgOf(l7)):"–"} <small class="mut" style="font-size:14px;font-weight:500">h</small></b><span>7-day average</span>${bar(l7.length?avgOf(l7):0,T.sleep,"var(--b)")}</div></div>
-  <button class="btn ${d.sleep?"":"pri"} full" style="margin-top:12px" data-a="sleep">${d.sleep?"Edit sleep":"Log sleep"}</button></div>
-  <h2>Sleep, last 30 days</h2>
-  <div class="card">${lg.length?monthBars(sl,T.sleep,"var(--b)")+`<p class="note">${lg.length} night${lg.length===1?"":"s"} logged, averaging ${r1(avgOf(lg))} hours. ${lg.filter(v=>v>=7).length} at 7 hours or more.${qs.length?" You slept well on "+well+" of "+qs.length+".":""}</p>`:`<p class="empty">No sleep logged yet. Add last night's to start your history.</p>`}</div>
-  ${feelTrend()}
-  <h2>Readiness</h2>
-  <div class="card">${r?`<div class="ready"><div class="ico ${r.k?"":"p"}">${svgI.heart}</div><div class="grow"><h3>${r.l}</h3><small class="mut" style="font-size:14px">${r.s}</small></div></div>`:`<div class="ready"><div class="ico b">${svgI.heart}</div><div class="grow"><h3>No check-in yet</h3><small class="mut" style="font-size:14px">Your check-in and sleep set your readiness for the day.</small></div><button class="btn sm pri" data-a="checkin">Check in</button></div>`}</div>
-  <h2>Sitting and breaks</h2>
-  <div class="card"><div class="kv"><div><b>${d.breaks}</b><span>stand-up breaks ${isT?"today":"that day"}</span></div><div><b>${d.sit||0} h</b><span>sitting, aim under ${T.sitGoal} h</span></div></div>
-  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" style="flex:1" data-a="inc" data-f="breaks" data-v="1">Add a break</button><button class="btn" style="flex:1" data-a="inc" data-f="sit" data-v="1" aria-label="Add one hour of sitting">+1 h sitting</button><button class="btn" data-a="num" data-f="sit" data-l="Hours sitting">Edit</button></div>
-  <p class="note">Stand-up breaks fill the other half of your Recovery ring. Two minutes every 30 to 60 minutes is enough.</p></div>
-  <h2>Wind down</h2>
-  <div class="card" style="padding:0 14px">
+  const sb=subOf("recovery"),top=dateBar()+`<h1>Recovery</h1>`+subBar("recovery");
+  if(sb==="calm")return top+`<div class="card" style="padding:0 14px">
    ${rowBtn('data-a="breathe"',svgI.wind,"One-minute calm","Breathe in for 4, out for 6","b")}
    ${rowBtn('data-a="kb" data-v="sleephabits"',svgI.clock,"Sleeping better","Habits that make sleep come easier","b")}
    ${rowBtn('data-a="kb" data-v="sleep"',svgI.moon,"How much sleep you need","And why it matters","b")}
    ${rowBtn('data-a="kb" data-v="recovery"',svgI.heart,"Rest and recovery","Why easy days make you fitter","b")}
    ${rowBtn('data-a="kb" data-v="stress"',svgI.smile,"Stress","What helps, in plain words","b")}
   </div>`;
+  if(sb==="hist")return top+`<h2 style="margin-top:4px">Sleep, last 30 days</h2>
+  <div class="card">${lg.length?monthBars(sl,T.sleep,"var(--b)")+`<p class="note">${lg.length} night${lg.length===1?"":"s"} logged, averaging ${r1(avgOf(lg))} hours. ${lg.filter(v=>v>=7).length} at 7 hours or more.${qs.length?" You slept well on "+well+" of "+qs.length+".":""}</p>`:`<p class="empty">No sleep logged yet. Add last night's to start your history.</p>`}</div>
+  ${feelTrend()}`;
+  return top+`
+  <div class="card"><div class="kv"><div><b>${d.sleep||"–"} <small class="mut" style="font-size:14px;font-weight:500">of ${T.sleep} h</small></b><span>${isT?"last night":"the night before"}${d.sleepQ!=null?", slept "+SLEEPQ[d.sleepQ].toLowerCase():""}</span>${bar(d.sleep,T.sleep,"var(--b)")}</div><div><b>${l7.length?r1(avgOf(l7)):"–"} <small class="mut" style="font-size:14px;font-weight:500">h</small></b><span>7-day average</span>${bar(l7.length?avgOf(l7):0,T.sleep,"var(--b)")}</div></div>
+  <button class="btn ${d.sleep?"":"pri"} full" style="margin-top:12px" data-a="sleep">${d.sleep?"Edit sleep":"Log sleep"}</button></div>
+  <h2>Readiness</h2>
+  <div class="card">${r?`<div class="ready"><div class="ico ${r.k?"":"p"}">${svgI.heart}</div><div class="grow"><h3>${r.l}</h3><small class="mut" style="font-size:14px">${r.s}</small></div></div>`:`<div class="ready"><div class="ico b">${svgI.heart}</div><div class="grow"><h3>No check-in yet</h3><small class="mut" style="font-size:14px">Your check-in and sleep set your readiness for the day.</small></div><button class="btn sm pri" data-a="checkin">Check in</button></div>`}</div>
+  <h2>Sitting and breaks</h2>
+  <div class="card"><div class="kv"><div><b>${d.breaks}</b><span>stand-up breaks ${isT?"today":"that day"}</span></div><div><b>${d.sit||0} h</b><span>sitting, aim under ${T.sitGoal} h</span></div></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" style="flex:1" data-a="inc" data-f="breaks" data-v="1">Add a break</button><button class="btn" style="flex:1" data-a="inc" data-f="sit" data-v="1" aria-label="Add one hour of sitting">+1 h sitting</button><button class="btn" data-a="num" data-f="sit" data-l="Hours sitting">Edit</button></div>
+  <p class="note">Stand-up breaks fill the other half of your Recovery ring. Two minutes every 30 to 60 minutes is enough.</p></div>`;
 }
 
 /* ----- the morning page: one short screen on the first open of the day. Sleep, how you feel, and anything different about today. ----- */
@@ -212,6 +212,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.17",["Activity, Nutrition and Recovery each split into three short pages: Today, then Workouts, Meals or Wind Down, then History. Less scrolling to find things"]],
  ["5.16",["Adding food now has a Breakfast, Lunch, Dinner and Snacks switch at the top, so you can log any meal at any time","Tap a food you logged to change how much you had with − and +","Every record you log now shows a quick Undo"]],
  ["5.15",["Steady status now sits in a small banner at the top of Today. Tap it to see the details","The 30-day grid on the status page uses Steady's greens"]],
  ["5.14",["Steady status is now earned over a month: it counts your steady days, the days all three rings reach three-quarters, in the last 30","The status page shows your last 30 days at a glance, how often each ring counted, and how many more steady days the next level needs","Weekly reports show how many of the 7 days were steady days"]],
