@@ -18,12 +18,12 @@ const Cloud=(()=>{
       C.sb.auth.onAuthStateChange((ev,s)=>{
         const was=C.user&&C.user.id;C.user=s?s.user:null;
         // Never call Supabase from inside this callback; do the work on the next tick.
-        if(ev==="PASSWORD_RECOVERY")return setTimeout(()=>newPasswordSheet(),0);
+        if(ev==="PASSWORD_RECOVERY")return setTimeout(()=>authView("newpass"),0);
         if(C.user&&C.user.id!==was)setTimeout(()=>C.arrive(),0);
         if(!C.user&&was)set("out");
       });
       const r=await C.sb.auth.getSession();C.user=r.data.session?r.data.session.user:null;
-      C.checked=true;if(C.user)C.arrive();else set("out");
+      C.checked=true;if(C.user)C.arrive();else{set("out");if(!localOnly()&&!$("#auth").innerHTML)authView(hasDataLocal()||S.uid?"in":"up")}
     }catch(e){C.checked=true;set("out")}
     addEventListener("online",()=>C.push());
     document.addEventListener("visibilitychange",()=>{if(!C.user)return;if(document.visibilityState==="hidden")C.push(true);else C.pull()});
@@ -59,7 +59,8 @@ const Cloud=(()=>{
   const sync=async r=>{const m=C.merge(S,r);if(m.pull)take(m.out);if(m.push)return C.push(true);C.last=Date.now();set("ok")};
 
   // Called once a session exists: on sign-in, and each time the app opens while signed in.
-  C.arrive=async()=>{
+  C.arrive=()=>(C.arriving=arrive());
+  const arrive=async()=>{
     if(!C.user||!S)return;set("sync");
     try{
       const r=await remote(),mine=S.uid===C.user.id;
@@ -123,31 +124,75 @@ const Cloud=(()=>{
 })();
 
 /* ----- account screens ----- */
-// landing: shown by itself when the app opens signed out. It has an X and a "continue without" link instead of a back arrow.
-function accountSheet(mode="in",keep={},landing=false){
+// The sign-in page is its own full screen, not a sheet. It covers the app until you sign in, or choose to use Steady
+// on this phone only. index.html adds the "gate" class before anything draws when this device has no saved sign-in,
+// so the app never flashes up first. Sheets still open above it (the "which data" question, the questionnaire).
+const LOCAL_ONLY="steady.local";
+const localOnly=()=>{try{return localStorage.getItem(LOCAL_ONLY)==="1"}catch(e){return false}};
+const AUTH={
+  in:{t:"",lead:"Welcome back. Sign in to pick up where you left off.",btn:"Sign In"},
+  up:{t:"Create Your Account",lead:"Free, with no ads. Your plan, your logs and your progress, kept safe and on every device you use.",btn:"Create Account"},
+  forgot:{t:"Reset Your Password",lead:"Enter the email you signed up with. Steady will send you a link to choose a new password.",btn:"Send Reset Link"},
+  newpass:{t:"Choose a New Password",lead:"Pick a new password for your account.",btn:"Save Password"}};
+const RINGS=()=>{const w=$("#wm svg");return w?w.outerHTML:""};
+function ungate(){const a=$("#auth");if(a){a.hidden=true;a.innerHTML="";a.onclick=null}document.documentElement.classList.remove("gate")}
+function authView(mode="in",keep={}){
+  if(!Cloud.on)return ungate();
+  const A=AUTH[mode],up=mode==="up",pick=mode==="in"||up,el=$("#auth");
+  closeSheet();document.documentElement.classList.add("gate");el.hidden=false;
+  const field=(label,input)=>`<label class="field"><span>${label}</span>${input}</label>`;
+  const pass=(label,auto)=>field(label,`<span class="passbox"><input class="in" id="acp" name="password" type="password" autocomplete="${auto}" minlength="8" required${auto==="new-password"?' placeholder="At least 8 characters"':""}><button type="button" class="peek" data-x="peek" aria-pressed="false" aria-label="Show password">Show</button></span>`);
+  el.innerHTML=`<div class="authwm" aria-hidden="true">${RINGS()}</div><div class="login">
+    <div class="login-logo"><span class="ring" aria-hidden="true">${RINGS()}</span><span class="wordmark">Steady</span><span class="tagline">${esc(TAGLINE)}</span></div>
+    ${A.t?`<h1>${A.t}</h1>`:""}<p class="lead">${A.lead}</p>
+    <p class="msg" id="acm" role="alert" hidden></p>
+    <form class="login-form" id="acf" novalidate>
+      ${up?field("Your Name",`<input class="in" id="acn" name="name" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="What Steady calls you" value="${esc(keep.name!==undefined?keep.name:S.profile.name||"")}" required>`):""}
+      ${mode==="newpass"?"":field("Email",`<input class="in" id="ace" name="email" type="email" inputmode="email" autocapitalize="off" autocomplete="username" placeholder="name@example.com" value="${esc(keep.email||"")}" required>`)}
+      ${mode==="forgot"?"":pass(mode==="newpass"?"New Password":"Password",mode==="in"?"current-password":"new-password")}
+      ${pick?`<div class="authseg" role="group" aria-label="What would you like to do?"><button type="button" data-mode="up" aria-pressed="${up}">Create Account</button><button type="button" data-mode="in" aria-pressed="${!up}">Sign In</button></div>`:""}
+      <button class="btn pri big" type="submit">${A.btn}</button>
+    </form>
+    ${mode==="in"?`<button type="button" class="center-link" data-mode="forgot">Forgot Your Password?</button>`:""}
+    ${mode==="forgot"?`<button type="button" class="center-link" data-mode="in">Back to Sign In</button>`:""}
+    ${mode==="newpass"?"":`<button type="button" class="center-link quiet" data-x="local">Use on This Phone Only, Without an Account</button>`}
+  </div>`;
+  el.scrollTop=0;
+  const q=s=>el.querySelector(s),val=s=>{const e=q(s);return e?e.value.trim():undefined},btn=q("button[type=submit]");
+  const say=(t,info)=>{const m=q("#acm");m.textContent=t;m.className="msg "+(info?"info":"err");m.hidden=!t};
+  el.onclick=e=>{
+    const m=e.target.closest("[data-mode]");if(m){if(m.dataset.mode!==mode)authView(m.dataset.mode,{email:val("#ace")??keep.email,name:val("#acn")??keep.name});return}
+    const x=e.target.closest("[data-x]");if(!x)return;
+    if(x.dataset.x==="peek"){const i=q("#acp"),show=i.type==="password";i.type=show?"text":"password";x.textContent=show?"Hide":"Show";x.setAttribute("aria-pressed",show);x.setAttribute("aria-label",show?"Hide password":"Show password")}
+    if(x.dataset.x==="local"){try{localStorage.setItem(LOCAL_ONLY,"1")}catch(e){}ungate();firstRun()}
+  };
+  q("#acf").onsubmit=async e=>{
+    e.preventDefault();const em=val("#ace"),nm=val("#acn"),pw=q("#acp")?q("#acp").value:"";
+    const problem=up&&!nm?"Add your name.":mode!=="newpass"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em||"")?"Enter your email address.":mode==="in"&&!pw?"Enter your password.":(up||mode==="newpass")&&pw.length<8?"Use a password with at least 8 characters.":"";
+    if(problem)return say(problem);
+    btn.disabled=true;btn.textContent="One moment…";say("");
+    const done=()=>{btn.disabled=false;btn.textContent=A.btn};
+    try{
+      if(mode==="forgot"){await Cloud.reset(em);done();return say("If that email has an account, a reset link is on its way. Open it on this device.",true)}
+      if(mode==="newpass"){await Cloud.newPassword(pw);ungate();toast("Password saved");return firstRun()}
+      if(up){if(nm&&nm!==S.profile.name){S.profile.name=nm;save()}const r=await Cloud.signUp(em,pw,nm);if(!r.session){done();return say("Almost there. Open the email Steady just sent to "+em+" and tap the link, then sign in here.",true)}}
+      else await Cloud.signIn(em,pw);
+      try{localStorage.removeItem(LOCAL_ONLY)}catch(_){}
+      await new Promise(r=>setTimeout(r,0));await Cloud.arriving;
+      ungate();try{render()}catch(_){}
+      toast(up?"Account created":"Signed in");
+      if(Cloud.state!=="ask")firstRun();
+    }catch(err){done();say(Cloud.msg(err))}
+  };
+}
+// What comes after signing in: the questionnaire if this profile hasn't been set up, otherwise the usual morning flow.
+function firstRun(){setTimeout(()=>{if(!S.profile.setup)startSetup(true);else maybeMorning()},250)}
+const hasDataLocal=()=>!!S&&(S.profile.setup||Object.keys(S.days).some(k=>{const d=S.days[k];return d.foods.length||d.work.length||d.steps||d.sleep}));
+// Settings > Account: the account page when signed in, otherwise the sign-in page.
+function accountSheet(mode){
   if(!Cloud.on)return sheet("Account",`<p>Accounts aren't available right now. Your data is saved on this device.</p>`,null,{back:settingsSheet});
   if(Cloud.user)return signedInSheet();
-  const up=mode==="up",v=k=>esc(keep[k]||"");
-  sheet(up?"Create account":"Sign in",`<div class="acbrand"><img src="icons/icon-192.png" alt="" width="84" height="84"><div class="acname">Steady</div><p>${up?"Keep your data safe and use it on all your devices.":"Welcome back."}</p></div>
-  <div class="st-seg wide two" role="group" aria-label="Sign in or create an account"><button type="button" data-x="in" aria-pressed="${!up}">Sign in</button><button type="button" data-x="up" aria-pressed="${up}">Create account</button></div>
-  <form id="acf">${up?`<label class="f" for="acn">Your name</label><input class="in" id="acn" type="text" autocomplete="name" autocapitalize="words" maxlength="60" value="${esc(keep.name!==undefined?keep.name:S.profile.name||"")}" required>`:""}
-  <label class="f" for="ace">Email address</label><input class="in" id="ace" type="email" autocomplete="email" autocapitalize="off" value="${v("email")}" required>
-  <label class="f" for="acp">Password</label><input class="in" id="acp" type="password" autocomplete="${up?"new-password":"current-password"}" minlength="8" required>
-  ${up?`<p class="note" style="margin-top:4px">At least 8 characters. What's already on this device comes with you.</p>`:""}</form>
-  <p id="acm" class="note" role="status"></p>
-  <div style="display:grid;gap:4px;margin-top:6px">${up?"":`<button class="lnk" type="button" data-x="forgot" style="text-align:left">I forgot my password</button>`}${landing?`<button class="lnk" type="button" data-x="skip" style="text-align:left">Continue without an account</button>`:""}</div>
-  ${foot(up?"Create account":"Sign in","acf")}`,b=>{
-    const say=t=>{b.querySelector("#acm").textContent=t},em=()=>b.querySelector("#ace").value.trim(),nm=()=>{const n=b.querySelector("#acn");return n?n.value.trim():undefined},btn=b.querySelector(".sfoot .btn");
-    b.querySelectorAll(".st-seg [data-x]").forEach(t=>t.onclick=()=>{if((t.dataset.x==="up")!==up)accountSheet(t.dataset.x,{email:em(),name:nm()!==undefined?nm():keep.name},landing)});
-    const skip=()=>{Cloud.skipped=true;$("#sclose").onclick=closeSheet;closeSheet();setTimeout(maybeMorning,300)};
-    if(landing){$("#sclose").onclick=skip;b.querySelector("[data-x=skip]").onclick=skip}
-    const fg=b.querySelector("[data-x=forgot]");if(fg)fg.onclick=async()=>{if(!em())return say("Type your email above first, then tap this again.");try{await Cloud.reset(em());say("Check your email for a link to set a new password.")}catch(e){say(Cloud.msg(e))}};
-    b.querySelector("#acf").onsubmit=async e=>{e.preventDefault();const pw=b.querySelector("#acp").value;if(up&&!nm())return say("Add your name.");if(up&&pw.length<8)return say("Choose a password with at least 8 characters.");
-      btn.disabled=true;say(up?"Creating your account…":"Signing in…");
-      try{if(up){if(nm()!==S.profile.name){S.profile.name=nm();save();render()}const r=await Cloud.signUp(em(),pw,nm());if(!r.session){btn.disabled=false;return say("Almost there. Open the email Steady just sent to "+em()+" and tap the link to confirm. Then come back and sign in.")}}else await Cloud.signIn(em(),pw);
-        if(landing){Cloud.skipped=true;$("#sclose").onclick=closeSheet}closeSheet();toast(up?"Account created":"Signed in");if(landing)setTimeout(maybeMorning,900)}
-      catch(err){btn.disabled=false;say(Cloud.msg(err))}};
-  },landing?{full:true}:{back:settingsSheet,full:true});
+  authView(mode||(S.uid||hasDataLocal()?"in":"up"));
 }
 function signedInSheet(){
   sheet("Account",`<div class="card"><div class="ready"><div class="ico">${svgI.user}</div><div class="grow"><h3 style="word-break:break-all;text-transform:none">${esc(Cloud.user.email||"")}</h3><small class="mut" style="font-size:14px" id="acst">${esc(Cloud.label())}</small></div></div></div>
@@ -157,14 +202,9 @@ function signedInSheet(){
   <button class="btn delo full" style="margin-top:8px" data-x="del">Delete my account</button>`,b=>{
     const upd=()=>{const e=b.querySelector("#acst");if(e&&e.isConnected)e.textContent=Cloud.label();else document.removeEventListener("steady-cloud",upd)};document.addEventListener("steady-cloud",upd);
     b.querySelector("[data-x=sync]").onclick=async()=>{await Cloud.push(true);await Cloud.pull();toast(Cloud.state==="ok"?"Synced":Cloud.label())};
-    b.querySelector("[data-x=out]").onclick=async()=>{await Cloud.signOut();settingsSheet();toast("Signed out. Your data is still on this device.")};
-    b.querySelector("[data-x=del]").onclick=()=>confirmDel("your account and the copy of your data stored in it. What's on this device stays",async()=>{try{await Cloud.deleteAccount();settingsSheet();toast("Account deleted")}catch(e){toast(Cloud.msg(e))}},"Delete your account?");
+    b.querySelector("[data-x=out]").onclick=async()=>{await Cloud.signOut();authView("in");toast("Signed out. Your data is still on this device.")};
+    b.querySelector("[data-x=del]").onclick=()=>confirmDel("your account and the copy of your data stored in it. What's on this device stays",async()=>{try{await Cloud.deleteAccount();authView("up");toast("Account deleted")}catch(e){toast(Cloud.msg(e))}},"Delete your account?");
   },{back:settingsSheet});
-}
-// After a password-reset link: choose the new password.
-function newPasswordSheet(){
-  sheet("New password",`<form id="npf"><label class="f" for="npw">New password</label><input class="in" id="npw" type="password" autocomplete="new-password" minlength="8" required><p class="note" style="margin-top:4px">At least 8 characters.</p></form><p id="npm" class="note" role="status"></p>${foot("Save","npf")}`,b=>{
-    b.querySelector("#npf").onsubmit=async e=>{e.preventDefault();try{await Cloud.newPassword(b.querySelector("#npw").value);closeSheet();toast("Password saved")}catch(err){b.querySelector("#npm").textContent=Cloud.msg(err)}}});
 }
 // This device and the account both hold real data. The person picks which to keep; nothing is merged or lost silently.
 function chooseSheet(r){
@@ -173,8 +213,10 @@ function chooseSheet(r){
   <div class="card" style="margin-top:12px"><h3>This device</h3><p class="mut" style="font-size:15px">${sum(S)}</p><button class="btn full" style="margin-top:10px" data-x="dev">Keep this device's data</button></div>
   <div class="card"><h3>My account</h3><p class="mut" style="font-size:15px">${sum(r)}</p><button class="btn full" style="margin-top:10px" data-x="acc">Use my account's data</button></div>
   <p class="note">Not sure? Close this and nothing changes. You'll be asked again next time, and you can copy a backup first under Settings, Back Up or Restore.</p>`,b=>{
-    b.querySelector("[data-x=dev]").onclick=()=>{closeSheet();Cloud.choose(false,r).then(()=>toast("Kept this device's data"))};
-    b.querySelector("[data-x=acc]").onclick=()=>{closeSheet();Cloud.choose(true,r).then(()=>toast("Using your account's data"))};
+    b.querySelector("[data-x=dev]").onclick=()=>{closeSheet();Cloud.choose(false,r).then(()=>{toast("Kept this device's data");firstRun()})};
+    b.querySelector("[data-x=acc]").onclick=()=>{closeSheet();Cloud.choose(true,r).then(()=>{toast("Using your account's data");firstRun()})};
   });
 }
+// Show the sign-in page straight away when index.html marked this device as signed out.
+if(document.documentElement.classList.contains("gate")){if(Cloud.on)authView(hasDataLocal()||S.uid?"in":"up");else ungate()}
 if(Cloud.on)setTimeout(()=>Cloud.init(),0);

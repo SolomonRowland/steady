@@ -90,6 +90,8 @@ function start(data){
   try{sessionStorage.removeItem("steady.ob")}catch(e){}
   render();
   setTimeout(maybeMorning,350);
+  // If accounts failed to load, never leave the app covered.
+  setTimeout(()=>{if(document.documentElement.classList.contains("gate")&&(typeof Cloud==="undefined"||!Cloud.on)){document.documentElement.classList.remove("gate");maybeMorning()}},2500);
 }
 // The app can stay open in the background overnight. When it comes back on a new day, refresh and offer the morning page.
 let seenDay=TODAY();

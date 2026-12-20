@@ -89,13 +89,8 @@ function dayNotes(d){
   return{adj:L,tip};
 }
 // Opens the morning page once a day, the first time the app is opened, until the check-in is done.
-let gateTries=0;
 function maybeMorning(){
-  // Signed out: the sign-in page comes first. Wait a moment for the saved session to be read.
-  if(typeof Cloud!=="undefined"&&Cloud.on&&!Cloud.skipped){
-    if(!Cloud.checked&&gateTries++<15)return setTimeout(maybeMorning,200);
-    if(Cloud.checked&&!Cloud.user){if(!$("#sheet").classList.contains("on"))accountSheet("in",{},true);return}
-  }
+  if(document.documentElement.classList.contains("gate"))return; // the sign-in page is up
   if($("#sheet").classList.contains("on"))return;
   if(!S.intro)return introSheet();
   const t=TODAY();if(S.morn===t||day(t).check)return;
@@ -216,7 +211,8 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
- ["5.12",["Steady opens on the sign-in page when you are not signed in"]],
+ ["5.13",["A new sign-in page: Create Account or Sign In, Show password, and Forgot Your Password","Once you have signed in, Steady opens straight to your day","New accounts go straight into a cleaner, step-by-step questionnaire with a progress bar"]],
+  ["5.12",["Steady opens on the sign-in page when you are not signed in"]],
   ["5.11",["A new sign-in page with the Steady icon, and your name when you create an account"]],
   ["5.10",["Phone reminders: a morning check-in, stand-up nudges and a wind-down, each optional, under Settings, Reminders","Send yourself a test notification to check they work"]],
   ["5.9",["Optional accounts: sign in under Settings to back up your data and use it on your other devices","Your data syncs by itself after each change"]],
