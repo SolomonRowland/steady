@@ -1,6 +1,7 @@
 /* ---------- sheets ---------- */
 let timers=[];
-function sheet(title,html,mount,opt={}){timers.forEach(clearInterval);timers=[];$("#sclose").onclick=closeSheet;$("#stitle").textContent=tc(title);$("#sbody").innerHTML=html;$("#sbody").scrollTop=0;$("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").classList.toggle("full",!!opt.full);
+function sheet(title,html,mount,opt={}){timers.forEach(clearInterval);timers=[];$("#toast").classList.remove("on","act"); // a new page clears the last Undo so it never sits over a button
+$("#sclose").onclick=closeSheet;$("#stitle").textContent=tc(title);$("#sbody").innerHTML=html;$("#sbody").scrollTop=0;$("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").classList.toggle("full",!!opt.full);
   const bk=$("#sback");bk.hidden=!opt.back;bk.onclick=opt.back||null;$("#sclose").hidden=!!opt.lock||!!opt.back; // one way out per sheet: a back arrow on the left, or an X on the rightsheet.lock=!!opt.lock;
   $("#sbody").onclick=null;if(mount)mount($("#sbody"));titles($("#sbody"));setTimeout(()=>{const f=$("#sbody").querySelector("[autofocus]");if(f)f.focus()},50)}
 function closeSheet(){if(typeof SETG!=="undefined")SETG=null;timers.forEach(clearInterval);timers=[];sheet.lock=false;$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
@@ -8,6 +9,10 @@ function closeSheet(){if(typeof SETG!=="undefined")SETG=null;timers.forEach(clea
 function toast(t,undo){const e=$("#toast");e.textContent=t;e.classList.toggle("act",!!undo);
   if(undo){const b=document.createElement("button");b.textContent="Undo";b.onclick=()=>{e.classList.remove("on","act");undo()};e.appendChild(b)}
   e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on","act"),undo?4500:2000)}
+// Every record you log gets a quick Undo. Take an undo point before the change, then hand it to toast().
+// Undo puts back only what changed since the point, so nothing else is touched.
+function undoPoint(){const skip=["at","pat","tab","planTab","stPer","lib","uid"],snap=JSON.stringify(Object.keys(S).filter(k=>!skip.includes(k)).map(k=>[k,S[k]]));
+  return()=>{JSON.parse(snap).forEach(([k,v])=>{if(JSON.stringify(S[k])!==JSON.stringify(v))S[k]=v});save();render();toast("Undone")}}
 // Every sheet that changes something ends with the same Save bar, pinned to the bottom.
 const foot=(label,form)=>`<div class="sfoot"><button class="btn pri" ${form?`form="${form}"`:'type="button" data-x="save"'}>${label}</button></div>`;
 // Every delete asks first, in a small box in the middle of the screen: Cancel on the left, Delete on the right.
@@ -16,6 +21,21 @@ function confirmDel(what,yes,title="Delete this?"){
   d.innerHTML=`<div class="dbox" role="alertdialog" aria-modal="true" aria-labelledby="dlt"><div class="ico p">${svgI.trash}</div><h3 id="dlt">${tc(title)}</h3><p>Please confirm you want to delete ${what}. This can't be undone.</p><div class="dbtn"><button class="btn" data-d="no">Cancel</button><button class="btn del" data-d="yes">Delete</button></div></div>`;
   d.classList.add("on");
   d.onclick=e=>{const b=e.target.closest("[data-d]");if(!b&&e.target!==d)return;d.classList.remove("on");if(b&&b.dataset.d==="yes")yes()};
+}
+// Amounts. Foods served as a count (2 large eggs, 2 slices) change one at a time; everything else by half a serving.
+const foodCount=f=>{const m=/^(\d+) (?!oz\b|cups?\b|tbsp\b|g\b)(.+)$/.exec(f.s||"");return m&&+m[1]>1?[+m[1],m[2]]:null};
+const halves=q=>{const w=Math.floor(q+1e-9),h=q-w;return(w||(h>.01?"":"0"))+(Math.abs(h-.5)<.01?"½":h>.01?String(r1(h)).slice(1):"")};
+const amtTxt=(q,f)=>{const c=foodCount(f);return c?r1(q*c[0])+" "+c[1]:(q!==1?halves(q)+" × ":"")+f.s};
+// Tap a logged food: a small box with − and + to change how much you had.
+function amountDlg(i){
+  const x=day().foods[i];if(!x)return;const f=food(x),c=foodCount(f),st=c?1/c[0]:.5;let q=x.q;
+  let d=$("#dlg");if(!d){d=document.createElement("div");d.id="dlg";document.body.appendChild(d)}
+  d.innerHTML=`<div class="dbox" role="dialog" aria-modal="true" aria-labelledby="dlt"><h3 id="dlt">${esc(f.n)}</h3><p>${esc(x.m)}</p><div class="stepper"><button class="btn" type="button" data-s="-1" aria-label="Less">−</button><output id="amtv" aria-live="polite"></output><button class="btn" type="button" data-s="1" aria-label="More">+</button></div><p id="amtk"></p><div class="dbtn"><button class="btn" data-d="no">Cancel</button><button class="btn pri" data-d="yes">Save</button></div></div>`;
+  const upd=()=>{d.querySelector("#amtv").textContent=amtTxt(q,f);d.querySelector("#amtk").textContent=r0(f.k*q)+" cal · "+r0(f.p*q)+" g protein";d.querySelector("[data-s='-1']").disabled=q<=st+1e-9};
+  upd();d.classList.add("on");
+  d.onclick=e=>{const s=e.target.closest("[data-s]");if(s){q=Math.min(20,Math.max(st,Math.round((q+st*Number(s.dataset.s))/st)*st));q=Math.round(q*1e4)/1e4;return upd()}
+    const b=e.target.closest("[data-d]");if(!b&&e.target!==d)return;d.classList.remove("on");
+    if(b&&b.dataset.d==="yes"&&q!==x.q){const u=undoPoint();x.q=q;render();toast("Updated to "+amtTxt(q,f),u)}};
 }
 const seg=(id,opts,val)=>`<div class="seg" id="${id}" role="group">${opts.map(([v,l])=>`<button type="button" data-seg="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join("")}</div>`;
 // Dates are typed into one plain box as MM/DD/YYYY; the slashes fill in as you type.
@@ -34,7 +54,7 @@ const segClick=e=>{const s=e.target.closest("[data-seg]");if(s)s.parentNode.quer
 function numSheet(f,l){
   const d=day(),step=f==="steps"?1:.5;
   sheet(l,`<form id="numf"><label class="f" for="numv">${esc(l)}</label><input class="in" id="numv" type="number" inputmode="decimal" min="0" step="${step}" value="${d[f]||""}" autofocus></form>${f==="sit"?'<p class="note">Include driving, desk time and screen time.</p>':""}${foot("Save","numf")}`,b=>{
-    b.querySelector("#numf").onsubmit=e=>{e.preventDefault();d[f]=Math.max(0,Number(b.querySelector("#numv").value)||0);closeSheet();render()}});
+    b.querySelector("#numf").onsubmit=e=>{e.preventDefault();const u=undoPoint();d[f]=Math.max(0,Number(b.querySelector("#numv").value)||0);closeSheet();render();toast("Saved",u)}});
 }
 function dateSheet(){
   sheet("Go to a day",`<form id="df"><label class="f">Pick a day to view or fill in</label>${dobField("dd",CUR(),"Day to view")}<button class="btn pri full" style="margin-top:14px">Go</button></form><p class="note">You can log or fix food, activity, sleep and more for any earlier day.</p>`,b=>{
@@ -52,7 +72,9 @@ async function searchOnline(q){
 const FOOD_ALIAS={toast:"bread",oj:"orange juice",yoghurt:"yogurt",fries:"french fries",pop:"soda",coke:"soda",cola:"soda",burger:"cheeseburger",steak:"sirloin"};
 // The food picker opens full screen so the search box and the best matches stay at the top, above the keyboard.
 // Normally it logs to a meal slot. With `pick` it hands the chosen food back instead (used when building a saved meal).
+const SLOTS=["Breakfast","Lunch","Dinner","Snacks"];
 function foodSheet(meal,q0="",pick,back){
+  if(!pick&&!SLOTS.includes(meal))meal=mealNow();
   let online=[];
   const sub=f=>`${esc(f.s)} · ${f.k} cal · ${f.p} g protein${f.w?" · whole food":""}`;
   const row=f=>`<button class="rowb" data-pick="${f.id}"><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${sub(f)}</small></div><span class="pill">Add</span></button>`;
@@ -71,7 +93,9 @@ function foodSheet(meal,q0="",pick,back){
     return(l.length?hd("Best matches")+l.map(row).join(""):"")+top+(l.length||my.length||ms.length?"":'<p class="empty">Not in the built-in list.</p>')+
       (online.length?hd("Online results")+online.map((f,i)=>`<button class="rowb" data-on="${i}"><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${sub(f)}</small></div><span class="pill">Add</span></button>`).join("")+`<p class="note">From Open Food Facts, a free community database. Check the numbers against the label.</p>`
       :q.length>=3?`<button class="btn full" style="margin-top:10px" data-x="online">Search online for “${esc(qs.trim())}”</button>`:"")};
-  sheet("Add to "+meal.toLowerCase(),`<input class="in" id="fq" type="search" placeholder="Search foods${pick?"":" and saved meals"}" value="${esc(q0)}" aria-label="Search foods" style="margin-top:0"><div class="srv"><span class="mut">Servings</span>${seg("fqty",[[.5,"½"],[1,"1"],[1.5,"1½"],[2,"2"],[3,"3"]],1)}</div><div id="fl">${rows(q0)}</div>
+  // Logging to the day: a meal switch at the top, so any meal can be added at any time.
+  const pickMeal=pick?"":seg("fmeal",SLOTS.map(m=>[m,m]),meal).replace('role="group"','role="group" aria-label="Add to which meal" style="margin-top:0"');
+  sheet(pick?"Add to "+meal.toLowerCase():"Add food",`${pickMeal}<input class="in" id="fq" type="search" placeholder="Search foods${pick?"":" and saved meals"}" value="${esc(q0)}" aria-label="Search foods" style="margin-top:${pick?0:12}px"><div class="srv"><span class="mut">Servings</span>${seg("fqty",[[.5,"½"],[1,"1"],[1.5,"1½"],[2,"2"],[3,"3"]],1)}</div><div id="fl">${rows(q0)}</div>
   <details class="how" style="margin-top:14px"><summary>Add your own food</summary><form id="cf"><label class="f" for="cn">Name</label><input class="in" id="cn" required><div class="two"><div><label class="f" for="ck">Calories</label><input class="in" id="ck" type="number" inputmode="numeric" required></div><div><label class="f" for="cp">Protein (g)</label><input class="in" id="cp" type="number" inputmode="decimal"></div><div><label class="f" for="cc">Carbs (g)</label><input class="in" id="cc" type="number" inputmode="decimal"></div><div><label class="f" for="cfat">Fat (g)</label><input class="in" id="cfat" type="number" inputmode="decimal"></div><div><label class="f" for="cfb">Fiber (g)</label><input class="in" id="cfb" type="number" inputmode="decimal"></div></div><label class="chk" style="border:0"><input type="checkbox" id="cw"><span style="text-decoration:none;color:var(--ink)">It's a whole or minimally processed food</span></label><button class="btn pri full" style="margin-top:8px">Save to my foods and add</button></form></details>${pick?"":`<div class="sfoot"><button class="btn pri" type="button" data-x="done">Done</button></div>`}`,b=>{
     const fl=b.querySelector("#fl"),qty=()=>Number(segVal(b,"fqty")||1),fq=b.querySelector("#fq");
     let added=0;const more=n=>{added+=n;render();const dn=b.querySelector("[data-x=done]");if(dn)dn.textContent="Done · "+added+" added";fq.value="";online=[];fl.innerHTML=rows("");const cf=b.querySelector("#cf");if(cf){cf.reset();cf.closest("details").open=false}b.scrollTop=0;b.querySelectorAll("#fqty button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.seg==="1"))};
@@ -79,10 +103,10 @@ function foodSheet(meal,q0="",pick,back){
     const put=x=>{if(pick)return pick(x);const it=Object.assign(x,{m:meal});day().foods.push(it);more(1);toast("Added to "+meal.toLowerCase(),()=>{const d=day();d.foods=d.foods.filter(y=>y!==it);more(-1)})};
     const addCustom=(f,keep)=>{if(keep&&!S.myFoods.some(x=>x.n===f.n))S.myFoods.unshift(f);put({q:qty(),custom:f})};
     fq.oninput=e=>{online=[];fl.innerHTML=rows(e.target.value);b.scrollTop=0};
-    b.onclick=async e=>{if(segClick(e))return;
+    b.onclick=async e=>{const sg=segClick(e);if(sg){if(sg.closest("#fmeal"))meal=sg.dataset.seg;return}
       if(e.target.closest("[data-x=done]"))return closeSheet();
       const rm=e.target.closest("[data-rmmine]");if(rm){const f=S.myFoods[Number(rm.dataset.rmmine)];return confirmDel("“"+esc(f.n)+"” from your saved foods",()=>{S.myFoods=S.myFoods.filter(x=>x!==f);save();fl.innerHTML=rows(fq.value)})}
-      const ml=e.target.closest("[data-meal]");if(ml){const m=S.meals[Number(ml.dataset.meal)];logMeal(m,meal);more(m.items.length);return toast("Added "+m.n+" to "+meal.toLowerCase())}
+      const ml=e.target.closest("[data-meal]");if(ml){const m=S.meals[Number(ml.dataset.meal)],u=undoPoint();logMeal(m,meal);more(m.items.length);return toast("Added "+m.n+" to "+meal.toLowerCase(),()=>{u();more(-m.items.length)})}
       const p=e.target.closest("[data-pick]");if(p)return put({id:p.dataset.pick,q:qty()});
       const m=e.target.closest("[data-mine]");if(m)return addCustom(S.myFoods[Number(m.dataset.mine)]);
       const o=e.target.closest("[data-on]");if(o)return addCustom(online[Number(o.dataset.on)],true);
@@ -96,7 +120,7 @@ function actSheet(pre){
   const names=["Strength session",...EX.filter(e=>e.cat!=="Strength").map(e=>e.n),"Sports","Yard or house work","Other"];
   sheet("Log activity",`<form id="af"><label class="f" for="an">Activity</label><select class="in" id="an">${names.map(n=>`<option ${n===pre?"selected":""}>${esc(n)}</option>`).join("")}</select><label class="f" for="am">Minutes</label><input class="in" id="am" type="number" inputmode="numeric" min="1" value="30"><label class="f">Effort</label>${seg("ai",[["light","Light"],["mod","Moderate"],["vig","Vigorous"]],"mod")}<p class="note">Moderate: you can talk but not sing. Vigorous: you can only say a few words.</p></form>${foot("Save","af")}`,b=>{
     b.onclick=segClick;
-    b.querySelector("#af").onsubmit=e=>{e.preventDefault();const n=b.querySelector("#an").value,ex=EX.find(x=>x.n===n);day().work.push({n,min:Math.max(1,Number(b.querySelector("#am").value)||0),int:segVal(b,"ai")||"mod",cat:n==="Strength session"?"Strength":ex?ex.cat:"Cardio"});closeSheet();render();toast("Activity logged")};
+    b.querySelector("#af").onsubmit=e=>{e.preventDefault();const u=undoPoint(),n=b.querySelector("#an").value,ex=EX.find(x=>x.n===n);day().work.push({n,min:Math.max(1,Number(b.querySelector("#am").value)||0),int:segVal(b,"ai")||"mod",cat:n==="Strength session"?"Strength":ex?ex.cat:"Cardio"});closeSheet();render();toast("Activity logged",u)};
   });
 }
 function exSheet(id,back){
@@ -117,10 +141,10 @@ function goSheet(rt){
     b.onclick=e=>{if(segClick(e))return;const r=e.target.closest("[data-r]");if(r){left=Number(r.dataset.r);tm.textContent=`${Math.floor(left/60)}:${pad(left%60)}`;return}
       const st=e.target.closest("[data-set]");if(st){const on=st.getAttribute("aria-pressed")!=="true";st.setAttribute("aria-pressed",on);if(on)left=60;return}
       const x=e.target.closest("[data-ex]");if(x){const h=x.closest(".wx").querySelector(".howx");h.hidden=!h.hidden;x.setAttribute("aria-expanded",!h.hidden);return}
-      if(e.target.closest("[data-x=finish]")){const f=segVal(b,"feel"),mins=past?ses.min:Math.max(ses.min,Math.round((Date.now()-t0)/60000)),d=day(),P=S.profile;
+      if(e.target.closest("[data-x=finish]")){const u=undoPoint(),f=segVal(b,"feel"),mins=past?ses.min:Math.max(ses.min,Math.round((Date.now()-t0)/60000)),d=day(),P=S.profile;
         if(!ses.custom)d.done=true;d.work.push({n:ses.t,min:Math.min(mins,ses.min*2),int:"mod",cat:ses.kind==="str"?"Strength":"Cardio",feel:{easy:"too easy",right:"just right",hard:"too hard"}[f]});
         if(ses.kind==="str"&&!ses.custom){if(f==="easy")P.adj=Math.min(P.adj+1,4-P.level);if(f==="hard")P.adj=Math.max(P.adj-1,1-P.level)}
-        closeSheet();render();toast(ses.custom?"Nice work. Logged.":f==="easy"&&ses.kind==="str"?"Logged. Next strength session steps up a little.":f==="hard"&&ses.kind==="str"?"Logged. Next session eases off a little.":"Nice work. Logged.")}};
+        closeSheet();render();toast(ses.custom?"Nice work. Logged.":f==="easy"&&ses.kind==="str"?"Logged. Next strength session steps up a little.":f==="hard"&&ses.kind==="str"?"Logged. Next session eases off a little.":"Nice work. Logged.",u)}};
   });
 }
 function breatheSheet(){

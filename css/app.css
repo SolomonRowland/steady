@@ -465,3 +465,11 @@ html.gate #app{visibility:hidden}
 .rdays>div{display:grid;grid-template-columns:84px 1fr 28px;align-items:center;gap:10px;font-size:15px}
 .rdays .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.rdays .bar i{display:block;height:100%;border-radius:4px}
 .rdays b{text-align:right}
+
+/* 5.16 amount editor: tap a logged food */
+.food button.grow{border:0;background:none;padding:0;margin:0;text-align:left;font:inherit;color:inherit;min-height:44px;cursor:pointer}
+.stepper{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:10px;margin-top:16px}
+.stepper .btn{min-height:56px;font-size:26px;font-weight:600;padding:0}
+.stepper .btn:disabled{opacity:.4}
+.stepper output{font-size:22px;font-weight:700}
+#amtk{margin-top:8px}

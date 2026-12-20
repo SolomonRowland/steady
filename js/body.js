@@ -59,8 +59,8 @@ function bodySheet(){
   <details class="how"><summary>How to measure</summary>${Object.keys(MEAS).map(k=>`<p><b>${MEAS[k]}.</b> ${MEAS_HOW[k]}</p>`).join("")}<p>Use a soft tape, snug but not tight, at the same time of day.</p></details>
   <p class="note">Fill in only what you measured today. Grey numbers are your last entries. Weigh at the same time of day, ideally in the morning; daily ups and downs of 1 to 2 ${wU()} are normal.</p></form>${foot("Save","wf")}`,b=>{
     b.querySelector("#wf").onsubmit=e=>{e.preventDefault();const n=id=>Number(b.querySelector(id).value)||0,dt=pastDate(b,"wdt");
-      const saved=logBody(dt,n("#wkg"),Object.fromEntries(Object.keys(MEAS).map(k=>[k,n("#m_"+k)])));
-      if(!saved)return toast("Enter a weight or a measurement");closeSheet();render();toast("Saved. Your profile is up to date.")}});
+      const u=undoPoint(),saved=logBody(dt,n("#wkg"),Object.fromEntries(Object.keys(MEAS).map(k=>[k,n("#m_"+k)])));
+      if(!saved)return toast("Enter a weight or a measurement");closeSheet();render();toast("Saved. Your profile is up to date.",u)}});
 }
 // One place that records body numbers, in the user's units, and keeps the profile in step.
 function logBody(dt,w,meas){
@@ -85,7 +85,7 @@ function labSheet(k){
       const d=e.target.closest("[data-del]");if(d){const x=S.labs[Number(d.dataset.del)];return confirmDel("this "+L.n.toLowerCase()+" result from "+fmtShort(x.d),()=>{S.labs.splice(S.labs.indexOf(x),1);render();labSheet(k)})}
       if(e.target.closest("[data-x=kb]"))kbSheet(L.kb)};
     b.querySelector("#lf").onsubmit=e=>{e.preventDefault();let v=Number(b.querySelector("#lv").value);const v2=k==="bp"?Number(b.querySelector("#lv2").value):undefined;if(!(v>0)||(k==="bp"&&!(v2>0)))return;
-      if(labMmol(k))v=v/L.f;S.labs.push({d:pastDate(b,"ld"),k,v:k==="a1c"?r1(v):L.f?r1(v):r0(v),v2});render();labSheet(k);toast("Saved")}});
+      const u=undoPoint();if(labMmol(k))v=v/L.f;S.labs.push({d:pastDate(b,"ld"),k,v:k==="a1c"?r1(v):L.f?r1(v):r0(v),v2});render();labSheet(k);toast("Saved",()=>{u();labSheet(k)})}});
 }
 
 /* Monthly check-in: about every 30 days Steady asks you to refresh the numbers your plan is built on. */
