@@ -23,8 +23,8 @@ const Cloud=(()=>{
         if(!C.user&&was)set("out");
       });
       const r=await C.sb.auth.getSession();C.user=r.data.session?r.data.session.user:null;
-      if(C.user)C.arrive();else set("out");
-    }catch(e){set("out")}
+      C.checked=true;if(C.user)C.arrive();else set("out");
+    }catch(e){C.checked=true;set("out")}
     addEventListener("online",()=>C.push());
     document.addEventListener("visibilitychange",()=>{if(!C.user)return;if(document.visibilityState==="hidden")C.push(true);else C.pull()});
   };
@@ -123,7 +123,8 @@ const Cloud=(()=>{
 })();
 
 /* ----- account screens ----- */
-function accountSheet(mode="in",keep={}){
+// landing: shown by itself when the app opens signed out. It has an X and a "continue without" link instead of a back arrow.
+function accountSheet(mode="in",keep={},landing=false){
   if(!Cloud.on)return sheet("Account",`<p>Accounts aren't available right now. Your data is saved on this device.</p>`,null,{back:settingsSheet});
   if(Cloud.user)return signedInSheet();
   const up=mode==="up",v=k=>esc(keep[k]||"");
@@ -134,17 +135,19 @@ function accountSheet(mode="in",keep={}){
   <label class="f" for="acp">Password</label><input class="in" id="acp" type="password" autocomplete="${up?"new-password":"current-password"}" minlength="8" required>
   ${up?`<p class="note" style="margin-top:4px">At least 8 characters. What's already on this device comes with you.</p>`:""}</form>
   <p id="acm" class="note" role="status"></p>
-  ${up?"":`<button class="lnk" type="button" data-x="forgot" style="text-align:left;margin-top:6px">I forgot my password</button>`}
+  <div style="display:grid;gap:4px;margin-top:6px">${up?"":`<button class="lnk" type="button" data-x="forgot" style="text-align:left">I forgot my password</button>`}${landing?`<button class="lnk" type="button" data-x="skip" style="text-align:left">Continue without an account</button>`:""}</div>
   ${foot(up?"Create account":"Sign in","acf")}`,b=>{
     const say=t=>{b.querySelector("#acm").textContent=t},em=()=>b.querySelector("#ace").value.trim(),nm=()=>{const n=b.querySelector("#acn");return n?n.value.trim():undefined},btn=b.querySelector(".sfoot .btn");
-    b.querySelectorAll(".st-seg [data-x]").forEach(t=>t.onclick=()=>{if((t.dataset.x==="up")!==up)accountSheet(t.dataset.x,{email:em(),name:nm()!==undefined?nm():keep.name})});
+    b.querySelectorAll(".st-seg [data-x]").forEach(t=>t.onclick=()=>{if((t.dataset.x==="up")!==up)accountSheet(t.dataset.x,{email:em(),name:nm()!==undefined?nm():keep.name},landing)});
+    const skip=()=>{Cloud.skipped=true;$("#sclose").onclick=closeSheet;closeSheet();setTimeout(maybeMorning,300)};
+    if(landing){$("#sclose").onclick=skip;b.querySelector("[data-x=skip]").onclick=skip}
     const fg=b.querySelector("[data-x=forgot]");if(fg)fg.onclick=async()=>{if(!em())return say("Type your email above first, then tap this again.");try{await Cloud.reset(em());say("Check your email for a link to set a new password.")}catch(e){say(Cloud.msg(e))}};
     b.querySelector("#acf").onsubmit=async e=>{e.preventDefault();const pw=b.querySelector("#acp").value;if(up&&!nm())return say("Add your name.");if(up&&pw.length<8)return say("Choose a password with at least 8 characters.");
       btn.disabled=true;say(up?"Creating your account…":"Signing in…");
       try{if(up){if(nm()!==S.profile.name){S.profile.name=nm();save();render()}const r=await Cloud.signUp(em(),pw,nm());if(!r.session){btn.disabled=false;return say("Almost there. Open the email Steady just sent to "+em()+" and tap the link to confirm. Then come back and sign in.")}}else await Cloud.signIn(em(),pw);
-        closeSheet();toast(up?"Account created":"Signed in")}
+        if(landing){Cloud.skipped=true;$("#sclose").onclick=closeSheet}closeSheet();toast(up?"Account created":"Signed in");if(landing)setTimeout(maybeMorning,900)}
       catch(err){btn.disabled=false;say(Cloud.msg(err))}};
-  },{back:settingsSheet,full:true});
+  },landing?{full:true}:{back:settingsSheet,full:true});
 }
 function signedInSheet(){
   sheet("Account",`<div class="card"><div class="ready"><div class="ico">${svgI.user}</div><div class="grow"><h3 style="word-break:break-all;text-transform:none">${esc(Cloud.user.email||"")}</h3><small class="mut" style="font-size:14px" id="acst">${esc(Cloud.label())}</small></div></div></div>
