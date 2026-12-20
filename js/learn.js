@@ -41,13 +41,13 @@ function kbHome(){
   <div class="card" style="padding:0 14px;margin-top:12px">${KB_CATS.map(c=>rowBtn(`data-c="${c.id}"`,c.id==="food"?svgI.leaf:c.id==="move"?svgI.pulse:c.id==="sleep"?svgI.moon:c.id==="mind"?svgI.wind:c.id==="numbers"?svgI.heart:c.id==="life"?svgI.star:c.id==="body"?svgI.user:svgI.book,c.n,c.sum,CAT_CLS[c.id]||"")).join("")}</div>
   <div class="card" style="padding:0 14px;margin-top:12px">${rowBtn('data-x="links"',svgI.search,"Trusted places to learn more","Official sources we rely on")}</div>
   <p class="note">Tip: type a question in the search box at the top, such as “how much water should I drink”.</p>`,b=>{
-    b.onclick=e=>{const c=e.target.closest("[data-c]");if(c)return kbCat(c.dataset.c);if(e.target.closest("[data-x=links]"))kbLinks()}},{back:settingsSheet});
+    b.onclick=e=>{const c=e.target.closest("[data-c]");if(c)return kbCat(c.dataset.c);if(e.target.closest("[data-x=links]"))kbLinks()}},learnNav(settingsSheet));
 }
 function kbCat(id){
   const c=KB_CATS.find(x=>x.id===id);if(!c)return kbHome();
   const rows=id==="body"?AREAS.map(a=>rowBtn(`data-ar="${a.id}"`,ico(AREA_ICO,a.id,"user"),esc(a.n),esc(a.sum))):id==="lessons"?LESSONS.map((l,i)=>rowBtn(`data-ls="${i}"`,svgI.bulb,esc(l[0]),"","b")):KB.filter(k=>k.cat===id).map(k=>rowBtn(`data-k="${k.id}"`,ico(KB_ICO,k.id,"book"),esc(k.t),esc(k.a.split(". ")[0]+"."),CAT_CLS[id]||""));
   sheet(c.n,`<p class="mut" style="font-size:15px">${c.sum}.</p><div class="card" style="padding:0 14px;margin-top:12px">${rows.join("")}</div>${id==="body"?`<p class="note">Open an area to learn about it. Add only the ones you care about to your plan.</p>`:""}`,b=>{
-    b.onclick=e=>{const k=e.target.closest("[data-k]"),a=e.target.closest("[data-ar]"),l=e.target.closest("[data-ls]");if(k)kbSheet(k.dataset.k);else if(a)areaSheet(a.dataset.ar);else if(l)lessonSheet(Number(l.dataset.ls))}},{back:kbHome});
+    b.onclick=e=>{const k=e.target.closest("[data-k]"),a=e.target.closest("[data-ar]"),l=e.target.closest("[data-ls]");if(k)kbSheet(k.dataset.k);else if(a)areaSheet(a.dataset.ar);else if(l)lessonSheet(Number(l.dataset.ls))}},learnNav(kbHome));
 }
 function kbSheet(id){
   const k=KB.find(x=>x.id===id);if(!k)return kbHome();
@@ -58,23 +58,23 @@ function kbSheet(id){
   ${kbBody(k.b)}
   <p class="note">Source: ${esc(k.src)}. General information, not medical advice.</p>
   ${rel.length?`<h3>Related</h3><div class="card" style="padding:0 14px;margin-top:8px">${rel.map(r=>rowBtn(`data-k="${r.id}"`,ico(KB_ICO,r.id,"book"),esc(r.t),"",CAT_CLS[r.cat]||"")).join("")}</div>`:""}</div>`,b=>{
-    b.onclick=e=>{const r=e.target.closest("[data-k]");if(r)return kbSheet(r.dataset.k);if(e.target.closest("[data-x=act]"))act[1]()}},{back:()=>kbCat(k.cat)});
+    b.onclick=e=>{const r=e.target.closest("[data-k]");if(r)return kbSheet(r.dataset.k);if(e.target.closest("[data-x=act]"))act[1]()}},learnNav(()=>kbCat(k.cat)));
 }
 function kbLinks(){
   sheet("Trusted places to learn more",`<p class="mut" style="font-size:15px">Steady's knowledge base draws on these. They're free, official and written for the public.</p><div class="card" style="padding:0 14px;margin-top:12px">${KB_LINKS.map(([n,u])=>`<a class="rowb" href="${u}" target="_blank" rel="noopener"><div class="ico b">${svgI.search}</div><div class="grow">${esc(n)}<small class="mut" style="display:block;font-size:14px">${u.replace("https://","")}</small></div>${svgI.chev}</a>`).join("")}</div>
   <h3 style="margin-top:18px">What Steady's numbers are based on</h3><ul style="padding-left:20px;font-size:15px"><li>World Health Organization guidelines on physical activity and sedentary behaviour (2020)</li><li>Dietary Guidelines for Americans 2025–2030</li><li>National Academies Dietary Reference Intakes (water, fiber, pregnancy energy needs)</li><li>Mifflin-St Jeor equation for resting energy</li><li>American Heart Association and American College of Cardiology 2025 blood pressure guideline</li><li>American Diabetes Association and CDC ranges for blood sugar</li><li>The Lancet Public Health (2025) review of daily steps</li></ul>
-  <p class="note">Links open the organization's own website. Steady isn't affiliated with any of them.</p>`,null,{back:kbHome});
+  <p class="note">Links open the organization's own website. Steady isn't affiliated with any of them.</p>`,null,learnNav(kbHome));
 }
 
 function helpHome(){
   sheet("Help center",`<p class="mut" style="font-size:15px">How to use every part of Steady.</p>
   <div class="card" style="padding:0 14px;margin-top:12px">${HELP.map(h=>rowBtn(`data-h="${h.id}"`,ico(HELP_ICO,h.id,"help"),esc(h.t),esc(h.sum),"b")).join("")}</div>
   <h3 style="margin-top:18px">Common questions</h3>${FAQ.map(([q,a])=>`<details class="how faq"><summary><span class="ico b">${svgI.help}</span>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
-  <p class="note">Looking for something else? Type it in the search box at the top.</p>`,b=>{b.onclick=e=>{const h=e.target.closest("[data-h]");if(h)helpSheet(h.dataset.h)}},{back:settingsSheet});
+  <p class="note">Looking for something else? Type it in the search box at the top.</p>`,b=>{b.onclick=e=>{const h=e.target.closest("[data-h]");if(h)helpSheet(h.dataset.h)}},learnNav(settingsSheet));
 }
 function helpSheet(id){
   const h=HELP.find(x=>x.id===id);if(!h)return helpHome();
-  sheet(h.t,`<div class="art"><p class="lead">${esc(h.sum)}.</p>${h.img?`<img class="shot" src="help/${h.img}.jpg" alt="Screenshot: ${esc(h.t)}" loading="lazy" onerror="this.remove()">`:""}<ol class="steps">${h.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`,null,{back:helpHome});
+  sheet(h.t,`<div class="art"><p class="lead">${esc(h.sum)}.</p>${h.img?`<img class="shot" src="help/${h.img}.jpg" alt="Screenshot: ${esc(h.t)}" loading="lazy" onerror="this.remove()">`:""}<ol class="steps">${h.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`,null,learnNav(helpHome));
 }
 
 /* ----- search: one box for everything. Questions are answered only from the knowledge base and help center. ----- */

@@ -4,7 +4,7 @@ function sheet(title,html,mount,opt={}){timers.forEach(clearInterval);timers=[];
 $("#sclose").onclick=closeSheet;$("#stitle").textContent=tc(title);$("#sbody").innerHTML=html;$("#sbody").scrollTop=0;$("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").classList.toggle("full",!!opt.full);
   const bk=$("#sback");bk.hidden=!opt.back;bk.onclick=opt.back||null;$("#sclose").hidden=!!opt.lock||!!opt.back; // one way out per sheet: a back arrow on the left, or an X on the rightsheet.lock=!!opt.lock;
   $("#sbody").onclick=null;if(mount)mount($("#sbody"));titles($("#sbody"));setTimeout(()=>{const f=$("#sbody").querySelector("[autofocus]");if(f)f.focus()},50)}
-function closeSheet(){if(typeof SETG!=="undefined")SETG=null;timers.forEach(clearInterval);timers=[];sheet.lock=false;$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
+function closeSheet(){KBNAV=false;if(typeof SETG!=="undefined")SETG=null;timers.forEach(clearInterval);timers=[];sheet.lock=false;$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
 // A short message at the bottom. Pass an undo function to add an Undo button for a few seconds.
 function toast(t,undo){const e=$("#toast");e.textContent=t;e.classList.toggle("act",!!undo);
   if(undo){const b=document.createElement("button");b.textContent="Undo";b.onclick=()=>{e.classList.remove("on","act");undo()};e.appendChild(b)}
@@ -236,7 +236,9 @@ function whySheet(){
 
 // Remembers which Settings group a page was opened from, so its back arrow returns there.
 let SETG=null;const backSet=()=>SETG?settingsGroup(SETG):settingsSheet();
-function settingsSheet(){SETG=null;
+// Articles opened from Settings step back through the knowledge base; opened from anywhere else they close with an X.
+let KBNAV=false;const learnNav=f=>KBNAV?{back:f}:{};
+function settingsSheet(){KBNAV=false;SETG=null;
   const P=S.profile,T=calc(),[LEARN,APPR,DATAR,NOTE]=settingsRest(),MOUNT=b=>{b.onclick=e=>{const r=e.target.closest("[data-set]");if(r)openSetting(r.dataset.set)}};
   const grp=(t,rows)=>`<p class="mut grp" style="font-size:14px;margin:18px 0 6px">${t}</p><div class="card" style="padding:0 14px">${rows.map(([k,i,n,sub,c])=>rowBtn(`data-set="${k}"`,i,n,esc(sub),c||"")).join("")}</div>`;
   sheet("Settings",`<div class="art" style="margin-bottom:-8px"><p class="mut" style="font-size:14px">${TAGLINE}</p></div>`+
@@ -268,7 +270,7 @@ function settingsRest(){const P=S.profile,T=calc();return[
 function openSetting(k){
   if(/^g_/.test(k))return settingsGroup(k);
   const M={account:()=>accountSheet(),numbers:()=>{closeSheet();go("plan","progress")},versions:versionsSheet,setup:startSetup,backup:backupSheet,update:()=>{closeSheet();checkUpdate()},
-    fresh:()=>{const inAcc=typeof Cloud!=="undefined"&&Cloud.user;confirmDel("all your logs, weigh-ins and profile from this device"+(inAcc?" and from your account":""),()=>{closeSheet();try{localStorage.removeItem(LS)}catch(e){}S=defaultState();S.epoch=Date.now();if(inAcc)S.uid=Cloud.user.id;VD=null;go("today");if(inAcc)Cloud.push(true);toast("Everything is deleted")},"Delete everything?")},why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(backSet),body:bodySheet,kb:()=>kbHome(),help:()=>helpHome(),};
+    fresh:()=>{const inAcc=typeof Cloud!=="undefined"&&Cloud.user;confirmDel("all your logs, weigh-ins and profile from this device"+(inAcc?" and from your account":""),()=>{closeSheet();try{localStorage.removeItem(LS)}catch(e){}S=defaultState();S.epoch=Date.now();if(inAcc)S.uid=Cloud.user.id;VD=null;go("today");if(inAcc)Cloud.push(true);toast("Everything is deleted")},"Delete everything?")},why:whySheet,about:aboutSheet,devices:devicesSheet,reminders:remindersSheet,focus:focusSheet,habits:()=>habitsSheet(backSet),body:bodySheet,kb:()=>{KBNAV=true;kbHome()},help:()=>{KBNAV=true;helpHome()},};
   (M[k]||(()=>profileSheet(k)))();
 }
 // Guided setup: the same profile screens, shown one after another, then a summary of the plan.

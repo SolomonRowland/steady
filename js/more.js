@@ -212,6 +212,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.18",["Articles and help pages you open from a tab, a card or search now close with an X. From Settings they still step back to where you were"]],
  ["5.17",["Activity, Nutrition and Recovery each split into three short pages: Today, then Workouts, Meals or Wind Down, then History. Less scrolling to find things"]],
  ["5.16",["Adding food now has a Breakfast, Lunch, Dinner and Snacks switch at the top, so you can log any meal at any time","Tap a food you logged to change how much you had with − and +","Every record you log now shows a quick Undo"]],
  ["5.15",["Steady status now sits in a small banner at the top of Today. Tap it to see the details","The 30-day grid on the status page uses Steady's greens"]],
