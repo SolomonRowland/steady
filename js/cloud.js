@@ -37,7 +37,7 @@ const Cloud=(()=>{
   C.deleteAccount=async()=>{try{await C.pushOff()}catch(e){}ok(await C.sb.rpc("delete_account"));try{await C.sb.auth.signOut()}catch(e){}C.user=null;S.uid=null;save();set("out")};
 
   const remote=async()=>{const rows=ok(await C.sb.from("steady_state").select("data,updated_at").eq("user_id",C.user.id).limit(1));return rows[0]?rows[0].data:null};
-  const take=data=>{const keep={tab:S.tab,planTab:S.planTab,stPer:S.stPer,lib:S.lib};S=norm(data);Object.assign(S,keep);S.uid=C.user.id;saveQuiet();C.last=Date.now();try{render()}catch(e){}};
+  const take=data=>{const keep={tab:S.tab,planTab:S.planTab,sub:S.sub,stPer:S.stPer,lib:S.lib};S=norm(data);Object.assign(S,keep);S.uid=C.user.id;saveQuiet();C.last=Date.now();try{render()}catch(e){}};
   const dayHas=d=>!!d&&!!(d.foods.length||d.work.length||d.steps||d.check||d.sleep||d.water||d.breaks||d.sit||Object.keys(d.hab||{}).length);
   // Combines this device (L) with the account (R). Returns the result and whether each side needs updating.
   // A wipe or restore (epoch) replaces everything. Otherwise each day goes to whichever copy changed it last,

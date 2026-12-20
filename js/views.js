@@ -71,7 +71,12 @@ function render(){
   try{celebrate()}catch(e){}
   save();
 }
-function go(tab,sub){S.tab=tab;if(sub)S.planTab=sub;render();$("#main").scrollTop=0}
+// Activity, Nutrition and Recovery each split into three short pages, so nothing is far down a long scroll.
+// Opening a tab always starts on its first page unless a link names another.
+const SUBS={fitness:[["day","Today"],["work","Workouts"],["hist","History"]],diet:[["day","Today"],["meals","Meals"],["hist","History"]],recovery:[["day","Today"],["calm","Wind Down"],["hist","History"]]};
+const subOf=t=>(S.sub&&S.sub[t])||"day";
+const subBar=t=>`<div class="st-seg wide sub" role="group" aria-label="Sections">${SUBS[t].map(([k,l])=>`<button data-a="sub" data-v="${k}" aria-pressed="${subOf(t)===k}">${k==="day"&&CUR()!==TODAY()?"Day":l}</button>`).join("")}</div>`;
+function go(tab,sub){S.tab=tab;if(tab==="plan"){if(sub)S.planTab=sub}else if(SUBS[tab]){S.sub=S.sub||{};S.sub[tab]=sub||"day"}render();$("#main").scrollTop=0}
 
 function ringSvg(R,score){
   const rs=[60,46,32];
@@ -165,7 +170,15 @@ function vDiet(){
   const lg=kc.filter((v,i)=>v>0&&wk[i]<TODAY()),avg=lg.length?r0(lg.reduce((a,b)=>a+b,0)/lg.length):0;
   const y=S.days[addDays(CUR(),-1)];
   const sug=suggest(T,tt),m30=last30().map(k=>S.days[k]?r0(totals(S.days[k]).k):0);
-  return dateBar()+`<h1>Nutrition</h1>
+  const sb=subOf("diet"),top=dateBar()+`<h1>Nutrition</h1>`+subBar("diet");
+  if(sb==="meals")return top+`${mealsCard()}
+  <h2>Ideas for what's left</h2>
+  <div class="card">${sug.map(f=>`<button class="rowb" data-a="quick" data-v="${f.id}"><div class="ico">${svgI.food}</div><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${esc(f.s)} · ${f.k} cal · ${f.p} g protein · ${f.fb} g fiber</small></div><span class="pill">Add</span></button>`).join("")}</div>
+  ${S.profile.diet!=="any"?`<p class="note">Ideas match your eating style: ${DIETS[S.profile.diet].toLowerCase()}.</p>`:""}
+  <div class="card" style="padding:0 14px;margin-top:12px">${rowBtn('data-a="kb" data-v="plate"',svgI.plate,"Build a balanced plate","Half vegetables and fruit, a quarter protein, a quarter whole grains")}</div>`;
+  if(sb==="hist")return top+(m30.some(v=>v>0)?`<div class="card"><p class="mut" style="font-size:14px">Calories per day, last 30 days, target ${T.kcal.toLocaleString()}${avg?" · this week's average "+avg.toLocaleString():""}</p>${monthBars(m30,T.kcal,"var(--g)")}</div>`:`<p class="empty">Your last 30 days show here once you've logged some meals.</p>`)+`
+  <p class="note">Food values are approximate, from typical USDA servings. <button class="lnk" data-a="kbcat" data-v="food">Learn about food</button></p>`;
+  return top+`
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><div><p class="mut" style="font-size:14px">${left>=0?"Left "+(isT?"today":"that day"):"Past the day's target"}</p><p style="font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em">${Math.abs(r0(left)).toLocaleString()}<span style="font-size:16px;font-weight:500" class="mut"> cal</span></p></div><p class="mut" style="font-size:14px;text-align:right">${r0(tt.k).toLocaleString()} eaten of ${T.kcal.toLocaleString()}${avg?`<br>This week's average ${avg.toLocaleString()}`:""}</p></div>
   ${left<0?`<p class="note" style="margin-top:6px">That's fine. One day doesn't change much; your weekly average is what counts.</p>`:""}
   <div style="display:grid;gap:10px;margin-top:14px">${[["Protein",tt.p,T.protein,"g","protein"],["Fiber",tt.fb,T.fiber,"g","fiber"],["Carbs",tt.c,T.carbs,"g","carbs"],["Fat",tt.f,T.fat,"g","fats"]].map(([n,v,m,u,kb])=>`<button class="plain" data-a="kb" data-v="${kb}" aria-label="${n}: ${r0(v)} of ${m} ${u}. Learn about ${n.toLowerCase()}"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${n}</span><span class="mut">${r0(v)} of ${m} ${u}</span></div>${bar(v,m)}</button>`).join("")}
@@ -176,14 +189,7 @@ function vDiet(){
    ${it.map(([x,i])=>{const f=food(x);return`<div class="food"><button class="grow" data-a="amt" data-v="${i}" aria-label="Change how much ${esc(f.n)}">${esc(f.n)}<small>${esc(amtTxt(x.q,f))} · ${r0(f.k*x.q)} cal · ${r0(f.p*x.q)} g protein${f.w?" · whole food":""}</small></div><button class="x del" data-a="rmfood" data-v="${i}" aria-label="Delete ${esc(f.n)}">${svgI.trash}</button></div>`}).join("")}
    ${yc&&!it.length?`<button class="btn sm" style="margin-bottom:10px" data-a="copyy" data-v="${m}">Same as the day before</button>`:""}${off?`<div class="offer"><p><b>You've logged this ${m.toLowerCase()} a few times.</b> Save it as a meal to add it in one tap?</p><div><button class="btn sm pri" data-a="savemeal" data-v="${m}">Save as a meal</button><button class="btn sm" data-a="mealno" data-v="${esc(off)}">No thanks</button></div></div>`:it.length?`<button class="btn sm" style="margin-bottom:10px" data-a="savemeal" data-v="${m}">Save as a meal</button>`:""}</div>`}).join("")}
   <div class="mealr"><div class="mealh"><div class="grow"><h3>Water</h3><small class="mut">${d.water} of ${T.glasses} glasses</small></div><button class="btn sm" data-a="inc" data-f="water" data-v="-1" aria-label="One less glass">−</button><button class="btn sm pri" data-a="inc" data-f="water" data-v="1" aria-label="One more glass">+1</button></div></div></div>
-  ${mealsCard()}
-  <h2>Ideas for what's left</h2>
-  <div class="card">${sug.map(f=>`<button class="rowb" data-a="quick" data-v="${f.id}"><div class="ico">${svgI.food}</div><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${esc(f.s)} · ${f.k} cal · ${f.p} g protein · ${f.fb} g fiber</small></div><span class="pill">Add</span></button>`).join("")}</div>
-  ${S.profile.diet!=="any"?`<p class="note">Ideas match your eating style: ${DIETS[S.profile.diet].toLowerCase()}.</p>`:""}
-  <div class="card" style="padding:0 14px;margin-top:12px">${rowBtn('data-a="kb" data-v="plate"',svgI.plate,"Build a balanced plate","Half vegetables and fruit, a quarter protein, a quarter whole grains")}</div>
-  ${m30.some(v=>v>0)?`<h2>Last 30 days</h2>
-  <div class="card"><p class="mut" style="font-size:14px">Calories per day, target ${T.kcal.toLocaleString()}${avg?" · this week's average "+avg.toLocaleString():""}</p>${monthBars(m30,T.kcal,"var(--g)")}</div>`:""}
-  <p class="note">Food values are approximate, from typical USDA servings. <button class="lnk" data-a="kbcat" data-v="food">Learn about food</button></p>`;
+  <p class="note">Tap a food to change how much. Saved meals and ideas are under Meals.</p>`;
 }
 function suggest(T,tt){
   const needP=T.protein-tt.p,needF=T.fiber-tt.fb,left=T.kcal-tt.k;
@@ -203,7 +209,15 @@ function vFitness(){
   const lib=EX.filter(e=>S.lib==="All"||e.cat===S.lib);
   const plan=buildPlan(),di=(new Date().getDay()+6)%7;
   const anyWk=am.some(v=>v>0),m30=last30().map(k=>S.days[k]?r0(actMin(S.days[k])):0);
-  return dateBar()+`<h1>Activity</h1>
+  const sb=subOf("fitness"),top=dateBar()+`<h1>Activity</h1>`+subBar("fitness");
+  if(sb==="work")return top+`  <div class="h2row" style="margin-top:4px"><h2>This week's plan</h2><button class="lnk" data-a="set" data-v="exercise">Change</button></div>
+  <div class="card days">${plan.map((w,i)=>`<details class="day ${i===di?"now":""}"><summary><span class="d">${DOW[(i+1)%7]}<small>${fromKey(wk[i]).getDate()}</small></span><span style="flex:1"><b>${esc(w.t)}</b>${i===di?' <span class="tdy">Today</span>':""}<br><span class="mut" style="font-size:14px">About ${w.min} minutes</span></span><span class="pill ${w.kind==="str"?"":w.kind==="car"?"p":"g"}">${w.kind==="str"?"Strength":w.kind==="car"?"Cardio":"Easy"}</span></summary><ol>${w.items.map(([n,dose])=>`<li><b>${esc(n)}</b> <span class="mut">${esc(dose)}</span></li>`).join("")}</ol></details>`).join("")}</div>
+  ${S.profile.adj?`<p class="note">Adjusted ${S.profile.adj>0?"up":"down"} from how your sessions felt.</p>`:""}
+  ${routinesCard()}
+  <h2>Exercises</h2>
+  <div class="card" style="padding:0 14px">${rowBtn('data-a="library"',svgI.dumb,"Exercise library",EX.length+" moves with how-to steps, easier and harder versions")}</div>`;
+  if(sb==="hist")return top+`${m30.some(v=>v>0)?`<div class="card"><p class="mut" style="font-size:14px">Active minutes per day, last 30 days</p>${monthBars(m30,30,"var(--r)")}</div>`:`<p class="empty">Your last 30 days show here once you've logged some activity.</p>`}`;
+  return top+`
   <div class="card"><div class="kv"><div><b>${r0(tot)} <small class="mut" style="font-size:14px;font-weight:500">of 150</small></b><span>active minutes this week</span>${bar(tot,150)}</div><div><b>${sd} <small class="mut" style="font-size:14px;font-weight:500">of ${T.strengthDays}</small></b><span>strength days this week</span>${bar(sd,T.strengthDays)}</div></div>
   ${anyWk?`<div class="week">${wk.map((k,i)=>`<div class="${k===TODAY()?"now":""}"><span>${am[i]?r0(am[i]):""}</span><i class="${am[i]?"":"lo"}" style="height:${am[i]/mx*80}%"></i>${DOW[(i+1)%7]}</div>`).join("")}</div>`:`<p class="note">Your week fills in here as you move. A 10-minute walk counts.</p>`}
   <p class="note">Vigorous minutes count double, as in the WHO guidelines. <button class="lnk" data-a="kb" data-v="activity">Why 150?</button></p></div>
@@ -214,14 +228,7 @@ function vFitness(){
    <div class="mealr"><div class="mealh"><div class="grow"><h3>Active Minutes</h3><small class="mut">${r0(actMin(d))} ${isT?"today":"that day"}</small></div><button class="btn sm pri" data-a="walk" data-v="10" aria-label="Add a 10-minute walk">+10 min walk</button></div>
    ${d.work.map((w,i)=>`<div class="food"><div class="grow">${esc(w.n)}<small>${w.min} min · ${{light:"Light",mod:"Moderate",vig:"Vigorous"}[w.int]}${w.feel?" · felt "+esc(w.feel):""}</small></div><button class="x del" data-a="rmwork" data-v="${i}" aria-label="Delete ${esc(w.n)}">${svgI.trash}</button></div>`).join("")}</div>
   </div>
-  <div class="h2row"><h2>This week's plan</h2><button class="lnk" data-a="set" data-v="exercise">Change</button></div>
-  <div class="card days">${plan.map((w,i)=>`<details class="day ${i===di?"now":""}"><summary><span class="d">${DOW[(i+1)%7]}<small>${fromKey(wk[i]).getDate()}</small></span><span style="flex:1"><b>${esc(w.t)}</b>${i===di?' <span class="tdy">Today</span>':""}<br><span class="mut" style="font-size:14px">About ${w.min} minutes</span></span><span class="pill ${w.kind==="str"?"":w.kind==="car"?"p":"g"}">${w.kind==="str"?"Strength":w.kind==="car"?"Cardio":"Easy"}</span></summary><ol>${w.items.map(([n,dose])=>`<li><b>${esc(n)}</b> <span class="mut">${esc(dose)}</span></li>`).join("")}</ol></details>`).join("")}</div>
-  ${S.profile.adj?`<p class="note">Adjusted ${S.profile.adj>0?"up":"down"} from how your sessions felt.</p>`:""}
-  ${routinesCard()}
-  <h2>Exercises</h2>
-  <div class="card" style="padding:0 14px">${rowBtn('data-a="library"',svgI.dumb,"Exercise library",EX.length+" moves with how-to steps, easier and harder versions")}</div>
-  ${m30.some(v=>v>0)?`<h2>Last 30 days</h2>
-  <div class="card"><p class="mut" style="font-size:14px">Active minutes per day</p>${monthBars(m30,30,"var(--r)")}</div>`:""}`;
+`;
 }
 // The exercise library on its own page, so the Activity tab stays short.
 function libSheet(){

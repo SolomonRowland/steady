@@ -11,7 +11,7 @@ function toast(t,undo){const e=$("#toast");e.textContent=t;e.classList.toggle("a
   e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on","act"),undo?4500:2000)}
 // Every record you log gets a quick Undo. Take an undo point before the change, then hand it to toast().
 // Undo puts back only what changed since the point, so nothing else is touched.
-function undoPoint(){const skip=["at","pat","tab","planTab","stPer","lib","uid"],snap=JSON.stringify(Object.keys(S).filter(k=>!skip.includes(k)).map(k=>[k,S[k]]));
+function undoPoint(){const skip=["at","pat","tab","planTab","sub","stPer","lib","uid"],snap=JSON.stringify(Object.keys(S).filter(k=>!skip.includes(k)).map(k=>[k,S[k]]));
   return()=>{JSON.parse(snap).forEach(([k,v])=>{if(JSON.stringify(S[k])!==JSON.stringify(v))S[k]=v});save();render();toast("Undone")}}
 // Every sheet that changes something ends with the same Save bar, pinned to the bottom.
 const foot=(label,form)=>`<div class="sfoot"><button class="btn pri" ${form?`form="${form}"`:'type="button" data-x="save"'}>${label}</button></div>`;

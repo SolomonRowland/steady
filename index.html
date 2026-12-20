@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5.16">
+<link rel="stylesheet" href="css/app.css?v=5.17">
 <script>
 // No saved sign-in on this device (and not set to "this phone only")? Cover the app before it draws, so the
 // sign-in page is the first thing you see. js/cloud.js fills in the page; it removes this if accounts can't load.
@@ -55,20 +55,20 @@ try{if(!Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.t
   addEventListener("pagehide",function(){trace("left")});})();
 </script>
 <!-- The ?v= on each file must match VERSION in js/core.js. Change both together so a phone never mixes old and new files. -->
-<script src="js/data.js?v=5.16"></script>
-<script src="js/kb.js?v=5.16"></script>
-<script src="js/core.js?v=5.16"></script>
-<script src="js/views.js?v=5.16"></script>
-<script src="js/sheets.js?v=5.16"></script>
-<script src="js/body.js?v=5.16"></script>
-<script src="js/insights.js?v=5.16"></script>
-<script src="js/you.js?v=5.16"></script>
-<script src="js/learn.js?v=5.16"></script>
-<script src="js/more.js?v=5.16"></script>
-<script src="js/boot.js?v=5.16"></script>
-<script src="vendor/supabase.js?v=5.16"></script>
-<script src="js/config.js?v=5.16"></script>
-<script src="js/cloud.js?v=5.16"></script>
+<script src="js/data.js?v=5.17"></script>
+<script src="js/kb.js?v=5.17"></script>
+<script src="js/core.js?v=5.17"></script>
+<script src="js/views.js?v=5.17"></script>
+<script src="js/sheets.js?v=5.17"></script>
+<script src="js/body.js?v=5.17"></script>
+<script src="js/insights.js?v=5.17"></script>
+<script src="js/you.js?v=5.17"></script>
+<script src="js/learn.js?v=5.17"></script>
+<script src="js/more.js?v=5.17"></script>
+<script src="js/boot.js?v=5.17"></script>
+<script src="vendor/supabase.js?v=5.17"></script>
+<script src="js/config.js?v=5.17"></script>
+<script src="js/cloud.js?v=5.17"></script>
 <script>
 // Offline caching is switched off for now. Remove any worker and cache an earlier version left on this device.
 // The notifications worker (push-sw.js) stays: it caches nothing and only shows reminders.

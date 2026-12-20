@@ -23,7 +23,7 @@ pane.addEventListener("click",e=>{
   const fc=e.target.closest("[data-feel]");if(fc)return fc.setAttribute("aria-pressed",fc.getAttribute("aria-pressed")!=="true"); // part of the check-in; saved with its button
   const b=e.target.closest("[data-a]");if(!b||b.tagName==="INPUT")return;const a=b.dataset.a,v=b.dataset.v,d=day();
   const acts={
-    tab:()=>go(v),ptab:()=>{S.planTab=v;render()},
+    tab:()=>go(v),ptab:()=>{S.planTab=v;render()},sub:()=>{S.sub=S.sub||{};S.sub[S.tab]=v;render();$("#main").scrollTop=0},
     dprev:()=>{VD=addDays(CUR(),-1);render()},dnext:()=>{const n=addDays(CUR(),1);VD=n<TODAY()?n:null;render()},dtoday:()=>{VD=null;render()},dpick:dateSheet,
     inc:()=>{const f=b.dataset.f,t=CUR()===TODAY()||b.closest(".tile,.ag,.mealr")?d:day(TODAY());const was=t[f]||0;t[f]=Math.max(0,was+Number(v));render();if(Number(v)>0)toast({steps:"+1,000 steps",water:"+1 glass",breaks:"+1 break",sit:"+1 hour sitting"}[f]||"Added",()=>{t[f]=was;render()})},
     num:()=>numSheet(b.dataset.f,b.dataset.l),body:bodySheet,go:()=>goSheet(),full:()=>{const u=undoPoint();d.full=true;render();toast("Full session is back",u)},
