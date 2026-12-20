@@ -344,11 +344,12 @@ html,body{touch-action:pan-x pan-y}
 .stline b{font-weight:700}
 .stline svg{width:16px;height:16px;color:var(--mut);flex:none}
 /* 5.20 rings on the left, the three rings' rows on the right, so the card stays short on phones */
-.hero .legend{gap:8px}
-.hero .legend button{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:0 8px 0 10px;gap:7px}
+.hero .legend{gap:6px}
+.hero .rings{width:158px;height:158px}
+.hero .legend button{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:0 8px 0 10px;gap:7px;font-size:14px;min-height:44px}.hero .legend button svg{width:14px;height:14px}
 .hero .legend button:active{background:var(--line)}
-@media(max-width:420px){.hero{grid-template-columns:auto minmax(0,1fr);gap:12px;justify-items:stretch}.hero .rings{width:128px;height:128px}.hero .rings b{font-size:28px}.hero .legend button{font-size:15px}}
-@media(max-width:360px){.hero .rings{width:104px;height:104px}.hero .rings b{font-size:24px}.hero .legend button{font-size:14px;gap:5px;padding:0 4px 0 8px}.hero .legend button svg{width:14px;height:14px}}
+@media(max-width:420px){.hero{grid-template-columns:auto minmax(0,1fr);gap:12px;justify-items:stretch}.hero .rings{width:142px;height:142px}.hero .rings b{font-size:31px}}
+@media(max-width:360px){.hero .rings{width:114px;height:114px}.hero .rings b{font-size:26px}.hero .legend button{font-size:14px;gap:5px;padding:0 4px 0 8px}.hero .legend button svg{width:14px;height:14px}}
 .agr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.agr:first-child{border-top:0}
 .agm{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:48px;border:0;background:none;color:inherit;padding:0;text-align:left;font:inherit;font-weight:600}
 .agm small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
