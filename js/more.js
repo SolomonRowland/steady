@@ -211,6 +211,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.24",["The day switcher at the top of each tab is bigger and wider, with round arrow buttons"]],
  ["5.23",["Tidied up so the same thing looks the same everywhere: red for Activity, one Add button, matching History pages and status names","Boxes with nothing in them say Not logged yet instead of showing a dash","The 14-day line under your rings is gone, since your Steady Status covers it"]],
  ["5.22",["Slightly bigger rings and slightly smaller rows on the Today rings card"]],
  ["5.21",["The Steady Status banner now sits just above your rings"]],

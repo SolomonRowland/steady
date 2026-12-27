@@ -489,3 +489,12 @@ html.gate #app{visibility:hidden}
 .nolog,.kv .nolog{font-size:15px;font-weight:600;letter-spacing:0;color:var(--mut)}
 .tbl .nolog{font-size:14px;font-weight:500}
 .seg.rows{flex-direction:column}
+
+/* 5.24 date bar: full width, arrows in round circles like the back button */
+.datebar{gap:10px;margin:0 0 12px}
+.datebar .icob{width:48px;height:48px;border-radius:50%;background:var(--gt);color:var(--g);border:1px solid var(--line)}
+.datebar .icob svg{width:24px;height:24px}
+.datebar .dlab{flex:1;min-width:0;min-height:48px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:6px;font-size:18px;line-height:1.2;padding:0 4px}
+.datebar .btn{margin-left:0;min-height:48px;border-radius:24px;padding:0 16px}
+.datebar .icob:disabled{opacity:.5}
+@media(max-width:360px){.datebar{gap:6px}.datebar .dlab{font-size:16px;padding:0}.datebar .btn{padding:0 12px}}
