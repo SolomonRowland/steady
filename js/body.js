@@ -33,7 +33,7 @@ const lvPill=lv=>lv===0?"":lv===1?"b":"p";
 function deltaTxt(a,b,u,conv){if(a==null||b==null)return"";const d=r1(conv(b)-conv(a));return d===0?"no change":(d<0?"down ":"up ")+Math.abs(d)+" "+u}
 function startNowCard(){
   const P=S.profile,B=P.base,m=curMeas(),kg=latestKg();
-  const rows=[["Weight",B.kg?wt(B.kg)+" "+wU():"–",wt(kg)+" "+wU(),deltaTxt(B.kg,kg,wU(),wt)]].concat(Object.keys(MEAS).filter(k=>m[k]||B.meas[k]).map(k=>[MEAS[k],B.meas[k]?len(B.meas[k])+" "+lU():"–",m[k]?len(m[k])+" "+lU():"–",deltaTxt(B.meas[k],m[k],lU(),len)]));
+  const rows=[["Weight",B.kg?wt(B.kg)+" "+wU():NOLOG,wt(kg)+" "+wU(),deltaTxt(B.kg,kg,wU(),wt)]].concat(Object.keys(MEAS).filter(k=>m[k]||B.meas[k]).map(k=>[MEAS[k],B.meas[k]?len(B.meas[k])+" "+lU():NOLOG,m[k]?len(m[k])+" "+lU():NOLOG,deltaTxt(B.meas[k],m[k],lU(),len)]));
   const since=Math.round((fromKey(TODAY())-fromKey(B.d))/864e5);
   return`<div class="card" style="margin-top:12px"><div class="st-top"><h3>Start to now</h3><span class="mut" style="font-size:14px">${since>0?since+" day"+(since===1?"":"s"):"Day one"}</span></div>
   <table class="tbl"><tr><th></th><th>${fmtShort(B.d)}</th><th>Now</th><th>Change</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td><td class="mut">${r[3]}</td></tr>`).join("")}</table>
@@ -41,7 +41,7 @@ function startNowCard(){
 }
 function measCard(){
   const T=calc(),m=curMeas(),last=S.meas[S.meas.length-1];
-  return`<h2>Measurements</h2><div class="card"><div class="kv">${Object.keys(MEAS).map(k=>`<div><b>${m[k]?len(m[k])+" "+lU():"–"}</b><span>${MEAS[k].toLowerCase()}</span></div>`).join("")}<button data-a="kb" data-v="waist"><b>${T.whr||"–"}</b><span>waist to height${T.whr?", "+(T.whr<.5?"healthy (under 0.5)":"aim for under 0.5"):""}</span></button></div>
+  return`<h2>Measurements</h2><div class="card"><div class="kv">${Object.keys(MEAS).map(k=>`<div><b>${m[k]?len(m[k])+" "+lU():NOLOG}</b><span>${MEAS[k].toLowerCase()}</span></div>`).join("")}<button data-a="kb" data-v="waist"><b>${T.whr||NOLOG}</b><span>waist to height${T.whr?", "+(T.whr<.5?"healthy (under 0.5)":"aim for under 0.5"):""}</span></button></div>
   <button class="btn full" style="margin-top:12px" data-a="body">Log measurements</button>
   <p class="note">${last?"Last measured "+fmtShort(last.d)+". ":""}Once a month is plenty. A tape measure often shows change before the scale does.</p></div>`;
 }

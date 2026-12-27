@@ -163,4 +163,4 @@ const AREAS=[
 {id:"feet",n:"Feet and toes",sum:"Your foundation for balance.",why:"Each foot has 26 bones and more than 100 muscles, tendons and ligaments. Stiff, heavily cushioned shoes can leave the small foot muscles weak, which affects balance and arches. Strong toes help you balance and push off, especially as you age.",try:["Toe yoga","Short foot","Towel scrunch","Single-leg stand"],add:["Toe yoga","1 minute"],myth:"Myth: flat feet always need arch supports. Fact: many people do well by strengthening the foot. See a specialist if it hurts."}
 ];
 // Steady status levels: name, steady days needed out of the last 30, colour. About a week of steady days a level.
-const TIERS=[["Inconsistent",0,"var(--mut)"],["Getting there",6,"var(--b)"],["Good",12,"var(--g)"],["Excellent",18,"var(--r)"],["Steady",24,"var(--gold)"]];
+const TIERS=[["Inconsistent",0,"var(--mut)"],["Getting There",6,"var(--b)"],["Good",12,"var(--g)"],["Excellent",18,"var(--r)"],["Steady",24,"var(--gold)"]];

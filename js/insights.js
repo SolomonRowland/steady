@@ -107,7 +107,7 @@ const weekLabel=end=>fmtShort(addDays(end,-6))+" to "+fmtShort(end);
 function reportSheet(end=lastWeekEnd()){
   const W=weekStats(end),T=W.T,wc=weekColor(W.steady),C=contributors(W),L=suggestions(W),wn=wins(W),ca=cautions(W);
   if(end===lastWeekEnd()){S.rep.seen=end;save()}
-  const kv=[[W.shown+" of 7","days you showed up"],[W.am+" min","active, goal 150"],[W.str+" of "+T.strengthDays,"strength days"],[W.sleep?W.sleep+" h":"–","average sleep"],[W.cal?W.cal.toLocaleString():"–","average calories"],[W.pro?W.pro+" g":"–","average protein"],[W.steps?W.steps.toLocaleString():"–","average steps"],[W.dw!=null?(W.dw<=0?"−":"+")+Math.abs(r1(wt(W.dw)))+" "+wU():"–","weight, two weeks"]];
+  const kv=[[W.shown+" of 7","days you showed up"],[W.am+" min","active, goal 150"],[W.str+" of "+T.strengthDays,"strength days"],[W.sleep?W.sleep+" h":NOLOG,"average sleep"],[W.cal?W.cal.toLocaleString():NOLOG,"average calories"],[W.pro?W.pro+" g":NOLOG,"average protein"],[W.steps?W.steps.toLocaleString():NOLOG,"average steps"],[W.dw!=null?(W.dw<=0?"−":"+")+Math.abs(r1(wt(W.dw)))+" "+wU():'<span class="nolog">Not enough weigh-ins</span>',"weight, two weeks"]];
   sheet("Weekly report",`<p class="mut" style="font-size:14px">${weekLabel(end)}</p>
   <div class="medal" style="margin:10px 0 14px"><div class="m" style="color:${wc}"><b>${W.steady}</b></div><div><h4>${W.steady} of 7 steady days</h4><p class="mut" style="font-size:14px">Each one counts toward your monthly Steady status</p></div></div>
   <div class="kv">${kv.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>
@@ -122,7 +122,7 @@ function reportSheet(end=lastWeekEnd()){
 }
 function planReports(){
   const t=TODAY(),W=weekStats(t),ends=Array.from({length:8},(_,i)=>addDays(lastWeekEnd(),-7*i)).filter(e=>e>=S.profile.start||Array.from({length:7},(_,i)=>addDays(e,-i)).some(showedUp));
-  return`<div class="card" style="margin-top:12px"><h3>The last 7 days</h3><div class="kv" style="margin-top:10px">${[[W.shown+" of 7","days you showed up"],[W.am+" min","active, goal 150"],[W.cal?W.cal.toLocaleString():"–","average calories"],[W.sleep?W.sleep+" h":"–","average sleep"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>
+  return`<div class="card" style="margin-top:12px"><h3>The last 7 days</h3><div class="kv" style="margin-top:10px">${[[W.shown+" of 7","days you showed up"],[W.am+" min","active, goal 150"],[W.cal?W.cal.toLocaleString():NOLOG,"average calories"],[W.sleep?W.sleep+" h":NOLOG,"average sleep"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>
   <p style="margin-top:12px;font-size:15px">${W.T.A?`Steady compared ${W.T.A.n} days of meals with your weigh-ins. You really burn about <b>${W.T.A.est.toLocaleString()}</b> calories a day (the formula guessed ${W.T.formula.toLocaleString()}), so your target is now <b>${W.T.kcal.toLocaleString()}</b>.`:`Log meals and weigh in for about two weeks and Steady will measure what you really burn, then adjust your calorie target.`}</p>
   <button class="btn full" style="margin-top:12px" data-a="recap">Copy a recap to share</button></div>
   <h2>Weekly reports</h2>
