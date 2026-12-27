@@ -34,11 +34,10 @@ function vRecovery(){
    ${rowBtn('data-a="kb" data-v="recovery"',svgI.heart,"Rest and recovery","Why easy days make you fitter","b")}
    ${rowBtn('data-a="kb" data-v="stress"',svgI.smile,"Stress","What helps, in plain words","b")}
   </div>`;
-  if(sb==="hist")return top+`<h2 style="margin-top:4px">Sleep, last 30 days</h2>
-  <div class="card">${lg.length?monthBars(sl,T.sleep,"var(--b)")+`<p class="note">${lg.length} night${lg.length===1?"":"s"} logged, averaging ${r1(avgOf(lg))} hours. ${lg.filter(v=>v>=7).length} at 7 hours or more.${qs.length?" You slept well on "+well+" of "+qs.length+".":""}</p>`:`<p class="empty">No sleep logged yet. Add last night's to start your history.</p>`}</div>
+  if(sb==="hist")return top+`<div class="card">${lg.length?`<p class="mut" style="font-size:14px">Hours of sleep per night, last 30 days</p>`+monthBars(sl,T.sleep,"var(--b)")+`<p class="note">${lg.length} night${lg.length===1?"":"s"} logged, averaging ${r1(avgOf(lg))} hours. ${lg.filter(v=>v>=7).length} at 7 hours or more.${qs.length?" You slept well on "+well+" of "+qs.length+".":""}</p>`:`<p class="empty">No sleep logged yet. Add last night's to start your history.</p>`}</div>
   ${feelTrend()}`;
   return top+`
-  <div class="card"><div class="kv"><div><b>${d.sleep||"–"} <small class="mut" style="font-size:14px;font-weight:500">of ${T.sleep} h</small></b><span>${isT?"last night":"the night before"}${d.sleepQ!=null?", slept "+SLEEPQ[d.sleepQ].toLowerCase():""}</span>${bar(d.sleep,T.sleep,"var(--b)")}</div><div><b>${l7.length?r1(avgOf(l7)):"–"} <small class="mut" style="font-size:14px;font-weight:500">h</small></b><span>7-day average</span>${bar(l7.length?avgOf(l7):0,T.sleep,"var(--b)")}</div></div>
+  <div class="card"><div class="kv"><div><b>${d.sleep?d.sleep+` <small class="mut" style="font-size:14px;font-weight:500">of ${T.sleep} h</small>`:NOLOG}</b><span>${isT?"last night":"the night before"}${d.sleepQ!=null?", slept "+SLEEPQ[d.sleepQ].toLowerCase():""}</span>${bar(d.sleep,T.sleep,"var(--b)")}</div><div><b>${l7.length?r1(avgOf(l7))+` <small class="mut" style="font-size:14px;font-weight:500">h</small>`:NOLOG}</b><span>7-day average</span>${bar(l7.length?avgOf(l7):0,T.sleep,"var(--b)")}</div></div>
   <button class="btn ${d.sleep?"":"pri"} full" style="margin-top:12px" data-a="sleep">${d.sleep?"Edit sleep":"Log sleep"}</button></div>
   <h2>Readiness</h2>
   <div class="card">${r?`<div class="ready"><div class="ico ${r.k?"":"p"}">${svgI.heart}</div><div class="grow"><h3>${r.l}</h3><small class="mut" style="font-size:14px">${r.s}</small></div></div>`:`<div class="ready"><div class="ico b">${svgI.heart}</div><div class="grow"><h3>No check-in yet</h3><small class="mut" style="font-size:14px">Your check-in and sleep set your readiness for the day.</small></div><button class="btn sm pri" data-a="checkin">Check in</button></div>`}</div>
@@ -117,7 +116,7 @@ function feelTrend(){
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,e1=avg(cs.slice(-7).filter(Boolean).map(c=>c.energy)),e0=avg(cs.slice(-14,-7).filter(Boolean).map(c=>c.energy));
   const tr=cs.slice(-7).filter(Boolean).length>=3&&cs.slice(-14,-7).filter(Boolean).length>=3?(e1-e0>.25?"Your energy is up on the week before.":e0-e1>.25?"Your energy is down on the week before.":"Your energy is about the same as the week before."):"";
-  return`<h2>How you've felt, last 30 days</h2><div class="card">${strip("Energy","energy",true)}${strip("Soreness","sore",false)}${strip("Stress","stress",false)}
+  return`<div class="card" style="margin-top:12px"><p class="mut" style="font-size:14px;margin-bottom:10px">How you've felt, last 30 days</p>${strip("Energy","energy",true)}${strip("Soreness","sore",false)}${strip("Stress","stress",false)}
   <div class="monl"><span>${fmtShort(ks[0])}</span><span>Green is good, red is rough</span><span>Today</span></div>
   <p class="note">${n} check-in${n===1?"":"s"}. ${tr}${top.length?" Most often bothering you: "+top.map(([f,c])=>f.toLowerCase()+" ("+c+" day"+(c===1?"":"s")+")").join(", ")+".":""}</p></div>`;
 }
@@ -156,7 +155,7 @@ const mealSub=m=>{const t=mealTot(m);return`${m.items.length} item${m.items.leng
 function logMeal(m,slot){m.items.forEach(x=>day().foods.push(Object.assign(JSON.parse(JSON.stringify(x)),{m:slot})))}
 function mealsCard(){
   return`<div class="h2row"><h2>My meals</h2><button class="lnk" data-a="meal" data-v="-1">Create</button></div>
-  <div class="card" ${S.meals.length?'style="padding:4px 14px"':""}>${S.meals.length?S.meals.map((m,i)=>`<div class="row"><button class="plain grow" data-a="meal" data-v="${i}" aria-label="Edit ${esc(m.n)}">${esc(m.n)}<small class="mut" style="display:block;font-size:14px">${mealSub(m)}</small></button><button class="btn sm pri" data-a="logmeal" data-v="${i}">Add</button></div>`).join(""):`<p class="empty">Save what you eat often, like your usual breakfast, and log all of it in one tap.</p><button class="btn full" style="margin-top:6px" data-a="meal" data-v="-1">Create a meal</button>`}</div>
+  <div class="card" ${S.meals.length?'style="padding:4px 16px"':""}>${S.meals.length?S.meals.map((m,i)=>`<div class="row"><button class="plain grow" data-a="meal" data-v="${i}" aria-label="Edit ${esc(m.n)}">${esc(m.n)}<small class="mut" style="display:block;font-size:14px">${mealSub(m)}</small></button><button class="padd" data-a="logmeal" data-v="${i}" aria-label="Add ${esc(m.n)}"><span class="pill">Add</span></button></div>`).join(""):`<p class="empty">Save what you eat often, like your usual breakfast, and log all of it in one tap.</p><button class="btn full" style="margin-top:6px" data-a="meal" data-v="-1">Create a meal</button>`}</div>
   ${S.meals.length?`<p class="note">Add logs the meal to ${mealNow().toLowerCase()}. Tap a meal's name to change it.</p>`:""}`;
 }
 // i is the meal's place in the list, or -1 for a new one. The draft holds unsaved changes while you add foods.
@@ -212,6 +211,7 @@ const routineSession=r=>({t:r.n,items:r.items,min:rtMin(r),kind:r.items.some(([n
 
 /* ----- app versions: update button on top, then what changed in each version ----- */
 const CHANGELOG=[
+ ["5.23",["Tidied up so the same thing looks the same everywhere: red for Activity, one Add button, matching History pages and status names","Boxes with nothing in them say Not logged yet instead of showing a dash","The 14-day line under your rings is gone, since your Steady Status covers it"]],
  ["5.22",["Slightly bigger rings and slightly smaller rows on the Today rings card"]],
  ["5.21",["The Steady Status banner now sits just above your rings"]],
  ["5.20",["The unfilled part of each ring is lighter","The rings card on Today is shorter: rings on the left, and Activity, Nutrition and Recovery as small cards on the right. Tap one to open that tab"]],

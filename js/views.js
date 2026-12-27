@@ -52,6 +52,8 @@ const svgI={
  chev:'<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
  x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
 };
+// What a number box says before there is anything to show.
+const NOLOG='<span class="nolog">Not logged yet</span>';
 const bar=(v,max,c)=>`<div class="bar"><i style="width:${clamp(max?v/max*100:0,0,100)}%;${c?"background:"+c:""}"></i></div>`;
 const fmtShort=k=>fromKey(k).toLocaleDateString(undefined,{month:"short",day:"numeric"});
 const rowBtn=(attr,ico,t,sub,cls="")=>`<button class="rowb" ${attr}><div class="ico ${cls}">${ico}</div><div class="grow">${tc(t)}${sub?`<small class="mut" style="display:block;font-size:14px">${sub}</small>`:""}</div>${svgI.chev}</button>`;
@@ -84,14 +86,14 @@ function ringSvg(R,score){
   return`<div class="rings"><svg viewBox="0 0 150 150">${R.map(([n,v,c],i)=>{const C=2*Math.PI*rs[i];return`<circle cx="75" cy="75" r="${rs[i]}" fill="none" stroke="${c}" stroke-opacity=".09" stroke-width="12"/><circle cx="75" cy="75" r="${rs[i]}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*clamp(v,0,1)} ${C}" opacity="${v>0.01?1:0}" transform="rotate(${st[i]} 75 75)"/>`}).join("")}</svg><div><b>${score}</b></div></div>`;
 }
 function statusCard(){
-  const st=status(),t=TIERS[st.i],gs=typeof isNew==="function"&&isNew()&&st.i===0;
+  const st=status(),t=TIERS[st.i],gs=typeof isNew==="function"&&isNew()&&st.i===0,col=gs?"var(--g)":t[2];
   const next=st.i===4?"The gold standard. Keep your steady days coming to hold it.":st.next.left===1?`One more steady day to reach ${st.next.name}.`:`${st.next.left} more steady days to reach ${st.next.name}.`;
   const cell=d=>`<i class="${d.pre?"pre":d.steady?"s3":d.skip?"sk":"s"+d.n}${d.today?" td":""}" title="${fmtShort(d.k)}"></i>`;
   const RN=[["Activity","var(--r)"],["Nutrition","var(--g)"],["Recovery","var(--b)"]];
   return`<div class="card status">
-  <div class="medal"><div class="m" style="color:${t[2]}"><b>${st.steady}</b></div><div><h4>${gs?"Getting Started":t[0]}</h4><p class="mut" style="font-size:14px">${st.steady} steady day${st.steady===1?"":"s"} in the last 30${st.skip?` · ${st.skip} skipped`:""}</p></div></div>
-  <div class="ladder">${TIERS.map((x,j)=>`<div style="${j<=st.i?"background:"+t[2]:""}"></div>`).join("")}</div>
-  <div class="ladn">${TIERS.map((x,j)=>`<span class="${j===st.i?"on":""}">${x[0]}<small>${j?st.need(j)+"+ days":""}</small></span>`).join("")}</div>
+  <div class="medal"><div class="m" style="color:${col}"><b>${st.steady}</b></div><div><h4>${gs?"Getting Started":t[0]}</h4><p class="mut" style="font-size:14px">${st.steady} steady day${st.steady===1?"":"s"} in the last 30${st.skip?` · ${st.skip} skipped`:""}</p></div></div>
+  <div class="ladder">${TIERS.map((x,j)=>`<div style="${j<=st.i?"background:"+col:""}"></div>`).join("")}</div>
+  <div class="ladn">${TIERS.map((x,j)=>`<span class="${j===st.i?"on":""}">${gs&&!j?"Getting Started":x[0]}<small>${j?st.need(j)+"+ days":""}</small></span>`).join("")}</div>
   <p style="font-size:15px;margin-top:12px">${gs?"Your first weeks are for finding your rhythm. Each steady day moves you up, and a full month of them earns Steady.":next}</p>
   <h3 style="margin-top:16px">Your last 30 days</h3>
   <div class="month" aria-label="Last 30 days, oldest first">${st.days.map(cell).join("")}</div>
@@ -123,7 +125,7 @@ function oneAdvice(){
 }
 // Today is short on purpose: where you stand, one piece of advice, and one agenda where everything is logged.
 function vToday(){
-  const T=calc(),d=day(),tt=totals(d),G=rings(),ses=todaySession(),r=readiness(d),cs=consistency(),isT=CUR()===TODAY();
+  const T=calc(),d=day(),tt=totals(d),G=rings(),ses=todaySession(),r=readiness(d),isT=CUR()===TODAY();
   const first=S.profile.name.trim().split(/\s+/)[0],name=first?", "+esc(first):""; // greet by first name only
   const h=new Date().getHours(),greet=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
   const mealsIn=["Breakfast","Lunch","Dinner"].filter(m=>d.foods.some(x=>x.m===m)).length,nm=isT?mealNow():"Breakfast";
@@ -145,7 +147,7 @@ function vToday(){
   <div class="card hero">${ringSvg(G.R,G.score)}
     <div class="legend">${G.R.map(([n,v,c],i)=>`<button data-a="tab" data-v="${tabs[i]}" aria-label="${n}, ${r0(v*100)} percent. Open ${n}"><i style="background:${c}"></i>${n}<span>${r0(v*100)}%</span>${svgI.chev}</button>`).join("")}</div>
   </div>
-  ${isT?`<p class="note" style="text-align:center">${isNew()&&cs.n<2?"Welcome. Log one thing below to start filling your rings.":"You showed up "+cs.n+" of the last 14 days."}</p>`:""}
+  ${isT&&isNew()&&consistency().n<2?`<p class="note" style="text-align:center">Welcome. Log one thing below to start filling your rings.</p>`:""}
 
   ${notes.adj.length||(notes.tip&&!adv)?`<div class="card adj" style="margin-top:12px"><div class="ico b">${svgI.heart}</div><div class="grow"><h3>${notes.adj.length?"Adjusted for today":"For today"}</h3>${notes.adj.concat(notes.tip||[]).map(n=>`<p>${esc(n)}</p>`).join("")}</div></div>`:adv}
 
@@ -178,7 +180,7 @@ function vDiet(){
   <div class="card">${sug.map(f=>`<button class="rowb" data-a="quick" data-v="${f.id}"><div class="ico">${svgI.food}</div><div class="grow">${esc(f.n)}<small class="mut" style="display:block;font-size:14px">${esc(f.s)} · ${f.k} cal · ${f.p} g protein · ${f.fb} g fiber</small></div><span class="pill">Add</span></button>`).join("")}</div>
   ${S.profile.diet!=="any"?`<p class="note">Ideas match your eating style: ${DIETS[S.profile.diet].toLowerCase()}.</p>`:""}
   <div class="card" style="padding:0 14px;margin-top:12px">${rowBtn('data-a="kb" data-v="plate"',svgI.plate,"Build a balanced plate","Half vegetables and fruit, a quarter protein, a quarter whole grains")}</div>`;
-  if(sb==="hist")return top+(m30.some(v=>v>0)?`<div class="card"><p class="mut" style="font-size:14px">Calories per day, last 30 days, target ${T.kcal.toLocaleString()}${avg?" · this week's average "+avg.toLocaleString():""}</p>${monthBars(m30,T.kcal,"var(--g)")}</div>`:`<p class="empty">Your last 30 days show here once you've logged some meals.</p>`)+`
+  if(sb==="hist")return top+(m30.some(v=>v>0)?`<div class="card"><p class="mut" style="font-size:14px">Calories per day, last 30 days, target ${T.kcal.toLocaleString()}${avg?" · this week's average "+avg.toLocaleString():""}</p>${monthBars(m30,T.kcal,"var(--g)")}</div>`:`<div class="card"><p class="empty">Your last 30 days show here once you've logged some meals.</p></div>`)+`
   <p class="note">Food values are approximate, from typical USDA servings. <button class="lnk" data-a="kbcat" data-v="food">Learn about food</button></p>`;
   return top+`
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><div><p class="mut" style="font-size:14px">${left>=0?"Left "+(isT?"today":"that day"):"Past the day's target"}</p><p style="font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em">${Math.abs(r0(left)).toLocaleString()}<span style="font-size:16px;font-weight:500" class="mut"> cal</span></p></div><p class="mut" style="font-size:14px;text-align:right">${r0(tt.k).toLocaleString()} eaten of ${T.kcal.toLocaleString()}${avg?`<br>This week's average ${avg.toLocaleString()}`:""}</p></div>
@@ -218,10 +220,10 @@ function vFitness(){
   ${routinesCard()}
   <h2>Exercises</h2>
   <div class="card" style="padding:0 14px">${rowBtn('data-a="library"',svgI.dumb,"Exercise library",EX.length+" moves with how-to steps, easier and harder versions")}</div>`;
-  if(sb==="hist")return top+`${m30.some(v=>v>0)?`<div class="card"><p class="mut" style="font-size:14px">Active minutes per day, last 30 days</p>${monthBars(m30,30,"var(--r)")}</div>`:`<p class="empty">Your last 30 days show here once you've logged some activity.</p>`}`;
+  if(sb==="hist")return top+`${m30.some(v=>v>0)?`<div class="card"><p class="mut" style="font-size:14px">Active minutes per day, last 30 days</p>${monthBars(m30,30,"var(--r)")}</div>`:`<div class="card"><p class="empty">Your last 30 days show here once you've logged some activity.</p></div>`}`;
   return top+`
-  <div class="card"><div class="kv"><div><b>${r0(tot)} <small class="mut" style="font-size:14px;font-weight:500">of 150</small></b><span>active minutes this week</span>${bar(tot,150)}</div><div><b>${sd} <small class="mut" style="font-size:14px;font-weight:500">of ${T.strengthDays}</small></b><span>strength days this week</span>${bar(sd,T.strengthDays)}</div></div>
-  ${anyWk?`<div class="week">${wk.map((k,i)=>`<div class="${k===TODAY()?"now":""}"><span>${am[i]?r0(am[i]):""}</span><i class="${am[i]?"":"lo"}" style="height:${am[i]/mx*80}%"></i>${DOW[(i+1)%7]}</div>`).join("")}</div>`:`<p class="note">Your week fills in here as you move. A 10-minute walk counts.</p>`}
+  <div class="card"><div class="kv"><div><b>${r0(tot)} <small class="mut" style="font-size:14px;font-weight:500">of 150</small></b><span>active minutes this week</span>${bar(tot,150,"var(--r)")}</div><div><b>${sd} <small class="mut" style="font-size:14px;font-weight:500">of ${T.strengthDays}</small></b><span>strength days this week</span>${bar(sd,T.strengthDays,"var(--r)")}</div></div>
+  ${anyWk?`<div class="week act">${wk.map((k,i)=>`<div class="${k===TODAY()?"now":""}"><span>${am[i]?r0(am[i]):""}</span><i class="${am[i]?"":"lo"}" style="height:${am[i]/mx*80}%"></i>${DOW[(i+1)%7]}</div>`).join("")}</div>`:`<p class="note">Your week fills in here as you move. A 10-minute walk counts.</p>`}
   <p class="note">Vigorous minutes count double, as in the WHO guidelines. <button class="lnk" data-a="kb" data-v="activity">Why 150?</button></p></div>
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" style="flex:1" data-a="go">Start session</button><button class="btn" style="flex:1" data-a="logact">Log activity</button></div>
   <h2>${isT?"Today":fmtShort(CUR())}</h2>
@@ -278,7 +280,7 @@ function planProgress(){
   const T=calc(),P=S.profile,ws=S.weights,first=ws[0],last=ws[ws.length-1],cs=consistency(),M=milestones();
   return`${startNowCard()}
   <h2>Weight</h2>
-  <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><p><b style="font-size:28px;letter-spacing:-.02em">${last?wt(last.kg):"–"} ${wU()}</b> <span class="mut">${first&&last&&ws.length>1?(last.kg<=first.kg?"down ":"up ")+Math.abs(r1(wt(last.kg)-wt(first.kg)))+" "+wU()+" since "+fmtShort(first.d):""}</span></p><button class="btn sm" data-a="body">Log weigh-in</button></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><p><b style="font-size:28px;letter-spacing:-.02em">${last?wt(last.kg)+" "+wU():NOLOG}</b> <span class="mut">${first&&last&&ws.length>1?(last.kg<=first.kg?"down ":"up ")+Math.abs(r1(wt(last.kg)-wt(first.kg)))+" "+wU()+" since "+fmtShort(first.d):""}</span></p><button class="btn sm" data-a="body">Log weigh-in</button></div>
   <svg id="chart" role="img" aria-label="Weight over time"></svg>
   <div class="kv" style="margin-top:10px"><button data-a="set" data-v="goal"><b>${P.goal==="lose"?wt(P.goalKg)+" "+wU():"Hold steady"}</b><span>${P.goal==="lose"?"goal weight":"no weight goal"}</span></button><button data-a="kb" data-v="bmi"><b>${T.bmi}</b><span>BMI, ${T.bmi<18.5?"under the healthy range":T.bmi<25?"in the healthy range":T.bmi<30?"above the healthy range":"well above the healthy range"}</span></button></div>
   <p class="note">BMI doesn't tell muscle from fat, so your waist and how you feel count just as much.</p></div>
