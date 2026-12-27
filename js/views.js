@@ -60,7 +60,7 @@ const rowBtn=(attr,ico,t,sub,cls="")=>`<button class="rowb" ${attr}><div class="
 // Lets you step back to fill in or fix an earlier day. You can't log the future.
 function dateBar(){
   const c=CUR(),t=TODAY(),lab=c===t?"Today":c===addDays(t,-1)?"Yesterday":fromKey(c).toLocaleDateString(undefined,{weekday:"long"});
-  return`<div class="datebar"><button class="icob" data-a="dprev" aria-label="Previous day">${svgI.left}</button><button class="dlab" data-a="dpick" aria-label="Pick a day"><b>${lab}</b> ${fmtShort(c)}</button><button class="icob" data-a="dnext" aria-label="Next day" ${c===t?"disabled":""}>${svgI.right}</button>${c===t?"":`<button class="btn sm" data-a="dtoday">Back to today</button>`}</div>`;
+  return`<div class="datebar"><button class="icob" data-a="dprev" aria-label="Previous day">${svgI.left}</button><button class="dlab" data-a="dpick" aria-label="Pick a day"><b>${lab}</b> <span>${fmtShort(c)}</span></button><button class="icob" data-a="dnext" aria-label="Next day" ${c===t?"disabled":""}>${svgI.right}</button>${c===t?"":`<button class="btn sm" data-a="dtoday" aria-label="Back to today">Today</button>`}</div>`;
 }
 
 function render(){
